@@ -1580,7 +1580,6 @@ end
 local function clearSpikePreview()
     spike.Target=nil
     spike.Dir=nil
-    spike.Next=0
     if spike.Gui then spike.Gui.Enabled=false end
 end
 do
@@ -1821,6 +1820,7 @@ end)
 links[#links+1]=U.InputEnded:Connect(function(input)
     if input.KeyCode==Enum.KeyCode.Q then
         spike.Held=false
+        spike.Next=0
         clearSpikePreview()
         if os.clock()>=spike.Locked then clearSpikeLock() end
     end
