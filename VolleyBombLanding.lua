@@ -1741,13 +1741,11 @@ local smartFacingForward=nil
 local smartFacingRight=nil
 local smartDirectionalRender='VolleyLanding85_DiveDirectional'
 local smartNoShiftFacing=false
-local smartVisualRoot=nil
-local smartVisualArena=nil
-local smartVisualStart=nil
-local smartVisualLook=nil
-local smartVisualUntil=0
-local smartVisualLast=nil
-local smartVisualStopLink=nil
+-- Estado agrupado para nao aumentar o numero de locais do CORE.
+local smartVisual={
+    Root=nil,Arena=nil,Start=nil,Look=nil,
+    Until=0,Last=nil,StopLink=nil
+}
 local naturalDiveRng=Random.new()
 
 -- O assistente escolhe UMA direcao apenas no inicio do E.
@@ -1761,21 +1759,21 @@ local function stopSteering(keepFacing)
     smartFacingForward=nil
     smartFacingRight=nil
     if keepFacing and smartNoShiftFacing
-        and smartVisualLook and os.clock()<smartVisualUntil then
+        and smartVisual.Look and os.clock()<smartVisual.Until then
         -- A animacao pode comecar antes do periodo de controle da
         -- direcao terminar. Solta o movimento, nao a orientacao.
         return
     end
     smartNoShiftFacing=false
-    smartVisualRoot=nil
-    smartVisualArena=nil
-    smartVisualStart=nil
-    smartVisualLook=nil
-    smartVisualUntil=0
-    smartVisualLast=nil
-    if smartVisualStopLink then
-        smartVisualStopLink:Disconnect()
-        smartVisualStopLink=nil
+    smartVisual.Root=nil
+    smartVisual.Arena=nil
+    smartVisual.Start=nil
+    smartVisual.Look=nil
+    smartVisual.Until=0
+    smartVisual.Last=nil
+    if smartVisual.StopLink then
+        smartVisual.StopLink:Disconnect()
+        smartVisual.StopLink=nil
     end
     restoreRotation()
 end
@@ -1786,38 +1784,38 @@ end
 local function updateNoShiftDiveFacing(root,hum)
     if not smartNoShiftFacing then return false end
     local now=os.clock()
-    if root~=smartVisualRoot or hum.Health<=0 or now>=smartVisualUntil
-        or not smartVisualStart or not smartVisualLook then
+    if root~=smartVisual.Root or hum.Health<=0 or now>=smartVisual.Until
+        or not smartVisual.Start or not smartVisual.Look then
         stopSteering()
         return false
     end
     keepRotation(hum)
-    local dt=math.clamp(now-(smartVisualLast or now),0,0.05)
-    smartVisualLast=now
+    local dt=math.clamp(now-(smartVisual.Last or now),0,0.05)
+    smartVisual.Last=now
 
-    local part=smartVisualArena and getTrackedBallPart(smartVisualArena)
+    local part=smartVisual.Arena and getTrackedBallPart(smartVisual.Arena)
     if part and part.Parent then
         local towards=part.Position-root.Position
         local desired=Vector3.new(towards.X,0,towards.Z)
         if desired.Magnitude>2 then
             desired=desired.Unit
-            local current=smartVisualLook
+            local current=smartVisual.Look
             local delta=math.atan2(current:Cross(desired).Y,
                 math.clamp(current:Dot(desired),-1,1))
             local maxStep=math.rad(95)*dt
-            local relative=math.atan2(smartVisualStart:Cross(current).Y,
-                math.clamp(smartVisualStart:Dot(current),-1,1))
+            local relative=math.atan2(smartVisual.Start:Cross(current).Y,
+                math.clamp(smartVisual.Start:Dot(current),-1,1))
             local nextAngle=math.clamp(relative+
                 math.clamp(delta,-maxStep,maxStep),-math.rad(34),math.rad(34))
             local changed=CFrame.fromAxisAngle(Vector3.yAxis,nextAngle)
-                :VectorToWorldSpace(smartVisualStart)
-            smartVisualLook=changed.Unit
+                :VectorToWorldSpace(smartVisual.Start)
+            smartVisual.Look=changed.Unit
         end
     end
 
     -- Mantem a posicao e a velocidade originais do dive;
     -- altera somente a orientacao horizontal do corpo.
-    root.CFrame=CFrame.lookAt(root.Position,root.Position+smartVisualLook)
+    root.CFrame=CFrame.lookAt(root.Position,root.Position+smartVisual.Look)
     return true
 end
 
@@ -2309,12 +2307,12 @@ local function beginSmartDive(origin)
         if flat.Magnitude<0.04 then
             flat=smartFacingForward or Vector3.new(0,0,-1)
         end
-        smartVisualStart=flat.Unit
-        smartVisualLook=flat.Unit
-        smartVisualRoot=root
-        smartVisualArena=arena
-        smartVisualLast=now
-        smartVisualUntil=now+0.60
+        smartVisual.Start=flat.Unit
+        smartVisual.Look=flat.Unit
+        smartVisual.Root=root
+        smartVisual.Arena=arena
+        smartVisual.Last=now
+        smartVisual.Until=now+0.60
         keepRotation(hum)
     end
 
@@ -2407,13 +2405,13 @@ local function attachAnimator()
             -- fim da animacao para evitar o snap de AutoRotate.
             if C.SmartDive and smartNoShiftFacing
                 and os.clock()-smartTriggerAt<=0.30 then
-                smartVisualUntil=os.clock()+1.15
-                if smartVisualStopLink then
-                    smartVisualStopLink:Disconnect()
-                    smartVisualStopLink=nil
+                smartVisual.Until=os.clock()+1.15
+                if smartVisual.StopLink then
+                    smartVisual.StopLink:Disconnect()
+                    smartVisual.StopLink=nil
                 end
-                smartVisualStopLink=track.Stopped:Connect(function()
-                    if smartVisualStopLink then
+                smartVisual.StopLink=track.Stopped:Connect(function()
+                    if smartVisual.StopLink then
                         stopSteering()
                     end
                 end)
