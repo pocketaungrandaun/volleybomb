@@ -1683,6 +1683,7 @@ local smartMovementKeys=nil
 local smartFacingForward=nil
 local smartFacingRight=nil
 local smartDirectionalRender='VolleyLanding85_DiveDirectional'
+local naturalDiveRng=Random.new()
 
 -- O assistente escolhe UMA direcao apenas no inicio do E.
 -- Nao muda a fisica nem acompanha a bola depois do lancamento.
@@ -1793,6 +1794,57 @@ local function smartSelectWASD(direction)
     return direction,keys
 end
 
+-- Natural Dive: deslocamento lateral leve no alvo escolhido ao apertar E.
+-- Nao altera a fisica, o tempo do impulso ou a trajetoria apos o mergulho.
+-- Distancia curta, tempo de impacto muito baixo e alcance limite usam o alvo exato.
+local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
+    if not root or not landing or not originalDir
+        or type(dist)~='number' or type(timeLeft)~='number'
+        or dist<=2.5 or dist>=36 or timeLeft<=0.15 then
+        return originalDir,0
+    end
+
+    local nearFactor=math.clamp((dist-2.5)/8,0,1)
+    local farFactor=math.clamp((40-dist)/8,0,1)
+    local urgencyFactor=math.clamp((timeLeft-0.15)/0.35,0,1)
+    local maxOffset=math.min(1,dist*0.065)*nearFactor*farFactor*urgencyFactor
+    if maxOffset<0.08 then return originalDir,0 end
+
+    local amount=maxOffset*naturalDiveRng:NextNumber(0.55,1)
+    local sideVector=Vector3.new(-originalDir.Z,0,originalDir.X)
+    local lateralVelocity=root.AssemblyLinearVelocity:Dot(sideVector)
+    local sign
+    if math.abs(lateralVelocity)>2 then
+        -- Continua a tendencia lateral que o jogador ja tinha.
+        sign=lateralVelocity>=0 and 1 or -1
+    else
+        sign=naturalDiveRng:NextInteger(0,1)==0 and -1 or 1
+    end
+
+    local homeZone=nil
+    if type(landing.Zones)=='table' and #landing.Zones>0 then
+        homeZone=zoneAt(landing.Zones,landing.Point,0.5)
+    end
+    local adjusted
+    for attempt=1,4 do
+        local offset=sideVector*(amount*sign)
+        local candidate=landing.Point+offset
+        if not homeZone or zoneAt(landing.Zones,candidate,0.5)==homeZone then
+            adjusted=candidate
+            break
+        end
+        if attempt==1 then
+            sign=-sign
+        else
+            amount=amount*0.5
+        end
+    end
+    if not adjusted then return originalDir,0 end
+
+    local direction=horizontal(root.Position,adjusted)
+    return direction or originalDir,amount
+end
+
 -- A direcao de deslocamento NAO determina a direcao para onde o avatar olha.
 -- Conserva a orientacao original durante o E, mesmo que o jogo reoriente
 -- o HumanoidRootPart para a trajetoria do mergulho.
@@ -1818,7 +1870,7 @@ local function beginSmartDive(origin)
 
     local root,hum=character()
     if not root or not hum or hum.Health<=0 or root.Anchored then return end
-    local target,arena=safeDiveTarget(root)
+    local target,arena,originalDir,dist,timeLeft=safeDiveTarget(root)
     if not target then
         lastDecision='E sem assistencia: '..tostring(arena)
         warn('[VolleyBomb Smart Dive] '..lastDecision)
@@ -1828,7 +1880,7 @@ local function beginSmartDive(origin)
     -- Uma unica decisao de direcao, no instante do E.
     -- O jogo cuida do impulso, da velocidade e do caminho inteiro.
     smartFacingForward,smartFacingRight=smartCameraAxes(root)
-    local toBall=horizontal(root.Position,target.Point)
+    local toBall=naturalDiveDirection(root,target,dist,timeLeft,originalDir)
     smartMovementDir,smartMovementKeys=smartSelectWASD(toBall)
     steerActive=true
     smartTriggerAt=now
