@@ -30,7 +30,7 @@ local C={Main=true,Practice=true,SmartDive=false,
     
     MaxEarlyWait=5.2, EmergencyWindow=0.020,
     SteerDive=true, 
-    SpikeDirection=false,SpikeKey='X',
+    SpikeDirection=false,SpikeKey='Q',
     CameraServe=false,Indicator=true,Touchs=true}
 local env=_G
 if type(getgenv)=='function' then
@@ -1627,111 +1627,194 @@ end
 if me.Character then attachSpikeJump(me.Character) end
 links[#links+1]=me.CharacterAdded:Connect(attachSpikeJump)
 
-local function orientSpike(root,hum,dir)
-    if not dir then return false end
-    keepRotation(hum)
-    root.CFrame=CFrame.lookAt(root.Position,root.Position+dir)
-    return true
+-- Crimp usa os controles nativos do Magnet e Swing do VolleyBomb.
+-- A tecla configurada ARMA a cravada; nao e necessario mante-la pressionada.
+local crimp={Stage='idle',Until=0,PullAt=0,SwingAt=0,Root=nil,Arena=nil,
+    Dir=nil,Remote=nil,LastPress=-math.huge,Reason='',Binding=false}
+do
+    local ok,net=pcall(function() return require(R.Packages.Net) end)
+    if ok and net and type(net.RemoteEvent)=='function' then
+        local good,remote=pcall(function() return net:RemoteEvent('PullBall') end)
+        if good then crimp.Remote=remote end
+    end
 end
-local function spikeAvailable()
-    if stopped or not C.SpikeDirection or spikeCaptureKey then return false end
-    if os.clock()-lastPhysicalPress<0.35 then return false end
-    if C.SmartDive and steerActive and os.clock()<steerUntil then return false end
-    local root,hum=character()
-    return root~=nil and isSpikeJump(hum)
+local function cancelCrimp(reason)
+    if reason then crimp.Reason=reason end
+    local was=crimp.Stage~='idle'
+    crimp.Stage='idle'
+    crimp.Until=0
+    crimp.Root=nil
+    crimp.Arena=nil
+    crimp.Dir=nil
+    if was and not steerActive then restoreRotation() end
+end
+local function crimpBallState(arena)
+    local entry=ballController and ballController._balls
+        and ballController._balls[arena]
+    return (entry and entry.State) or
+        (ballController and ballController._state) or
+        (states[arena] and states[arena].Raw)
+end
+local function crimpAim(root,arena)
+    local look=root.CFrame.LookVector
+    local flat=Vector3.new(look.X,0,look.Z)
+    local fallback=flat.Magnitude>0.04 and flat.Unit or Vector3.new(0,0,-1)
+    local list=zones[arena]
+    local mine=type(list)=='table' and zoneAt(list,root.Position,3)
+    if not mine then return fallback end
+    local dir,distance=nil,0
+    for _,z in ipairs(list) do
+        if z~=mine and z.Parent and z:IsA('BasePart') then
+            local heading,dist=horizontal(root.Position,z.Position)
+            if heading and dist>distance then dir,distance=heading,dist end
+        end
+    end
+    return dir or fallback
 end
 local function onSpikeClick()
-    if not spikeAvailable() or not spikeHeld then return end
+    -- Nome antigo preservado internamente; agora acionado pela tecla de Crimp.
+    if stopped or not C.SpikeDirection or spikeCaptureKey
+        or U:GetFocusedTextBox() then return end
     local now=os.clock()
-    if now-spikeLastClick<0.08 then return end
-    local dir=directionFromCamera()
-    if not dir then return end
-    spikeLastClick=now
-    spikeLockedDir=dir
-    
-    spikeLockedUntil=now+0.40
+    if now-crimp.LastPress<0.18 then return end
+    crimp.LastPress=now
+    if crimp.Stage~='idle' then cancelCrimp('cancelado') return end
     local root,hum=character()
-    if root and hum then orientSpike(root,hum,dir) end
+    local arena=detectMode(true)
+    if not root or not hum or steerActive
+        or (arena~='Main' and arena~='Practice') then return end
+    if not crimp.Remote then warn('[Crimp] PullBall indisponivel.') return end
+    crimp.Stage='armed'
+    crimp.Until=now+3.5
+    crimp.Root=root
+    crimp.Arena=arena
+    crimp.Dir=crimpAim(root,arena)
+    crimp.Reason='aguardando ultimos instantes da queda'
+end
+local function updateCrimp()
+    if crimp.Stage=='idle' then return end
+    local now=os.clock()
+    local root,hum=character()
+    if stopped or not C.SpikeDirection or not root or root~=crimp.Root
+        or detectMode()~=crimp.Arena or now>=crimp.Until then
+        cancelCrimp('janela terminou')
+        return
+    end
+    local raw=crimpBallState(crimp.Arena)
+    if crimp.Stage=='armed' then
+        if raw and raw.Magnet==me then
+            crimp.Stage='pulled'
+            crimp.PullAt=now
+            hum.Jump=true
+            return
+        end
+        if not raw or raw.Dead or raw.Magnet~=nil or raw.Server~=nil then return end
+        local s=correctedState and correctedState(crimp.Arena)
+        if not s or not s.Reliable or s.Live or s.MotionUncertain
+            or s.Surface~='floor' or not s.Point or not s.EndTime
+            or not ownSide(s,root) then return end
+        local _,dist=horizontal(root.Position,s.Point)
+        if not dist or dist>14 then return end
+        local remaining=s.EndTime-W:GetServerTimeNow()
+        if remaining>math.clamp(0.15+ping*0.65,0.16,0.30) then return end
+        if remaining< -0.02 then cancelCrimp('impacto passou') return end
+        local ok=pcall(function() crimp.Remote:FireServer(W:GetServerTimeNow()) end)
+        if not ok then cancelCrimp('Magnet indisponivel') return end
+        crimp.Stage='pulling'
+        crimp.PullAt=now
+        -- Pulo em paralelo ao pedido; o servidor ainda precisa aceitar o Magnet.
+        if hum.FloorMaterial~=Enum.Material.Air then hum.Jump=true end
+        return
+    end
+    if crimp.Stage=='pulling' then
+        if raw and raw.Magnet==me then
+            crimp.Stage='pulled'
+            crimp.Until=math.min(crimp.Until,now+1.2)
+            if hum.FloorMaterial~=Enum.Material.Air then hum.Jump=true end
+        elseif now-crimp.PullAt>math.clamp(ping*3+0.22,0.45,0.90) then
+            cancelCrimp('Magnet negado: cooldown/equipamento/alcance')
+        end
+        return
+    end
+    if crimp.Stage=='pulled' then
+        if not raw or raw.Magnet~=me then cancelCrimp('Magnet acabou') return end
+        if hum.FloorMaterial~=Enum.Material.Air then
+            if now-crimp.PullAt<0.80 then hum.Jump=true end
+            return
+        end
+        if not ballController or type(ballController.Swing)~='function'
+            or not nativeBall or type(nativeBall.At)~='function'
+            or type(nativeBall.InRange)~='function' then
+            cancelCrimp('Swing indisponivel')
+            return
+        end
+        local ok,pos=pcall(nativeBall.At,raw,W:GetServerTimeNow())
+        local head=me.Character and me.Character:FindFirstChild('Head')
+        if not ok or typeof(pos)~='Vector3' or not head
+            or not nativeBall.InRange('Spike',head.Position,pos,0.1) then return end
+        if ballController._spiked then cancelCrimp('ja atacou') return end
+        crimp.Dir=crimpAim(root,crimp.Arena)
+        keepRotation(hum)
+        root.CFrame=CFrame.lookAt(root.Position,root.Position+crimp.Dir)
+        local good=pcall(function() ballController:Swing() end)
+        if not good then cancelCrimp('Swing falhou') return end
+        crimp.Stage='swing'
+        crimp.SwingAt=now
+        crimp.Until=math.min(crimp.Until,now+0.38)
+        return
+    end
+    if crimp.Stage=='swing' then
+        if (raw and raw.HitBy==me and raw.Magnet~=me)
+            or now-crimp.SwingAt>=0.36 then cancelCrimp('finalizado') end
+    end
 end
 local function updateSpikeFacing(root,hum)
-    if not C.SpikeDirection then clearSpikeLock() return false end
-    local now=os.clock()
-    if now<spikeLockedUntil and spikeLockedDir then
-        if hum.Health>0 and hum.FloorMaterial==Enum.Material.Air then
-            return orientSpike(root,hum,spikeLockedDir)
-        end
-        clearSpikeLock()
-        return false
-    end
-    if spikeLockedDir then clearSpikeLock() end
-    
-    
-    if spikeHeld and spikeAvailable() then
-        return orientSpike(root,hum,directionFromCamera())
-    end
-    return false
+    if crimp.Stage~='swing' or crimp.Root~=root or not crimp.Dir
+        or hum.FloorMaterial~=Enum.Material.Air then return false end
+    keepRotation(hum)
+    root.CFrame=CFrame.lookAt(root.Position,root.Position+crimp.Dir)
+    return true
 end
 
-
+local function refreshCrimpBinding()
+    if crimp.Binding then CAS:UnbindAction(spikeActionKey) end
+    crimp.Binding=false
+    if stopped or not C.SpikeDirection then return end
+    local ok=pcall(function()
+        CAS:BindActionAtPriority(spikeActionKey,function(_,state)
+            if state==Enum.UserInputState.Begin then onSpikeClick() end
+            return Enum.ContextActionResult.Sink
+        end,false,11000,Enum.KeyCode[C.SpikeKey])
+    end)
+    crimp.Binding=ok
+end
 links[#links+1]=U.InputBegan:Connect(function(input,processed)
     if stopped then return end
     if spikeCaptureKey and input.UserInputType==Enum.UserInputType.Keyboard then
-        local name=input.KeyCode.Name
-        if name=='Escape' then
+        local key=input.KeyCode.Name
+        if key=='Escape' then
             spikeCaptureKey=false
             if spikeKeyRefresh then spikeKeyRefresh() end
             return
         end
-        if name:match('^[A-Z]$') and not string.find('WASDE',name,1,true) then
-            C.SpikeKey=name
-            spikeHeld=false
+        if key:match('^[A-Z]$') and not string.find('WASDE',key,1,true) then
+            C.SpikeKey=key
             spikeCaptureKey=false
-            clearSpikeLock()
+            cancelCrimp('tecla configurada')
             saveSettings()
+            refreshCrimpBinding()
             if spikeKeyRefresh then spikeKeyRefresh() end
         end
         return
     end
-    if U:GetFocusedTextBox() then return end
+    if processed or crimp.Binding or not C.SpikeDirection or U:GetFocusedTextBox() then return end
     if input.UserInputType==Enum.UserInputType.Keyboard
-        and input.KeyCode.Name==C.SpikeKey then
-        spikeHeld=true
-    elseif input.UserInputType==Enum.UserInputType.MouseButton1 and not processed then
-        
-        onSpikeClick()
-    end
+        and input.KeyCode.Name==C.SpikeKey then onSpikeClick() end
 end)
-links[#links+1]=U.InputEnded:Connect(function(input)
-    if input.UserInputType==Enum.UserInputType.Keyboard
-        and input.KeyCode.Name==C.SpikeKey then
-        spikeHeld=false
-    end
-end)
+links[#links+1]=me.CharacterAdded:Connect(function() cancelCrimp('respawn') end)
+refreshCrimpBinding()
+local spikeBindOK=true
 
-
-local spikeBindOK=pcall(function()
-    CAS:BindActionAtPriority(spikeActionKey,function(_,state)
-        if state==Enum.UserInputState.Begin then onSpikeClick() end
-        return Enum.ContextActionResult.Pass
-    end,false,9000,Enum.UserInputType.MouseButton1)
-end)
-if not spikeBindOK then
-    warn('[VolleyBomb] Captura do corte por CAS indisponivel; usando InputBegan')
-end
-
-
-
-
-
--- Smart Dive v2: correcao REATIVA do dive nativo, sem auto mergulho.
--- E continua indo ao jogo; nenhuma tecla ou RemoteEvent faz o dive pela pessoa.
--- Ao detectar o impulso real, ajusta a direcao para o destino confiavel da bola.
-local function samplePing()
-    if os.clock()-lastPing<1 then return end
-    lastPing=os.clock()
-    local ok,p=pcall(function() return me:GetNetworkPing() end)
-    if ok and type(p)=='number' and p>=0 and p<2 then ping=p end
-end
 
 local smartTriggerAt=-math.huge
 local smartInputDebounce=-math.huge
@@ -2449,6 +2532,7 @@ links[#links+1]=Run.Heartbeat:Connect(function()
     end
     updateBallMotion()
     updateMarkers()
+    updateCrimp()
     updateEIntercept()
     if loadPulseUpdate then loadPulseUpdate() end
     if touchDisplayUpdate and os.clock()>=touchDisplayNext then
@@ -2720,10 +2804,9 @@ local function applyToggle(key)
     if key=='Touchs' and touchDisplayUpdate then
         touchDisplayUpdate()
     end
-    if key=='SpikeDirection' and not C[key] then
-        spikeHeld=false
-        clearSpikeLock()
-        if not C.SmartDive then restoreRotation() end
+    if key=='SpikeDirection' then
+        if not C[key] then cancelCrimp('desligado') end
+        refreshCrimpBinding()
     end
     if key=='SmartDive' then
         if not C.SmartDive then cancelSmart(false) end
@@ -2762,10 +2845,10 @@ feature('Quick Look','CameraServe',306,18,276,66)
 feature('Indicator','Indicator',18,94,276,66)
 feature('Touchs','Touchs',306,94,276,66)
 
--- Fake Shift: clique no cartao e depois pressione uma tecla.
+-- Crimp: clique no cartao para configurar a tecla.
 -- O interruptor a direita continua habilitando/desabilitando.
 local fake=card(18,170,564,66)
-label(fake,'Fake Shift',16,18,405,29,15,false)
+label(fake,'Crimp',16,18,405,29,15,false)
 local fakeKeyLetter=make('TextLabel',{
     Name='FakeShiftKey',Text=C.SpikeKey,
     Font=Enum.Font.GothamBold,TextSize=15,
@@ -2786,7 +2869,7 @@ end
 links[#links+1]=fake.MouseButton1Click:Connect(function()
     spikeCaptureKey=true
     spikeHeld=false
-    clearSpikeLock()
+    cancelCrimp('configurando tecla')
 end)
 
 saveSettings()
@@ -2896,9 +2979,10 @@ local function stop(reason)
     spikeCaptureKey=false
     spikeHeld=false
     spikeJumped=false
+    cancelCrimp('script fechado')
     clearSpikeLock()
     if spikeStateLink then spikeStateLink:Disconnect() end
-    if spikeBindOK then CAS:UnbindAction(spikeActionKey) end
+    if crimp.Binding then CAS:UnbindAction(spikeActionKey) end
     stopSteering()
     cancelTweens()
     if menuBindOK then CAS:UnbindAction(menuAction) end
