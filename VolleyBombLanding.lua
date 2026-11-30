@@ -1572,8 +1572,11 @@ end
 
 -- Smart Spike Q: simula jogadas normais, nunca chama HitBall sozinho.
 local spike={Held=false,Jumped=false,Hum=nil,Link=nil,
-    Target=nil,Dir=nil,Locked=0,LastClick=0,Next=0,At=0}
-local function clearSpikeLock() spike.Locked=0 end
+    Target=nil,Dir=nil,LockDir=nil,Locked=0,LastClick=0,Next=0,At=0}
+local function clearSpikeLock()
+    spike.Locked=0
+    spike.LockDir=nil
+end
 local function clearSpikePreview()
     spike.Target=nil
     spike.Dir=nil
@@ -1787,13 +1790,14 @@ local function onSpikeClick()
     if not spike.Dir or now-spike.At>0.25 then updateSmartSpike(true) end
     if not spike.Dir then return end
     spike.LastClick=now
+    spike.LockDir=spike.Dir
     spike.Locked=now+0.24
-    orientSpike(root,hum,spike.Dir)
+    orientSpike(root,hum,spike.LockDir)
 end
 local function updateSpikeFacing(root,hum)
     if C.SmartSpike and os.clock()<spike.Locked
-        and spike.Dir and isSpikeJump(hum) then
-        return orientSpike(root,hum,spike.Dir)
+        and spike.LockDir and isSpikeJump(hum) then
+        return orientSpike(root,hum,spike.LockDir)
     end
     if spike.Locked>0 then
         clearSpikeLock()
