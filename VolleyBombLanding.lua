@@ -1851,6 +1851,115 @@ local function landingNearZoneEdge(landing)
     return false
 end
 
+-- Intercept Dive: simula varios encontros com a bola antes da queda.
+-- Direcoes validas apontam para posicoes REAIS da trajetoria prevista
+-- no instante futuro, nao para offsets aleatorios do destino final.
+local function trajectoryDiveDirection(root,landing,dist,timeLeft,originalDir)
+    if not nativeBall or type(nativeBall.At)~='function'
+        or not landing.Raw or landing.Live
+        or not landing.Reliable or timeLeft<=0.17
+        or timeLeft>1.3 or dist<=3.5 or dist>=38 then
+        return nil
+    end
+
+    local state=landing.Raw
+    -- Resolve rebotes previstos usando o mesmo Ball.Bounce do jogo.
+    for _=1,7 do
+        if type(state)~='table' or type(state.Time)~='number'
+            or type(state.EndTime)~='number'
+            or state.EndTime<=state.Time then return nil end
+        if state.Reflect~=true then break end
+        if type(nativeBall.Bounce)~='function' then return nil end
+        local ok,nextState=pcall(nativeBall.Bounce,state)
+        if not ok or type(nextState)~='table'
+            or type(nextState.EndTime)~='number'
+            or nextState.EndTime<=state.EndTime+0.01 then return nil end
+        state=nextState
+    end
+    if state.Reflect==true or math.abs(state.EndTime-landing.EndTime)>0.12
+        or typeof(landing.Point)~='Vector3' then return nil end
+
+    local now=W:GetServerTimeNow()
+    local landingPos=landing.Point
+    local zone=nil
+    if type(landing.Zones)=='table' and #landing.Zones>0 then
+        zone=zoneAt(landing.Zones,landingPos,0.5)
+    end
+    local momentum=root.AssemblyLinearVelocity
+    local horizontalMomentum=Vector3.new(momentum.X,0,momentum.Z)
+    local offsets={0,1.15,-1.15}
+    local beforeImpact={0.07,0.11,0.16,0.23,0.31,0.43,0.54}
+    local candidates={}
+
+    for _,back in ipairs(beforeImpact) do
+        local moment=state.EndTime-back
+        if moment>=math.max(now+0.045,state.Time+0.015) then
+            local ok,ballPos=pcall(nativeBall.At,state,moment)
+            if ok and typeof(ballPos)=='Vector3' then
+                local altitude=ballPos.Y-landingPos.Y
+                local incoming=Vector3.new(ballPos.X-landingPos.X,0,
+                    ballPos.Z-landingPos.Z)
+                local fromLanding=incoming.Magnitude
+
+                -- Somente a parte baixa e descendente do voo.
+                local descending=true
+                if type(nativeBall.VelocityAt)=='function' then
+                    local okV,vel=pcall(nativeBall.VelocityAt,state,moment)
+                    if okV and typeof(vel)=='Vector3' then
+                        descending=vel.Y<=1.5
+                    end
+                end
+
+                if descending and altitude>=0.75 and altitude<=12
+                    and fromLanding>=2 and fromLanding<=17 then
+                    local forward=(-incoming).Unit
+                    local lateral=Vector3.new(-forward.Z,0,forward.X)
+                    for _,sideAmount in ipairs(offsets) do
+                        local candidate=Vector3.new(ballPos.X,landingPos.Y,ballPos.Z)
+                            +lateral*sideAmount
+                        local diff=candidate-landingPos
+                        local separation=Vector3.new(diff.X,0,diff.Z).Magnitude
+                        local direction,distance=horizontal(root.Position,candidate)
+
+                        if direction and distance>2 and distance<42
+                            and separation>=2.4 and separation<=15
+                            and (not zone or zoneAt(landing.Zones,candidate,0.5)==zone) then
+                            -- Evita uma rota impossivel ate a interceptacao.
+                            local eta=moment-now
+                            local plausibleReach=11+eta*105
+                            local angleDot=math.clamp(direction:Dot(originalDir),-1,1)
+                            if distance<=plausibleReach and angleDot>=0.70
+                                and angleDot<=0.987 then
+                                local angleBenefit=math.clamp((1-angleDot)*4.2,0,1)
+                                local heightFit=1-math.clamp(math.abs(altitude-4.2)/10,0,1)
+                                local motionFit=0
+                                if horizontalMomentum.Magnitude>2 then
+                                    motionFit=direction:Dot(horizontalMomentum.Unit)
+                                end
+                                local score=angleBenefit*1.8+heightFit*0.65
+                                    +math.clamp(separation/12,0,1)*0.3
+                                    +motionFit*0.22
+                                    +naturalDiveRng:NextNumber(0,0.48)
+                                candidates[#candidates+1]={
+                                    Dir=direction,Point=candidate,Score=score,
+                                    Offset=separation,ETA=eta
+                                }
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    if #candidates==0 then return nil end
+    table.sort(candidates,function(a,b) return a.Score>b.Score end)
+    -- Varia entre bons caminhos viaveis, nao seleciona sempre o otimo.
+    local pool=math.min(4,#candidates)
+    local pick=candidates[naturalDiveRng:NextInteger(1,pool)]
+    return pick.Dir,pick.Offset
+end
+
 local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
     if not root or not landing or not originalDir
         or type(dist)~='number' or type(timeLeft)~='number' then
@@ -1873,6 +1982,14 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
     -- Se nao conseguir ler a parede, evita o desvio imprevisivel
     -- proximo da borda. Preferir o ponto original a afastar-se dela.
     if landingNearZoneEdge(landing) then return originalDir,0 end
+
+    -- Primeira escolha: interceptar a bola ainda em movimento, numa
+    -- das trajetorias viaveis. So usa o destino final quando necessario.
+    if timeLeft>0.17 and naturalDiveRng:NextNumber()<0.86 then
+        local interceptDir,interceptOffset=
+            trajectoryDiveDirection(root,landing,dist,timeLeft,originalDir)
+        if interceptDir then return interceptDir,interceptOffset end
+    end
 
     -- Reactive Dive v2: mira num ponto proximo ao caminho de CHEGADA
     -- da bola, nao somente no pixel final da marcacao.
