@@ -30,7 +30,7 @@ local C={Main=true,Practice=true,SmartDive=false,
     
     MaxEarlyWait=5.2, EmergencyWindow=0.020,
     SteerDive=true, 
-    SpikeDirection=false,SpikeKey='X',
+    SmartSpike=false,
     CameraServe=false,Indicator=true,Touchs=true}
 local env=_G
 if type(getgenv)=='function' then
@@ -40,7 +40,7 @@ end
 
 local saveFile='VolleyBombLanding_settings.json'
 local savedKeys={'SmartDive',
-    'DiveLead','SpikeDirection','SpikeKey','CameraServe','Indicator','Touchs'}
+    'DiveLead','SmartSpike','CameraServe','Indicator','Touchs'}
 local uiPrefs={}
 local saveLocation='sessao'
 local hasV65Preferences=false
@@ -53,12 +53,6 @@ local function loadSettings(data)
         if key=='DiveLead' then
             if type(value)=='number' and value==value then
                 C[key]=math.clamp(value,C.MinLead,C.MaxLead)
-            end
-        elseif key=='SpikeKey' then
-            
-            if type(value)=='string' and value:match('^[A-Z]$')
-                and not string.find('WASDE',value,1,true) then
-                C.SpikeKey=value
             end
         elseif type(value)=='boolean' then
             C[key]=value
@@ -1576,139 +1570,257 @@ end
 
 
 
-local spikeHeld=false
-local spikeJumped=false
-local spikeJumpHum=nil
-local spikeStateLink=nil
-local spikeCaptureKey=false
-local spikeKeyRefresh=nil
-local spikeLockedDir=nil
-local spikeLockedUntil=0
-local spikeLastClick=-math.huge
-local function clearSpikeLock()
-    spikeLockedDir=nil
-    spikeLockedUntil=0
+-- Smart Spike Q: simula jogadas normais, nunca chama HitBall sozinho.
+local spike={Held=false,Jumped=false,Hum=nil,Link=nil,
+    Target=nil,Dir=nil,Locked=0,LastClick=0,Next=0,At=0}
+local function clearSpikeLock() spike.Locked=0 end
+local function clearSpikePreview()
+    spike.Target=nil
+    spike.Dir=nil
+    spike.Next=0
+    if spike.Gui then spike.Gui.Enabled=false end
 end
-local function directionFromCamera()
-    local cam=W.CurrentCamera
-    if not cam then return nil end
-    local look=cam.CFrame.LookVector
-    local flat=Vector3.new(look.X,0,look.Z)
-    if flat.Magnitude<0.025 then return nil end
-    return flat.Unit
+do
+    local model=make('Model',{Name='SmartSpikeAim'},folder)
+    local part=make('Part',{
+        Name='SpikePad',Size=Vector3.new(5.6,0.04,5.6),
+        CFrame=CFrame.new(),Anchored=true,Transparency=1,
+        CanCollide=false,CanTouch=false,CanQuery=false,CastShadow=false
+    },model)
+    local gui=make('SurfaceGui',{
+        Face=Enum.NormalId.Top,CanvasSize=Vector2.new(768,768),
+        LightInfluence=0,AlwaysOnTop=true,Enabled=false
+    },part)
+    local color=Color3.fromRGB(255,194,70)
+    local disk=make('Frame',{
+        AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
+        Size=UDim2.new(1,-36,1,-36),BorderSizePixel=0,
+        BackgroundTransparency=0.76,BackgroundColor3=color
+    },gui)
+    make('UICorner',{CornerRadius=UDim.new(1,0)},disk)
+    make('UIStroke',{Color=color,Thickness=6,Transparency=0.14,
+        ApplyStrokeMode=Enum.ApplyStrokeMode.Border},disk)
+    local dot=make('Frame',{
+        AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
+        Size=UDim2.fromOffset(14,14),BorderSizePixel=0,BackgroundColor3=color
+    },disk)
+    make('UICorner',{CornerRadius=UDim.new(1,0)},dot)
+    model.WorldPivot=CFrame.new()
+    spike.Model=model
+    spike.Gui=gui
 end
 local function isSpikeJump(hum)
-    if not hum or hum.Health<=0 or not spikeJumped or spikeJumpHum~=hum then
-        return false
-    end
-    return hum.FloorMaterial==Enum.Material.Air
+    return hum and hum.Health>0 and spike.Jumped
+        and spike.Hum==hum and hum.FloorMaterial==Enum.Material.Air
 end
 local function attachSpikeJump(char)
-    if spikeStateLink then spikeStateLink:Disconnect() spikeStateLink=nil end
-    spikeJumped=false
-    spikeJumpHum=nil
+    if spike.Link then spike.Link:Disconnect() spike.Link=nil end
+    spike.Jumped=false
+    spike.Held=false
+    spike.Hum=nil
     clearSpikeLock()
+    clearSpikePreview()
     local hum=char:FindFirstChildOfClass('Humanoid') or char:WaitForChild('Humanoid',5)
     if stopped or not hum then return end
-    spikeJumpHum=hum
-    if hum:GetState()==Enum.HumanoidStateType.Jumping then spikeJumped=true end
-    spikeStateLink=hum.StateChanged:Connect(function(_,newState)
-        if newState==Enum.HumanoidStateType.Jumping then
-            spikeJumped=true
-        elseif newState==Enum.HumanoidStateType.Landed
-            or newState==Enum.HumanoidStateType.Running
-            or newState==Enum.HumanoidStateType.RunningNoPhysics
-            or newState==Enum.HumanoidStateType.Dead
-            or newState==Enum.HumanoidStateType.Seated then
-            spikeJumped=false
+    spike.Hum=hum
+    if hum:GetState()==Enum.HumanoidStateType.Jumping then spike.Jumped=true end
+    spike.Link=hum.StateChanged:Connect(function(_,state)
+        if state==Enum.HumanoidStateType.Jumping then spike.Jumped=true
+        elseif state==Enum.HumanoidStateType.Landed
+            or state==Enum.HumanoidStateType.Running
+            or state==Enum.HumanoidStateType.RunningNoPhysics
+            or state==Enum.HumanoidStateType.Dead
+            or state==Enum.HumanoidStateType.Seated then
+            spike.Jumped=false
+            clearSpikeLock()
         end
     end)
 end
 if me.Character then attachSpikeJump(me.Character) end
 links[#links+1]=me.CharacterAdded:Connect(attachSpikeJump)
-
 local function orientSpike(root,hum,dir)
     if not dir then return false end
     keepRotation(hum)
     root.CFrame=CFrame.lookAt(root.Position,root.Position+dir)
     return true
 end
-local function spikeAvailable()
-    if stopped or not C.SpikeDirection or spikeCaptureKey then return false end
-    if os.clock()-lastPhysicalPress<0.35 then return false end
-    if C.SmartDive and steerActive and os.clock()<steerUntil then return false end
-    local root,hum=character()
-    return root~=nil and isSpikeJump(hum)
+local function calculateSmartSpike(root,arena)
+    if not nativeBall or not nativeBall.Hits
+        or type(nativeBall.Hits.Spike)~='function'
+        or type(nativeBall.Inside)~='function'
+        or type(nativeBall.Contain)~='function' then return nil end
+    local list=zones[arena]
+    if not list or #list<2 then return nil end
+    local own=zoneAt(list,root.Position,1)
+        or zoneAt(list,root.Position,3)
+    if not own then return nil end
+    local opponent={}
+    for _,zone in ipairs(list) do
+        if zone.Parent and zone:IsA('BasePart') and zone~=own
+            and zone.Size.X>6 and zone.Size.Z>6 then
+            opponent[#opponent+1]=zone
+        end
+    end
+    if #opponent==0 then return nil end
+    local entry=ballController and ballController._balls
+        and ballController._balls[arena]
+    local raw=(entry and entry.State) or (states[arena] and states[arena].Raw)
+        or (ballController and ballController._state)
+    if type(raw)~='table' or type(raw.Multipliers)~='table'
+        or raw.Dead or raw.Magnet~=nil
+        or type(raw.Time)~='number' or type(raw.EndTime)~='number'
+        or raw.EndTime==math.huge then return nil end
+    local now=W:GetServerTimeNow()
+    if now>raw.EndTime+0.08 or now<raw.Time-0.25 then return nil end
+    local ok,pos=pcall(function() return nativeBall.Contain(nativeBall.At(raw,now)) end)
+    if not ok or typeof(pos)~='Vector3'
+        or (pos-root.Position).Magnitude>90 then return nil end
+    local quality=0.55
+    local head=me.Character and me.Character:FindFirstChild('Head')
+    if head and type(nativeBall.Resolve)=='function'
+        and type(nativeBall.Jump)=='function' then
+        local good,kind,q=pcall(function()
+            return nativeBall.Resolve('Spike',head.Position,pos,
+                nativeBall.Jump(me.Character,root.Position),raw.Magnet==me)
+        end)
+        if good and type(q)=='number' then quality=math.clamp(q,0,1) end
+    end
+    local defenders={}
+    for _,pl in ipairs(P:GetPlayers()) do
+        if pl~=me and pl.Character then
+            local pr=pl.Character:FindFirstChild('HumanoidRootPart')
+            local ph=pl.Character:FindFirstChildOfClass('Humanoid')
+            if pr and ph and ph.Health>0 then
+                local z=zoneAt(list,pr.Position,1)
+                if z and z~=own then defenders[#defenders+1]=pr.Position end
+            end
+        end
+    end
+    local best=nil
+    local fractions={-0.86,-0.3,0.3,0.86}
+    for _,zone in ipairs(opponent) do
+        for xi=1,4 do for zi=1,4 do
+            local target=zone.CFrame:PointToWorldSpace(Vector3.new(
+                fractions[xi]*zone.Size.X*0.5,0,
+                fractions[zi]*zone.Size.Z*0.5))
+            local dir=Vector3.new(target.X-pos.X,0,target.Z-pos.Z)
+            if dir.Magnitude>2 then
+                dir=dir.Unit
+                local success,state=pcall(function()
+                    local origin,aim=nativeBall.Inside(list,pos,dir)
+                    return nativeBall.Hits.Spike(
+                        raw.Multipliers,origin,aim,now,quality,{Boost=1})
+                end)
+                if success and type(state)=='table'
+                    and state.Reflect~=true and not state.Dead
+                    and typeof(state.Normal)=='Vector3' and state.Normal.Y>0.88
+                    and type(state.EndTime)=='number'
+                    and state.EndTime>now and state.EndTime<now+3 then
+                    local valid,hit=pcall(nativeBall.At,state,state.EndTime)
+                    if valid and typeof(hit)=='Vector3' then
+                        local grounded,ground=pcall(nativeBall.Ground,hit)
+                        if not grounded or typeof(ground)~='Vector3' then
+                            ground=hit-Vector3.new(0,radius(arena),0)
+                        end
+                        if zoneAt(list,ground,0.4)==zone then
+                            local p=zone.CFrame:PointToObjectSpace(ground)
+                            local edge=math.min(
+                                zone.Size.X/2-math.abs(p.X),
+                                zone.Size.Z/2-math.abs(p.Z))
+                            if edge>1.3 then
+                                local t=state.EndTime-now
+                                local score=math.clamp(8-edge,0,8)*0.35-t*2
+                                if #defenders>0 then
+                                    local nearest=math.huge
+                                    for _,enemy in ipairs(defenders) do
+                                        local dx=ground.X-enemy.X
+                                        local dz=ground.Z-enemy.Z
+                                        nearest=math.min(nearest,math.sqrt(dx*dx+dz*dz))
+                                    end
+                                    score=score+nearest-t*11
+                                else
+                                    score=score+math.clamp(8-edge,0,8)*0.6
+                                end
+                                if not best or score>best.Score then
+                                    best={Point=ground,Dir=dir,Score=score}
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end end
+    end
+    return best
+end
+local function updateSmartSpike(force)
+    if stopped or not C.SmartSpike or not spike.Held
+        or U:GetFocusedTextBox() then
+        clearSpikePreview()
+        return
+    end
+    local clock=os.clock()
+    if not force and clock<spike.Next then return end
+    spike.Next=clock+0.30
+    local root=character()
+    local arena=detectMode(true)
+    if not root or (arena~='Main' and arena~='Practice') then
+        clearSpikePreview()
+        return
+    end
+    local result=calculateSmartSpike(root,arena)
+    if not result then clearSpikePreview() return end
+    spike.Target=result.Point
+    spike.Dir=result.Dir
+    spike.At=clock
+    spike.Model:PivotTo(frame(result.Point,Vector3.yAxis))
+    spike.Gui.Enabled=true
 end
 local function onSpikeClick()
-    if not spikeAvailable() or not spikeHeld then return end
-    local now=os.clock()
-    if now-spikeLastClick<0.08 then return end
-    local dir=directionFromCamera()
-    if not dir then return end
-    spikeLastClick=now
-    spikeLockedDir=dir
-    
-    spikeLockedUntil=now+0.40
+    if stopped or not C.SmartSpike or not spike.Held
+        or U:GetFocusedTextBox() or os.clock()-lastPhysicalPress<0.35
+        or (C.SmartDive and steerActive) then return end
     local root,hum=character()
-    if root and hum then orientSpike(root,hum,dir) end
+    if not root or not isSpikeJump(hum) then return end
+    local now=os.clock()
+    if now-spike.LastClick<0.075 then return end
+    if not spike.Dir or now-spike.At>0.25 then updateSmartSpike(true) end
+    if not spike.Dir then return end
+    spike.LastClick=now
+    spike.Locked=now+0.24
+    orientSpike(root,hum,spike.Dir)
 end
 local function updateSpikeFacing(root,hum)
-    if not C.SpikeDirection then clearSpikeLock() return false end
-    local now=os.clock()
-    if now<spikeLockedUntil and spikeLockedDir then
-        if hum.Health>0 and hum.FloorMaterial==Enum.Material.Air then
-            return orientSpike(root,hum,spikeLockedDir)
-        end
-        clearSpikeLock()
-        return false
+    if C.SmartSpike and os.clock()<spike.Locked
+        and spike.Dir and isSpikeJump(hum) then
+        return orientSpike(root,hum,spike.Dir)
     end
-    if spikeLockedDir then clearSpikeLock() end
-    
-    
-    if spikeHeld and spikeAvailable() then
-        return orientSpike(root,hum,directionFromCamera())
+    if spike.Locked>0 then
+        clearSpikeLock()
+        if not steerActive then restoreRotation() end
     end
     return false
 end
-
-
 links[#links+1]=U.InputBegan:Connect(function(input,processed)
-    if stopped then return end
-    if spikeCaptureKey and input.UserInputType==Enum.UserInputType.Keyboard then
-        local name=input.KeyCode.Name
-        if name=='Escape' then
-            spikeCaptureKey=false
-            if spikeKeyRefresh then spikeKeyRefresh() end
-            return
+    if stopped or U:GetFocusedTextBox() then return end
+    if input.KeyCode==Enum.KeyCode.Q then
+        if C.SmartSpike then
+            spike.Held=true
+            spike.Next=0
+            updateSmartSpike(true)
         end
-        if name:match('^[A-Z]$') and not string.find('WASDE',name,1,true) then
-            C.SpikeKey=name
-            spikeHeld=false
-            spikeCaptureKey=false
-            clearSpikeLock()
-            saveSettings()
-            if spikeKeyRefresh then spikeKeyRefresh() end
-        end
-        return
-    end
-    if U:GetFocusedTextBox() then return end
-    if input.UserInputType==Enum.UserInputType.Keyboard
-        and input.KeyCode.Name==C.SpikeKey then
-        spikeHeld=true
-    elseif input.UserInputType==Enum.UserInputType.MouseButton1 and not processed then
-        
+    elseif input.UserInputType==Enum.UserInputType.MouseButton1
+        and not processed then
         onSpikeClick()
     end
 end)
 links[#links+1]=U.InputEnded:Connect(function(input)
-    if input.UserInputType==Enum.UserInputType.Keyboard
-        and input.KeyCode.Name==C.SpikeKey then
-        spikeHeld=false
+    if input.KeyCode==Enum.KeyCode.Q then
+        spike.Held=false
+        clearSpikePreview()
+        if os.clock()>=spike.Locked then clearSpikeLock() end
     end
 end)
-
-
 local spikeBindOK=pcall(function()
     CAS:BindActionAtPriority(spikeActionKey,function(_,state)
         if state==Enum.UserInputState.Begin then onSpikeClick() end
@@ -1716,10 +1828,8 @@ local spikeBindOK=pcall(function()
     end,false,9000,Enum.UserInputType.MouseButton1)
 end)
 if not spikeBindOK then
-    warn('[VolleyBomb] Captura do corte por CAS indisponivel; usando InputBegan')
+    warn('[VolleyBomb] Smart Spike: CAS indisponivel; usando InputBegan')
 end
-
-
 
 
 
@@ -2265,7 +2375,7 @@ end
 local function beginSmartDive(origin)
     -- Somente E pode criar uma janela de correcao. Animacoes e WASD nao iniciam.
     if origin~='E' then return end
-    if stopped or not C.SmartDive or spikeCaptureKey
+    if stopped or not C.SmartDive
         or U:GetFocusedTextBox() then return end
     local now=os.clock()
     lastPhysicalPress=now
@@ -2449,6 +2559,7 @@ links[#links+1]=Run.Heartbeat:Connect(function()
     end
     updateBallMotion()
     updateMarkers()
+    updateSmartSpike(false)
     updateEIntercept()
     if loadPulseUpdate then loadPulseUpdate() end
     if touchDisplayUpdate and os.clock()>=touchDisplayNext then
@@ -2720,8 +2831,9 @@ local function applyToggle(key)
     if key=='Touchs' and touchDisplayUpdate then
         touchDisplayUpdate()
     end
-    if key=='SpikeDirection' and not C[key] then
-        spikeHeld=false
+    if key=='SmartSpike' and not C[key] then
+        spike.Held=false
+        clearSpikePreview()
         clearSpikeLock()
         if not C.SmartDive then restoreRotation() end
     end
@@ -2762,32 +2874,8 @@ feature('Quick Look','CameraServe',306,18,276,66)
 feature('Indicator','Indicator',18,94,276,66)
 feature('Touchs','Touchs',306,94,276,66)
 
--- Fake Shift: clique no cartao e depois pressione uma tecla.
--- O interruptor a direita continua habilitando/desabilitando.
-local fake=card(18,170,564,66)
-label(fake,'Fake Shift',16,18,405,29,15,false)
-local fakeKeyLetter=make('TextLabel',{
-    Name='FakeShiftKey',Text=C.SpikeKey,
-    Font=Enum.Font.GothamBold,TextSize=15,
-    TextColor3=theme.text,BackgroundColor3=theme.card,
-    BackgroundTransparency=0.38,BorderSizePixel=0,
-    Position=UDim2.fromOffset(449,17),
-    Size=UDim2.fromOffset(35,32)
-},fake)
-make('UICorner',{CornerRadius=UDim.new(0,8)},fakeKeyLetter)
-local fakeSwitch,refreshFakeSwitch=switch(fake,502,20,'SpikeDirection')
-links[#links+1]=fakeSwitch.MouseButton1Click:Connect(function()
-    applyToggle('SpikeDirection')
-    refreshFakeSwitch(true)
-end)
-spikeKeyRefresh=function()
-    fakeKeyLetter.Text=C.SpikeKey
-end
-links[#links+1]=fake.MouseButton1Click:Connect(function()
-    spikeCaptureKey=true
-    spikeHeld=false
-    clearSpikeLock()
-end)
+-- Smart Spike: segurar Q exibe a area de ataque; o clique normal executa.
+feature('Smart Spike','SmartSpike',18,170,564,66)
 
 saveSettings()
 
@@ -2807,8 +2895,6 @@ local function openMenu(value)
     if value then
         panel.Visible=true
         updateScale()
-    else
-        spikeCaptureKey=false
     end
     local transition=TweenInfo.new(value and 0.2 or 0.14,
         Enum.EasingStyle.Quad,
@@ -2893,11 +2979,11 @@ local function stop(reason)
     Run:UnbindFromRenderStep(cameraServeBind)
     Run:UnbindFromRenderStep(smartDirectionalRender)
     pending,aimTarget=nil,nil
-    spikeCaptureKey=false
-    spikeHeld=false
-    spikeJumped=false
+    spike.Held=false
+    spike.Jumped=false
+    clearSpikePreview()
     clearSpikeLock()
-    if spikeStateLink then spikeStateLink:Disconnect() end
+    if spike.Link then spike.Link:Disconnect() end
     if spikeBindOK then CAS:UnbindAction(spikeActionKey) end
     stopSteering()
     cancelTweens()
@@ -2918,7 +3004,7 @@ links[#links+1]=exitButton.MouseButton1Click:Connect(function()
     stop('close')
 end)
 env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.44'}
-print('[VolleyBomb v9.44] Menu original restaurado (v9.41); jogo e funcoes preservados. Corte: '..C.SpikeKey..'. Config: '..saveLocation)
+print('[VolleyBomb] Smart Spike (segurar Q), Smart Dive, Indicator e Quick Look carregados. Config: '..saveLocation)
 ]=]
 
 local RUNNER = [==[
