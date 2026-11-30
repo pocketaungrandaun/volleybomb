@@ -1941,7 +1941,11 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
     -- e tempo; na defesa apertada prevalece o ponto exato.
     if dist>3.2 and dist<37 and timeLeft>0.065 then
         local inbound=incomingPath()
-        if inbound and naturalDiveRng:NextNumber()>0.20 then
+        if inbound and naturalDiveRng:NextNumber()<=0.20 then
+            -- Em parte das jogadas, mantem o direcionamento preciso.
+            return originalDir,0
+        end
+        if inbound then
             local nearFactor=math.clamp((dist-3.2)/6.5,0,1)
             local farFactor=math.clamp((41-dist)/11,0,1)
             local timeFactor=0.40+0.60*math.clamp((timeLeft-0.065)/0.40,0,1)
