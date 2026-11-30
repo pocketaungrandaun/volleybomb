@@ -250,35 +250,72 @@ local function predictionCast(origin,direction,p,castRadius)
     return hit,true
 end
 
+-- Indicador inspirado no video: disco translucido com borda
+-- e um segundo circulo que cresce conforme o impacto se aproxima.
+-- Usa SurfaceGui em vez de dezenas de Parts animadas por frame.
+local indicatorRed=Color3.fromRGB(245,78,91)
+local indicatorGreen=Color3.fromRGB(77,232,145)
 local function marker(arena,color)
     local model=make('Model',{Name=arena..'Landing'},folder)
-    local parts={}
-    local function part(sz,cf,alpha,shape)
-        local p=make('Part',{Size=sz,CFrame=cf,
-            Shape=shape or Enum.PartType.Block,Anchored=true,
-            CanCollide=false,CanTouch=false,CanQuery=false,
-            CastShadow=false,Material=Enum.Material.Neon,
-            Color=color,Transparency=1},model)
-        table.insert(parts,{p,alpha})
-        return p
-    end
-    for ring=1,2 do
-        local rad=C.Radius*(ring==1 and 1 or 0.68)
-        local count=ring==1 and 32 or 26
-        local thickness=ring==1 and 0.38 or 0.2
-        for i=1,count do
-            local a=(i-0.5)*math.pi*2/count
-            local tangent=Vector3.new(-math.sin(a),0,math.cos(a))
-            local pos=Vector3.new(math.cos(a)*rad,0,math.sin(a)*rad)
-            part(Vector3.new(2*rad*math.sin(math.pi/count)*1.08,0.09,thickness),
-                CFrame.fromMatrix(pos,tangent,Vector3.yAxis),ring==1 and 0.06 or 0.3)
-        end
-    end
-    part(Vector3.new(0.27,0.27,0.27),
-        CFrame.new(0,0.08,0),0.08,Enum.PartType.Ball)
-    
+    local pad=make('Part',{
+        Name='IndicatorSurface',Size=Vector3.new(C.Radius*2,0.04,C.Radius*2),
+        CFrame=CFrame.new(),Anchored=true,Transparency=1,
+        CanCollide=false,CanTouch=false,CanQuery=false,CastShadow=false
+    },model)
+    local surface=make('SurfaceGui',{
+        Name='LandingCircles',Face=Enum.NormalId.Top,
+        CanvasSize=Vector2.new(400,400),
+        AlwaysOnTop=true,LightInfluence=0,Enabled=false
+    },pad)
+
+    local outer=make('Frame',{
+        Name='OuterCircle',
+        Size=UDim2.new(1,-14,1,-14),
+        Position=UDim2.fromScale(0.5,0.5),
+        AnchorPoint=Vector2.new(0.5,0.5),
+        BorderSizePixel=0,BackgroundColor3=color,
+        BackgroundTransparency=0.76
+    },surface)
+    make('UICorner',{CornerRadius=UDim.new(1,0)},outer)
+    local outerStroke=make('UIStroke',{
+        Color=color,Thickness=2.8,Transparency=0.17,
+        ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+    },outer)
+
+    local inner=make('Frame',{
+        Name='GrowingCircle',
+        Position=UDim2.fromScale(0.5,0.5),
+        AnchorPoint=Vector2.new(0.5,0.5),
+        Size=UDim2.fromScale(0.04,0.04),
+        BorderSizePixel=0,BackgroundColor3=color,
+        BackgroundTransparency=0.84
+    },outer)
+    make('UICorner',{CornerRadius=UDim.new(1,0)},inner)
+    local innerStroke=make('UIStroke',{
+        Color=color,Thickness=2.5,Transparency=0.13,
+        ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+    },inner)
+
+    local timerGui=make('BillboardGui',{
+        Name='ImpactCountdown',
+        Size=UDim2.fromOffset(90,24),
+        StudsOffsetWorldSpace=Vector3.new(0,2.0,0),
+        AlwaysOnTop=true,MaxDistance=180,Enabled=false
+    },pad)
+    local timer=make('TextLabel',{
+        Size=UDim2.fromScale(1,1),BackgroundTransparency=1,
+        Text='0.0s',Font=Enum.Font.GothamBold,TextSize=15,
+        TextColor3=color,TextStrokeColor3=Color3.new(0,0,0),
+        TextStrokeTransparency=0.28
+    },timerGui)
+
     model.WorldPivot=CFrame.new()
-    return {Model=model,Parts=parts,Visible=false}
+    return {
+        Model=model,Surface=surface,TimerGui=timerGui,
+        Outer=outer,Inner=inner,OuterStroke=outerStroke,
+        InnerStroke=innerStroke,Timer=timer,
+        Visible=false,Color=color
+    }
 end
 markers.Main=marker('Main',C.MainColor)
 markers.Practice=marker('Practice',C.PracticeColor)
@@ -361,18 +398,53 @@ local function detectMode(force)
     return currentMode
 end
 
--- Mantem a previsao disponivel para Smart Dive mesmo com Indicator desligado.
+-- O visual pode ser desligado sem afetar as previsoes do Smart Dive.
 local function updateIndicatorVisibility(m)
-    local alpha=m.LastAlpha or 0
-    for _,item in ipairs(m.Parts) do
-        item[1].Transparency=(C.Indicator and m.Visible)
-            and math.max(item[2],alpha) or 1
-    end
+    local enabled=C.Indicator and m.Visible
+    m.Surface.Enabled=enabled
+    m.TimerGui.Enabled=enabled
 end
 local function show(m,visible)
     if m.Visible==visible then return end
     m.Visible=visible
     updateIndicatorVisibility(m)
+end
+local function setMarkerSide(m,isOwn)
+    local color=isOwn and indicatorGreen or indicatorRed
+    if m.Color==color then return end
+    m.Color=color
+    m.Outer.BackgroundColor3=color
+    m.Inner.BackgroundColor3=color
+    m.OuterStroke.Color=color
+    m.InnerStroke.Color=color
+    m.Timer.TextColor3=color
+end
+local function updateMarkerTimer(m,s)
+    local now=W:GetServerTimeNow()
+    local endTime=type(s.EndTime)=='number' and s.EndTime or now+0.2
+    local startTime=type(s.Time)=='number' and s.Time or endTime-0.8
+    local raw=s.Raw
+    if raw and type(raw.HitAt)=='number'
+        and raw.HitAt<endTime and raw.HitAt>now-12 then
+        startTime=raw.HitAt
+    end
+    local duration=math.clamp(endTime-startTime,0.18,12)
+    local remaining=math.max(0,endTime-now)
+    local progress=math.clamp(1-remaining/duration,0,1)
+
+    -- Em rebotes no mesmo lance, nao deixa o anel encolher
+    -- por pequenas alteracoes no EndTime da previsao.
+    local key=(raw and type(raw.HitAt)=='number' and raw.HitAt)
+        or s.Time
+    if m.ProgressKey~=key then
+        m.ProgressKey=key
+        m.LastProgress=0
+    end
+    progress=math.max(progress,m.LastProgress or 0)
+    m.LastProgress=progress
+    local scale=0.04+0.96*progress
+    m.Inner.Size=UDim2.fromScale(scale,scale)
+    m.Timer.Text=string.format('%.1fs',math.min(99.9,remaining))
 end
 local function frame(point,normal)
     local ref=math.abs(normal:Dot(Vector3.yAxis))>0.95 and Vector3.xAxis or Vector3.yAxis
@@ -398,6 +470,7 @@ local function liveState(arena)
     return s
 end
 local correctedState
+local indicatorOwnSide
 local function updateMarkers()
     local mode=detectMode()
     for arena,m in pairs(markers) do
@@ -435,22 +508,20 @@ local function updateMarkers()
             m.LastPoint=displayPoint
             m.LastNormal=s.Normal
             m.LastVisibleAt=showTime
+            local root=character()
+            local mine=root and indicatorOwnSide
+                and indicatorOwnSide(s,root) or false
+            setMarkerSide(m,mine==true)
+            updateMarkerTimer(m,s)
             show(m,true)
-            
-            local alpha=s.Live and 0.5 or (s.BounceEstimated and not s.NativePrediction and 0.36 or 0)
-            if m.LastAlpha~=alpha then
-                m.LastAlpha=alpha
-                for _,item in ipairs(m.Parts) do
-                    item[1].Transparency=C.Indicator and math.max(item[2],alpha) or 1
-                end
-            end
         else
             -- Nao pisca por um unico frame sem estimativa.
             local grace=m.Visible and m.LastVisibleAt
                 and os.clock()-m.LastVisibleAt<0.10 and arena==mode
             if not grace then
                 show(m,false)
-                m.LastAlpha=nil
+                m.ProgressKey=nil
+                m.LastProgress=nil
             end
             
             
@@ -754,6 +825,8 @@ local function ownSide(s,root)
     return a~=nil and b~=nil and a.Instance==b.Instance
         and a.Normal.Y>0.9 and b.Normal.Y>0.9
 end
+
+indicatorOwnSide=ownSide
 
 local function abilityTagged(raw)
     if raw.Tornado~=nil or raw.Magnet~=nil then return true end
