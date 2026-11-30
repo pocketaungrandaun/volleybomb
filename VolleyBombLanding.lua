@@ -47,7 +47,7 @@ local hasV65Preferences=false
 
 local function loadSettings(data)
     if type(data)~='table' then return end
-    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' then hasV65Preferences=true end
+    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' then hasV65Preferences=true end
     for _,key in ipairs(savedKeys) do
         local value=data[key]
         if key=='DiveLead' then
@@ -108,7 +108,7 @@ C.Practice=true
 C.SteerDive=true
 
 local function saveSettings()
-    local data={Version='9.48',UI={}}
+    local data={Version='9.49',UI={}}
     for _,key in ipairs(savedKeys) do data[key]=C[key] end
     for _,key in ipairs({'IconX','IconY','PanelX','PanelY'}) do
         data.UI[key]=uiPrefs[key]
@@ -391,8 +391,24 @@ local function updateIndicatorVisibility(m)
     m.Surface.Enabled=enabled
 end
 local function show(m,visible)
-    if m.Visible==visible then return end
-    m.Visible=visible
+    if not visible then
+        -- Toda nova previsao comeca sem progresso ou ponto visual antigo.
+        if m.Visible or m.ProgressKey~=nil or m.LastPoint~=nil then
+            m.LastPoint=nil
+            m.LastNormal=nil
+            m.LastVisibleAt=nil
+            m.SmoothAt=nil
+            m.ProgressKey=nil
+            m.ProgressEndTime=nil
+            m.ProgressPoint=nil
+            m.LastProgress=nil
+            m.Inner.Size=UDim2.fromScale(0.04,0.04)
+        end
+        m.Visible=false
+        m.Surface.Enabled=false
+        return
+    end
+    m.Visible=true
     updateIndicatorVisibility(m)
 end
 local function setMarkerSide(m,isOwn)
@@ -421,10 +437,24 @@ local function updateMarkerProgress(m,s)
     -- por pequenas alteracoes no EndTime da previsao.
     local key=(raw and type(raw.HitAt)=='number' and raw.HitAt)
         or s.Time
-    if m.ProgressKey~=key then
+    local newCycle=m.ProgressKey~=key
+    -- O mesmo estado da bola pode mudar de destino apos um rebote.
+    -- Nesse caso, nao reaproveitar um anel que ja chegou a 100%.
+    if not newCycle and m.ProgressEndTime
+        and math.abs(endTime-m.ProgressEndTime)>0.40 then
+        newCycle=true
+    end
+    if not newCycle and not s.Live and m.ProgressPoint
+        and typeof(s.Point)=='Vector3'
+        and (s.Point-m.ProgressPoint).Magnitude>8 then
+        newCycle=true
+    end
+    if newCycle then
         m.ProgressKey=key
         m.LastProgress=0
     end
+    m.ProgressEndTime=endTime
+    m.ProgressPoint=s.Point
     progress=math.max(progress,m.LastProgress or 0)
     m.LastProgress=progress
     local scale=0.04+0.96*progress
@@ -471,8 +501,13 @@ local function updateMarkers()
         local s=(not magnetUnsafe and arena==mode)
             and correctedState and correctedState(arena) or nil
 
-        if s and s.Point and s.Normal and s.Surface=='floor'
-            and s.Normal.Y>=0.88 then
+        if s and C.Indicator
+            and typeof(s.Point)=='Vector3'
+            and typeof(s.Normal)=='Vector3'
+            and s.Surface=='floor' and s.Normal.Y>=0.88
+            and type(s.EndTime)=='number' and s.EndTime==s.EndTime
+            and s.EndTime~=math.huge
+            and s.EndTime>=W:GetServerTimeNow()-0.08 then
             -- Suaviza SOMENTE a exibicao de previsoes ao vivo.
             -- O calculo da queda e a disponibilidade do indicador nao mudam.
             local displayPoint=s.Point
@@ -500,12 +535,11 @@ local function updateMarkers()
             show(m,true)
         else
             -- Nao pisca por um unico frame sem estimativa.
-            local grace=m.Visible and m.LastVisibleAt
+            local grace=C.Indicator and not magnetUnsafe
+                and m.Visible and m.LastVisibleAt
                 and os.clock()-m.LastVisibleAt<0.10 and arena==mode
             if not grace then
                 show(m,false)
-                m.ProgressKey=nil
-                m.LastProgress=nil
             end
             
             
@@ -2527,11 +2561,11 @@ links[#links+1]=Run.Heartbeat:Connect(function()
         syncControllerState('Main')
         syncControllerState('Practice')
     end
+    if loadPulseUpdate then loadPulseUpdate() end
     updateBallMotion()
     updateMarkers()
     updateCrimp()
     updateEIntercept()
-    if loadPulseUpdate then loadPulseUpdate() end
     if touchDisplayUpdate and os.clock()>=touchDisplayNext then
         touchDisplayNext=os.clock()+0.16
         touchDisplayUpdate()
@@ -2600,25 +2634,40 @@ local touchNumber=make('TextLabel',{
 
 -- Sinal discreto de inicio/transicao: pisca sobre o local do Touchs.
 -- 5px brancos, sem texto, independente da configuracao do contador.
-local pulseStartedAt=os.clock()
-local pulseEndsAt=pulseStartedAt+1.5
-local pulseWasActive=true
+local pulseStartedAt=0
+local pulseEndsAt=0
+local pulseWasActive=false
+local pulseGeneration=0
 local pulseDot=make('Frame',{
     Name='StartupPulse',AnchorPoint=Vector2.new(0.5,0.5),
     Position=UDim2.new(1,-30,1,-27),
     Size=UDim2.fromOffset(5,5),
     BorderSizePixel=0,BackgroundColor3=Color3.fromRGB(255,255,255),
-    BackgroundTransparency=0,Visible=true,ZIndex=51
+    BackgroundTransparency=0,Visible=false,ZIndex=51
 },gui)
 make('UICorner',{CornerRadius=UDim.new(1,0)},pulseDot)
 
 local function startLoadPulse(duration)
+    pulseGeneration=pulseGeneration+1
+    local generation=pulseGeneration
+    local lifetime=duration or 1.5
     pulseStartedAt=os.clock()
-    pulseEndsAt=pulseStartedAt+(duration or 1.5)
+    pulseEndsAt=pulseStartedAt+lifetime
     pulseWasActive=true
     pulseDot.Visible=true
     touchNumber.Visible=false
+    -- Failsafe: mesmo se um frame falhar, o ponto nao fica preso.
+    task.delay(lifetime+0.05,function()
+        if stopped or generation~=pulseGeneration or not pulseDot.Parent then
+            return
+        end
+        pulseEndsAt=0
+        pulseWasActive=false
+        pulseDot.Visible=false
+        if touchDisplayUpdate then touchDisplayUpdate() end
+    end)
 end
+startLoadPulse(1.5)
 
 loadPulseUpdate=function()
     if stopped or not pulseDot.Parent then return end
@@ -2902,7 +2951,8 @@ local function applyToggle(key)
     C[key]=not C[key]
     if key=='Indicator' then
         for _,indicator in pairs(markers) do
-            updateIndicatorVisibility(indicator)
+            -- Reiniciar o desenho evita herdar um anel parado ao reativar.
+            show(indicator,false)
         end
     end
     if key=='CameraServe' and not C.CameraServe then
@@ -3079,6 +3129,13 @@ local function stop(reason)
     
     saveSettings()
     stopped=true
+    -- Nao deixar nenhum overlay antigo sobreviver a um Reload.
+    pulseGeneration=pulseGeneration+1
+    pulseEndsAt=0
+    pulseWasActive=false
+    if pulseDot.Parent then pulseDot.Visible=false end
+    for _,indicator in pairs(markers) do show(indicator,false) end
+    stopReloadSpin()
     cancelServeCamera()
     Run:UnbindFromRenderStep(cameraServeBind)
     Run:UnbindFromRenderStep(smartDirectionalRender)
@@ -3108,8 +3165,8 @@ end
 links[#links+1]=exitButton.MouseButton1Click:Connect(function()
     stop('close')
 end)
-env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.48'}
-print('[VolleyBomb v9.48] Menu original restaurado (v9.41); jogo e funcoes preservados. Corte: '..C.CrimpKey..'. Config: '..saveLocation)
+env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.49'}
+print('[VolleyBomb v9.49] Menu original restaurado (v9.41); jogo e funcoes preservados. Corte: '..C.CrimpKey..'. Config: '..saveLocation)
 ]=]
 
 local RUNNER = [==[
@@ -3117,11 +3174,11 @@ return function(expectedUniverse, core, runner)
     if not game:IsLoaded() then game.Loaded:Wait() end
     local universe = game.GameId
     if type(universe) ~= 'number' or universe == 0 then
-        warn('[VolleyBomb v9.48] Nao foi possivel reconhecer o universo do jogo.')
+        warn('[VolleyBomb v9.49] Nao foi possivel reconhecer o universo do jogo.')
         return
     end
     if expectedUniverse and expectedUniverse ~= universe then
-        warn('[VolleyBomb v9.48] Outro jogo detectado. Autoexecucao ignorada.')
+        warn('[VolleyBomb v9.49] Outro jogo detectado. Autoexecucao ignorada.')
         return
     end
     local replicated = game:GetService('ReplicatedStorage')
@@ -3132,7 +3189,7 @@ return function(expectedUniverse, core, runner)
     local ballState = net and (net:FindFirstChild('RE/BallState')
         or net:WaitForChild('RE/BallState', 25))
     if not ballState or not ballState:IsA('RemoteEvent') then
-        warn('[VolleyBomb v9.48] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
+        warn('[VolleyBomb v9.49] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
         return
     end
 
@@ -3183,26 +3240,26 @@ return function(expectedUniverse, core, runner)
     
     local compiled,err=loadstring(core)
     if not compiled then
-        warn('[VolleyBomb v9.48] Erro ao ler codigo principal: '..tostring(err))
+        warn('[VolleyBomb v9.49] Erro ao ler codigo principal: '..tostring(err))
         return
     end
     local ok,runtimeErr=pcall(compiled)
     if not ok then
-        warn('[VolleyBomb v9.48] Erro na execucao: '..tostring(runtimeErr))
+        warn('[VolleyBomb v9.49] Erro na execucao: '..tostring(runtimeErr))
         return
     end
 
     local current=environ.VolleyBombLanding
-    if type(current)~='table' or current.Version~='9.48' then return end
+    if type(current)~='table' or current.Version~='9.49' then return end
 
     
     
     current.CancelTeleport=function()
         local success,message=clearQueuedTeleports()
         if success then
-            print('[VolleyBomb v9.48] X: Auto-inicio desligado e fila de teleportes limpa.')
+            print('[VolleyBomb v9.49] X: Auto-inicio desligado e fila de teleportes limpa.')
         else
-            warn('[VolleyBomb v9.48] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
+            warn('[VolleyBomb v9.49] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
         end
         return success
     end
@@ -3211,12 +3268,12 @@ return function(expectedUniverse, core, runner)
     
     local cleared,why=clearQueuedTeleports()
     if not cleared then
-        warn('[VolleyBomb v9.48] Nao deu para limpar copias antigas: '..tostring(why))
+        warn('[VolleyBomb v9.49] Nao deu para limpar copias antigas: '..tostring(why))
     end
 
     local queue=getTeleportQueue()
     if not queue then
-        warn('[VolleyBomb v9.48] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
+        warn('[VolleyBomb v9.49] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
         return
     end
 
@@ -3226,28 +3283,28 @@ local core = %q
 local runner = %q
 local compiler, errorMessage = loadstring(runner)
 if not compiler then
-    warn('[VolleyBomb v9.48] Erro no auto-inicio: '..tostring(errorMessage))
+    warn('[VolleyBomb v9.49] Erro no auto-inicio: '..tostring(errorMessage))
 else
     local success, launch = pcall(compiler)
     if success and type(launch)=='function' then
         launch(expectedUniverse, core, runner)
     else
-        warn('[VolleyBomb v9.48] Auto-inicio indisponivel: '..tostring(launch))
+        warn('[VolleyBomb v9.49] Auto-inicio indisponivel: '..tostring(launch))
     end
 end
 ]=], universe, core, runner)
     local registered,queueErr=pcall(queue,queuedCode)
     if registered then
         environ.VolleyBombLandingTeleportQueued=
-            tostring(universe)..'/'..tostring(game.JobId)..'/v9.48'
-        print('[VolleyBomb v9.48] Auto-inicio preparado. X cancela o proximo servidor.')
+            tostring(universe)..'/'..tostring(game.JobId)..'/v9.49'
+        print('[VolleyBomb v9.49] Auto-inicio preparado. X cancela o proximo servidor.')
     else
-        warn('[VolleyBomb v9.48] Falha ao preparar proximo servidor: '..tostring(queueErr))
+        warn('[VolleyBomb v9.49] Falha ao preparar proximo servidor: '..tostring(queueErr))
     end
 end
 ]==]
 
 local compiled,err=loadstring(RUNNER)
-if not compiled then error('[VolleyBomb v9.48] Erro de inicializacao: '..tostring(err)) end
+if not compiled then error('[VolleyBomb v9.49] Erro de inicializacao: '..tostring(err)) end
 local start=compiled()
 start(nil,CORE,RUNNER)
