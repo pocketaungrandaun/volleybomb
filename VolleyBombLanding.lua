@@ -1683,6 +1683,7 @@ local smartMovementKeys=nil
 local smartFacingForward=nil
 local smartFacingRight=nil
 local smartDirectionalRender='VolleyLanding85_DiveDirectional'
+local smartNoShiftFacing=false
 local naturalDiveRng=Random.new()
 
 -- O assistente escolhe UMA direcao apenas no inicio do E.
@@ -1694,6 +1695,7 @@ local function stopSteering()
     smartMovementKeys=nil
     smartFacingForward=nil
     smartFacingRight=nil
+    smartNoShiftFacing=false
     restoreRotation()
 end
 
@@ -2172,12 +2174,22 @@ local function beginSmartDive(origin)
     smartFacingForward,smartFacingRight=smartCameraAxes(root)
     local toBall=naturalDiveDirection(root,target,dist,timeLeft,originalDir)
     smartMovementDir,smartMovementKeys=smartSelectWASD(toBall)
+
+    -- Sem Shift Lock, o Humanoid costuma virar o avatar imediatamente
+    -- para o MoveDirection escolhido pelo assistente. Isso deixa a
+    -- defesa com aparencia de snap artificial.
+    -- Conserva o angulo que o jogador ja estava olhando APENAS durante
+    -- a janela inicial do E; libera no inicio da animacao nativa.
+    smartNoShiftFacing=not shiftLockAtivo()
+    if smartNoShiftFacing then keepRotation(hum) end
+
     steerActive=true
     smartTriggerAt=now
     steerUntil=now+0.13 -- so alguns frames para o dive nativo ler o input
     hum:Move(smartMovementDir,false)
     lastDecision='E -> direcao inicial '..(smartMovementKeys or 'W')
         ..' ('..arena..'); fisica original'
+        ..(smartNoShiftFacing and '; rotacao livre preservada' or '')
     clearSpikeLock()
 end
 
