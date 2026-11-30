@@ -30,7 +30,7 @@ local C={Main=true,Practice=true,SmartDive=false,
     
     MaxEarlyWait=5.2, EmergencyWindow=0.020,
     SteerDive=true, 
-    SpikeDirection=false,SpikeKey='Q',
+    Crimp=false,CrimpKey='Q',
     CameraServe=false,Indicator=true,Touchs=true}
 local env=_G
 if type(getgenv)=='function' then
@@ -40,25 +40,25 @@ end
 
 local saveFile='VolleyBombLanding_settings.json'
 local savedKeys={'SmartDive',
-    'DiveLead','SpikeDirection','SpikeKey','CameraServe','Indicator','Touchs'}
+    'DiveLead','Crimp','CrimpKey','CameraServe','Indicator','Touchs'}
 local uiPrefs={}
 local saveLocation='sessao'
 local hasV65Preferences=false
 
 local function loadSettings(data)
     if type(data)~='table' then return end
-    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' then hasV65Preferences=true end
+    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' then hasV65Preferences=true end
     for _,key in ipairs(savedKeys) do
         local value=data[key]
         if key=='DiveLead' then
             if type(value)=='number' and value==value then
                 C[key]=math.clamp(value,C.MinLead,C.MaxLead)
             end
-        elseif key=='SpikeKey' then
+        elseif key=='CrimpKey' then
             
             if type(value)=='string' and value:match('^[A-Z]$')
                 and not string.find('WASDE',value,1,true) then
-                C.SpikeKey=value
+                C.CrimpKey=value
             end
         elseif type(value)=='boolean' then
             C[key]=value
@@ -108,7 +108,7 @@ C.Practice=true
 C.SteerDive=true
 
 local function saveSettings()
-    local data={Version='9.44',UI={}}
+    local data={Version='9.45',UI={}}
     for _,key in ipairs(savedKeys) do data[key]=C[key] end
     for _,key in ipairs({'IconX','IconY','PanelX','PanelY'}) do
         data.UI[key]=uiPrefs[key]
@@ -180,7 +180,7 @@ local lastDive=-math.huge
 local ping=0.08
 local lastPing=0
 local renderKey='VolleyLanding85_Render'
-local spikeActionKey='VolleyLanding85_Spike'
+local crimpActionKey='VolleyLanding85_Crimp'
 local actionKey='VolleyLanding85_E'
 local inputBound=false
 local refreshSmart
@@ -1580,8 +1580,8 @@ local spikeHeld=false
 local spikeJumped=false
 local spikeJumpHum=nil
 local spikeStateLink=nil
-local spikeCaptureKey=false
-local spikeKeyRefresh=nil
+local crimpCaptureKey=false
+local crimpKeyRefresh=nil
 local spikeLockedDir=nil
 local spikeLockedUntil=0
 local spikeLastClick=-math.huge
@@ -1673,7 +1673,7 @@ local function crimpAim(root,arena)
 end
 local function onSpikeClick()
     -- Nome antigo preservado internamente; agora acionado pela tecla de Crimp.
-    if stopped or not C.SpikeDirection or spikeCaptureKey
+    if stopped or not C.Crimp or crimpCaptureKey
         or U:GetFocusedTextBox() then return end
     local now=os.clock()
     if now-crimp.LastPress<0.18 then return end
@@ -1695,7 +1695,7 @@ local function updateCrimp()
     if crimp.Stage=='idle' then return end
     local now=os.clock()
     local root,hum=character()
-    if stopped or not C.SpikeDirection or not root or root~=crimp.Root
+    if stopped or not C.Crimp or not root or root~=crimp.Root
         or detectMode()~=crimp.Arena or now>=crimp.Until then
         cancelCrimp('janela terminou')
         return
@@ -1777,45 +1777,42 @@ local function updateSpikeFacing(root,hum)
 end
 
 local function refreshCrimpBinding()
-    if crimp.Binding then CAS:UnbindAction(spikeActionKey) end
+    if crimp.Binding then CAS:UnbindAction(crimpActionKey) end
     crimp.Binding=false
-    if stopped or not C.SpikeDirection then return end
+    if stopped or not C.Crimp then return end
     local ok=pcall(function()
-        CAS:BindActionAtPriority(spikeActionKey,function(_,state)
+        CAS:BindActionAtPriority(crimpActionKey,function(_,state)
             if state==Enum.UserInputState.Begin then onSpikeClick() end
             return Enum.ContextActionResult.Sink
-        end,false,11000,Enum.KeyCode[C.SpikeKey])
+        end,false,11000,Enum.KeyCode[C.CrimpKey])
     end)
     crimp.Binding=ok
 end
 links[#links+1]=U.InputBegan:Connect(function(input,processed)
     if stopped then return end
-    if spikeCaptureKey and input.UserInputType==Enum.UserInputType.Keyboard then
+    if crimpCaptureKey and input.UserInputType==Enum.UserInputType.Keyboard then
         local key=input.KeyCode.Name
         if key=='Escape' then
-            spikeCaptureKey=false
-            if spikeKeyRefresh then spikeKeyRefresh() end
+            crimpCaptureKey=false
+            if crimpKeyRefresh then crimpKeyRefresh() end
             return
         end
         if key:match('^[A-Z]$') and not string.find('WASDE',key,1,true) then
-            C.SpikeKey=key
-            spikeCaptureKey=false
+            C.CrimpKey=key
+            crimpCaptureKey=false
             cancelCrimp('tecla configurada')
             saveSettings()
             refreshCrimpBinding()
-            if spikeKeyRefresh then spikeKeyRefresh() end
+            if crimpKeyRefresh then crimpKeyRefresh() end
         end
         return
     end
-    if processed or crimp.Binding or not C.SpikeDirection or U:GetFocusedTextBox() then return end
+    if processed or crimp.Binding or not C.Crimp or U:GetFocusedTextBox() then return end
     if input.UserInputType==Enum.UserInputType.Keyboard
-        and input.KeyCode.Name==C.SpikeKey then onSpikeClick() end
+        and input.KeyCode.Name==C.CrimpKey then onSpikeClick() end
 end)
 links[#links+1]=me.CharacterAdded:Connect(function() cancelCrimp('respawn') end)
 refreshCrimpBinding()
-local spikeBindOK=true
-
-
 local smartTriggerAt=-math.huge
 local smartInputDebounce=-math.huge
 local smartMovementDir=nil
@@ -2348,7 +2345,7 @@ end
 local function beginSmartDive(origin)
     -- Somente E pode criar uma janela de correcao. Animacoes e WASD nao iniciam.
     if origin~='E' then return end
-    if stopped or not C.SmartDive or spikeCaptureKey
+    if stopped or not C.SmartDive or crimpCaptureKey
         or U:GetFocusedTextBox() then return end
     local now=os.clock()
     lastPhysicalPress=now
@@ -2804,7 +2801,7 @@ local function applyToggle(key)
     if key=='Touchs' and touchDisplayUpdate then
         touchDisplayUpdate()
     end
-    if key=='SpikeDirection' then
+    if key=='Crimp' then
         if not C[key] then cancelCrimp('desligado') end
         refreshCrimpBinding()
     end
@@ -2847,27 +2844,27 @@ feature('Touchs','Touchs',306,94,276,66)
 
 -- Crimp: clique no cartao para configurar a tecla.
 -- O interruptor a direita continua habilitando/desabilitando.
-local fake=card(18,170,564,66)
-label(fake,'Crimp',16,18,405,29,15,false)
-local fakeKeyLetter=make('TextLabel',{
-    Name='FakeShiftKey',Text=C.SpikeKey,
+local crimpCard=card(18,170,564,66)
+label(crimpCard,'Crimp',16,18,405,29,15,false)
+local crimpKeyLetter=make('TextLabel',{
+    Name='CrimpKeyLabel',Text=C.CrimpKey,
     Font=Enum.Font.GothamBold,TextSize=15,
     TextColor3=theme.text,BackgroundColor3=theme.card,
     BackgroundTransparency=0.38,BorderSizePixel=0,
     Position=UDim2.fromOffset(449,17),
     Size=UDim2.fromOffset(35,32)
-},fake)
-make('UICorner',{CornerRadius=UDim.new(0,8)},fakeKeyLetter)
-local fakeSwitch,refreshFakeSwitch=switch(fake,502,20,'SpikeDirection')
-links[#links+1]=fakeSwitch.MouseButton1Click:Connect(function()
-    applyToggle('SpikeDirection')
-    refreshFakeSwitch(true)
+},crimpCard)
+make('UICorner',{CornerRadius=UDim.new(0,8)},crimpKeyLetter)
+local crimpSwitch,refreshCrimpSwitch=switch(crimpCard,502,20,'Crimp')
+links[#links+1]=crimpSwitch.MouseButton1Click:Connect(function()
+    applyToggle('Crimp')
+    refreshCrimpSwitch(true)
 end)
-spikeKeyRefresh=function()
-    fakeKeyLetter.Text=C.SpikeKey
+crimpKeyRefresh=function()
+    crimpKeyLetter.Text=C.CrimpKey
 end
-links[#links+1]=fake.MouseButton1Click:Connect(function()
-    spikeCaptureKey=true
+links[#links+1]=crimpCard.MouseButton1Click:Connect(function()
+    crimpCaptureKey=true
     spikeHeld=false
     cancelCrimp('configurando tecla')
 end)
@@ -2891,7 +2888,7 @@ local function openMenu(value)
         panel.Visible=true
         updateScale()
     else
-        spikeCaptureKey=false
+        crimpCaptureKey=false
     end
     local transition=TweenInfo.new(value and 0.2 or 0.14,
         Enum.EasingStyle.Quad,
@@ -2976,13 +2973,13 @@ local function stop(reason)
     Run:UnbindFromRenderStep(cameraServeBind)
     Run:UnbindFromRenderStep(smartDirectionalRender)
     pending,aimTarget=nil,nil
-    spikeCaptureKey=false
+    crimpCaptureKey=false
     spikeHeld=false
     spikeJumped=false
     cancelCrimp('script fechado')
     clearSpikeLock()
     if spikeStateLink then spikeStateLink:Disconnect() end
-    if crimp.Binding then CAS:UnbindAction(spikeActionKey) end
+    if crimp.Binding then CAS:UnbindAction(crimpActionKey) end
     stopSteering()
     cancelTweens()
     if menuBindOK then CAS:UnbindAction(menuAction) end
@@ -3002,7 +2999,7 @@ links[#links+1]=exitButton.MouseButton1Click:Connect(function()
     stop('close')
 end)
 env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.44'}
-print('[VolleyBomb v9.44] Menu original restaurado (v9.41); jogo e funcoes preservados. Corte: '..C.SpikeKey..'. Config: '..saveLocation)
+print('[VolleyBomb v9.44] Menu original restaurado (v9.41); jogo e funcoes preservados. Corte: '..C.CrimpKey..'. Config: '..saveLocation)
 ]=]
 
 local RUNNER = [==[
