@@ -1874,51 +1874,101 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
     -- proximo da borda. Preferir o ponto original a afastar-se dela.
     if landingNearZoneEdge(landing) then return originalDir,0 end
 
-    -- Reactive Dive: um jogador tende a mergulhar na direcao
-    -- da bola que ele VE, nao somente no impacto futuro exato.
-    -- O indicador continua exato; so a direcao inicial do E muda.
-    -- Nao corrige o dive apos o impulso nem altera sua velocidade.
-    local function reactToAirBall()
-        local ball=getTrackedBallPart(landing.Arena)
-        if not ball or not ball.Parent then return nil end
-        local air=ball.Position
+    -- Reactive Dive v2: mira num ponto proximo ao caminho de CHEGADA
+    -- da bola, nao somente no pixel final da marcacao.
+    -- A unica decisao acontece quando o jogador aperta E.
+    local function incomingPath()
         local fall=landing.Point
-        local delta=Vector3.new(air.X-fall.X,0,air.Z-fall.Z)
-        local spread=delta.Magnitude
-        local altitude=air.Y-fall.Y
-        -- Desconsidera bola no lobby, teleporte, round trocado
-        -- ou quando ela praticamente ja tocou o solo.
-        if altitude<2 or altitude>90 or spread<1.5 or spread>90
-            or timeLeft<=0.22 or dist<=3.5 or dist>=32 then return nil end
+        local raw=landing.Raw
 
-        local nearFactor=math.clamp((dist-3.5)/7,0,1)
-        local farFactor=math.clamp((36-dist)/7,0,1)
-        local urgency=math.clamp((timeLeft-0.22)/0.45,0,1)
-        local maxBias=math.min(1.7,dist*0.10)*nearFactor*farFactor*urgency
-        if maxBias<0.12 then return nil end
-
-        -- Usa o sentido real de onde a bola esta chegando.
-        -- Varia quanto o personagem se inclina na direcao dela.
-        local bias=math.min(spread*0.26,maxBias)
-            *naturalDiveRng:NextNumber(0.65,1)
-        local candidate=fall+delta.Unit*bias
-
-        -- Nao troca de lado da quadra por causa da variacao.
-        if type(landing.Zones)=='table' and #landing.Zones>0 then
-            local zone=zoneAt(landing.Zones,fall,0.5)
-            if zone and zoneAt(landing.Zones,candidate,0.5)~=zone then
-                return nil
+        -- Para uma queda direta, o Ball.At original permite recuperar
+        -- onde a bola estava instantes antes do impacto. Funciona ate
+        -- quando ela ja esta muito perto do chao.
+        if nativeBall and raw and type(nativeBall.At)=='function'
+            and raw.Reflect~=true and not landing.BounceEstimated
+            and type(raw.Time)=='number' and type(raw.EndTime)=='number'
+            and raw.EndTime>raw.Time+0.18
+            and typeof(raw.Normal)=='Vector3' and raw.Normal.Y>=0.88 then
+            local okEnd,endpoint=pcall(nativeBall.At,raw,raw.EndTime)
+            if okEnd and typeof(endpoint)=='Vector3'
+                and (Vector3.new(endpoint.X-fall.X,0,endpoint.Z-fall.Z)).Magnitude<5 then
+                local lookback=math.min(0.32,(raw.EndTime-raw.Time)*0.45)
+                local ok,earlier=pcall(nativeBall.At,raw,raw.EndTime-lookback)
+                if ok and typeof(earlier)=='Vector3' then
+                    local inbound=Vector3.new(earlier.X-fall.X,0,earlier.Z-fall.Z)
+                    if inbound.Magnitude>1.2 and inbound.Magnitude<100 then
+                        return inbound
+                    end
+                end
             end
         end
-        local d=horizontal(root.Position,candidate)
-        return d,bias
+
+        -- Se houver rebote ou o modulo nativo nao descrever o voo
+        -- atual, usa a propria bola visual.
+        local ball=getTrackedBallPart(landing.Arena)
+        if ball and ball.Parent then
+            local pos=ball.Position
+            local altitude=pos.Y-fall.Y
+            local inbound=Vector3.new(pos.X-fall.X,0,pos.Z-fall.Z)
+            if altitude>=1 and altitude<95
+                and inbound.Magnitude>1.2 and inbound.Magnitude<85 then
+                return inbound
+            end
+        end
+
+        -- Ultimas posicoes observadas podem mostrar melhor de onde a
+        -- bola vinha, mesmo se ela ja estiver quase tocando o piso.
+        local track=liveTracks[landing.Arena]
+        if track and track.RawTime==landing.Time and track.Samples then
+            local samples=track.Samples
+            local now=os.clock()
+            for i=#samples,1,-1 do
+                local sample=samples[i]
+                if sample and now-sample.T<=0.40 and sample.T<=now then
+                    local inbound=Vector3.new(sample.P.X-fall.X,0,sample.P.Z-fall.Z)
+                    if inbound.Magnitude>1.2 and inbound.Magnitude<85
+                        and sample.P.Y-fall.Y>0.7 then
+                        return inbound
+                    end
+                end
+            end
+        end
+        return nil
     end
 
-    -- Maioria das defesas acompanha a bola visivel; uma parte
-    -- conserva a precisao de queda quando a situacao exigir.
-    if timeLeft>0.22 and naturalDiveRng:NextNumber()<0.82 then
-        local reactiveDir,reactiveBias=reactToAirBall()
-        if reactiveDir then return reactiveDir,reactiveBias end
+    -- Jogada normal: o ponto de recepcao pode ficar um pouco antes
+    -- do destino final. O limite aumenta so com folga de distancia
+    -- e tempo; na defesa apertada prevalece o ponto exato.
+    if dist>3.2 and dist<37 and timeLeft>0.065 then
+        local inbound=incomingPath()
+        if inbound and naturalDiveRng:NextNumber()>0.20 then
+            local nearFactor=math.clamp((dist-3.2)/6.5,0,1)
+            local farFactor=math.clamp((41-dist)/11,0,1)
+            local timeFactor=0.40+0.60*math.clamp((timeLeft-0.065)/0.40,0,1)
+            local limit=math.min(3.8,dist*0.22)
+                *nearFactor*farFactor*timeFactor
+            local amount=math.min(inbound.Magnitude*0.42,limit)
+                *naturalDiveRng:NextNumber(0.68,1.0)
+            if amount>0.20 then
+                local candidate=landing.Point+inbound.Unit*amount
+
+                -- Favor leve ao movimento que o jogador ja iniciou.
+                local momentum=root.AssemblyLinearVelocity
+                local planar=Vector3.new(momentum.X,0,momentum.Z)
+                if planar.Magnitude>3 and planar:Dot(originalDir)>0 then
+                    candidate=candidate+planar.Unit*math.min(0.45,amount*0.16)
+                end
+
+                local zone=nil
+                if type(landing.Zones)=='table' and #landing.Zones>0 then
+                    zone=zoneAt(landing.Zones,landing.Point,0.5)
+                end
+                if not zone or zoneAt(landing.Zones,candidate,0.5)==zone then
+                    local direction=horizontal(root.Position,candidate)
+                    if direction then return direction,amount end
+                end
+            end
+        end
     end
 
     -- Movimento natural de menor intensidade quando nao ha
