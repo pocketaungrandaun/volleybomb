@@ -1741,19 +1741,84 @@ local smartFacingForward=nil
 local smartFacingRight=nil
 local smartDirectionalRender='VolleyLanding85_DiveDirectional'
 local smartNoShiftFacing=false
+local smartVisualRoot=nil
+local smartVisualArena=nil
+local smartVisualStart=nil
+local smartVisualLook=nil
+local smartVisualUntil=0
+local smartVisualLast=nil
+local smartVisualStopLink=nil
 local naturalDiveRng=Random.new()
 
 -- O assistente escolhe UMA direcao apenas no inicio do E.
--- Nao muda a fisica nem acompanha a bola depois do lancamento.
-local function stopSteering()
+-- A fisica continua sendo do jogo, mas o corpo nao deve dar um snap
+-- de rotacao no mesmo frame da ativacao sem Shift Lock.
+local function stopSteering(keepFacing)
     steerActive=false
     steerUntil=0
     smartMovementDir=nil
     smartMovementKeys=nil
     smartFacingForward=nil
     smartFacingRight=nil
+    if keepFacing and smartNoShiftFacing
+        and smartVisualLook and os.clock()<smartVisualUntil then
+        -- A animacao pode comecar antes do periodo de controle da
+        -- direcao terminar. Solta o movimento, nao a orientacao.
+        return
+    end
     smartNoShiftFacing=false
+    smartVisualRoot=nil
+    smartVisualArena=nil
+    smartVisualStart=nil
+    smartVisualLook=nil
+    smartVisualUntil=0
+    smartVisualLast=nil
+    if smartVisualStopLink then
+        smartVisualStopLink:Disconnect()
+        smartVisualStopLink=nil
+    end
     restoreRotation()
+end
+
+-- Correção visual exclusiva do dive sem Shift Lock:
+-- admite uma virada gradual de no maximo 34 graus rumo a bola visivel.
+-- Nunca usa a posicao FINAL de queda para girar o corpo.
+local function updateNoShiftDiveFacing(root,hum)
+    if not smartNoShiftFacing then return false end
+    local now=os.clock()
+    if root~=smartVisualRoot or hum.Health<=0 or now>=smartVisualUntil
+        or not smartVisualStart or not smartVisualLook then
+        stopSteering()
+        return false
+    end
+    keepRotation(hum)
+    local dt=math.clamp(now-(smartVisualLast or now),0,0.05)
+    smartVisualLast=now
+
+    local part=smartVisualArena and getTrackedBallPart(smartVisualArena)
+    if part and part.Parent then
+        local towards=part.Position-root.Position
+        local desired=Vector3.new(towards.X,0,towards.Z)
+        if desired.Magnitude>2 then
+            desired=desired.Unit
+            local current=smartVisualLook
+            local delta=math.atan2(current:Cross(desired).Y,
+                math.clamp(current:Dot(desired),-1,1))
+            local maxStep=math.rad(95)*dt
+            local relative=math.atan2(smartVisualStart:Cross(current).Y,
+                math.clamp(smartVisualStart:Dot(current),-1,1))
+            local nextAngle=math.clamp(relative+
+                math.clamp(delta,-maxStep,maxStep),-math.rad(34),math.rad(34))
+            local changed=CFrame.fromAxisAngle(Vector3.yAxis,nextAngle)
+                :VectorToWorldSpace(smartVisualStart)
+            smartVisualLook=changed.Unit
+        end
+    end
+
+    -- Mantem a posicao e a velocidade originais do dive;
+    -- altera somente a orientacao horizontal do corpo.
+    root.CFrame=CFrame.lookAt(root.Position,root.Position+smartVisualLook)
+    return true
 end
 
 local function safeDiveTarget(root)
@@ -2238,7 +2303,20 @@ local function beginSmartDive(origin)
     -- Conserva o angulo que o jogador ja estava olhando APENAS durante
     -- a janela inicial do E; libera no inicio da animacao nativa.
     smartNoShiftFacing=not shiftLockAtivo()
-    if smartNoShiftFacing then keepRotation(hum) end
+    if smartNoShiftFacing then
+        local current=root.CFrame.LookVector
+        local flat=Vector3.new(current.X,0,current.Z)
+        if flat.Magnitude<0.04 then
+            flat=smartFacingForward or Vector3.new(0,0,-1)
+        end
+        smartVisualStart=flat.Unit
+        smartVisualLook=flat.Unit
+        smartVisualRoot=root
+        smartVisualArena=arena
+        smartVisualLast=now
+        smartVisualUntil=now+0.60
+        keepRotation(hum)
+    end
 
     steerActive=true
     smartTriggerAt=now
@@ -2258,8 +2336,12 @@ Run:BindToRenderStep(smartDirectionalRender,
     Enum.RenderPriority.Input.Value+2,function()
         if stopped or not C.SmartDive or not steerActive
             or not smartMovementDir then return end
-        if protectNativeDive() or os.clock()>=steerUntil then
+        if protectNativeDive() then
             stopSteering()
+            return
+        end
+        if os.clock()>=steerUntil then
+            stopSteering(true)
             return
         end
         local root,hum=character()
@@ -2320,11 +2402,25 @@ local function attachAnimator()
             if not id:find('125582828675515',1,true) then return end
             lastNativeStart=os.clock()
             lastDive=lastNativeStart
-            -- Assim que o jogo inicia a animacao, a trajetoria passa
-            -- a ser 100% nativa: nao interfere mais no personagem.
+            -- O impulso e 100% nativo ao iniciar a animacao.
+            -- Sem Shift Lock, ainda segura a rotacao visual ate o
+            -- fim da animacao para evitar o snap de AutoRotate.
+            if C.SmartDive and smartNoShiftFacing
+                and os.clock()-smartTriggerAt<=0.30 then
+                smartVisualUntil=os.clock()+1.15
+                if smartVisualStopLink then
+                    smartVisualStopLink:Disconnect()
+                    smartVisualStopLink=nil
+                end
+                smartVisualStopLink=track.Stopped:Connect(function()
+                    if smartVisualStopLink then
+                        stopSteering()
+                    end
+                end)
+            end
             if C.SmartDive and steerActive
-                and os.clock()-smartTriggerAt<=0.20 then
-                stopSteering()
+                and os.clock()-smartTriggerAt<=0.30 then
+                stopSteering(true)
             end
         end)
     end)
@@ -2369,11 +2465,15 @@ Run:BindToRenderStep(renderKey,Enum.RenderPriority.Camera.Value+10,function()
     if not root then restoreCamera() return end
 
     
-    if steerActive then
-        -- Nao altera rotacao ou fisica durante o dive nativo.
+    if smartNoShiftFacing and updateNoShiftDiveFacing(root,hum) then
         return
     end
-    
+
+    if steerActive then
+        -- Com Shift Lock, preserva o comportamento antigo.
+        return
+    end
+
     if updateSpikeFacing(root,hum) then return end
 
     
