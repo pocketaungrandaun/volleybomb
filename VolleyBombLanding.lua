@@ -264,13 +264,13 @@ local function marker(arena,color)
     },model)
     local surface=make('SurfaceGui',{
         Name='LandingCircles',Face=Enum.NormalId.Top,
-        CanvasSize=Vector2.new(400,400),
+        CanvasSize=Vector2.new(896,896),
         AlwaysOnTop=true,LightInfluence=0,Enabled=false
     },pad)
 
     local outer=make('Frame',{
         Name='OuterCircle',
-        Size=UDim2.new(1,-14,1,-14),
+        Size=UDim2.new(1,-32,1,-32),
         Position=UDim2.fromScale(0.5,0.5),
         AnchorPoint=Vector2.new(0.5,0.5),
         BorderSizePixel=0,BackgroundColor3=color,
@@ -278,7 +278,7 @@ local function marker(arena,color)
     },surface)
     make('UICorner',{CornerRadius=UDim.new(1,0)},outer)
     local outerStroke=make('UIStroke',{
-        Color=color,Thickness=2.8,Transparency=0.17,
+        Color=color,Thickness=6.2,Transparency=0.18,
         ApplyStrokeMode=Enum.ApplyStrokeMode.Border
     },outer)
 
@@ -292,28 +292,15 @@ local function marker(arena,color)
     },outer)
     make('UICorner',{CornerRadius=UDim.new(1,0)},inner)
     local innerStroke=make('UIStroke',{
-        Color=color,Thickness=2.5,Transparency=0.13,
+        Color=color,Thickness=5.6,Transparency=0.17,
         ApplyStrokeMode=Enum.ApplyStrokeMode.Border
     },inner)
 
-    local timerGui=make('BillboardGui',{
-        Name='ImpactCountdown',
-        Size=UDim2.fromOffset(90,24),
-        StudsOffsetWorldSpace=Vector3.new(0,2.0,0),
-        AlwaysOnTop=true,MaxDistance=180,Enabled=false
-    },pad)
-    local timer=make('TextLabel',{
-        Size=UDim2.fromScale(1,1),BackgroundTransparency=1,
-        Text='0.0s',Font=Enum.Font.GothamBold,TextSize=15,
-        TextColor3=color,TextStrokeColor3=Color3.new(0,0,0),
-        TextStrokeTransparency=0.28
-    },timerGui)
-
     model.WorldPivot=CFrame.new()
     return {
-        Model=model,Surface=surface,TimerGui=timerGui,
+        Model=model,Surface=surface,
         Outer=outer,Inner=inner,OuterStroke=outerStroke,
-        InnerStroke=innerStroke,Timer=timer,
+        InnerStroke=innerStroke,
         Visible=false,Color=color
     }
 end
@@ -402,7 +389,6 @@ end
 local function updateIndicatorVisibility(m)
     local enabled=C.Indicator and m.Visible
     m.Surface.Enabled=enabled
-    m.TimerGui.Enabled=enabled
 end
 local function show(m,visible)
     if m.Visible==visible then return end
@@ -417,9 +403,8 @@ local function setMarkerSide(m,isOwn)
     m.Inner.BackgroundColor3=color
     m.OuterStroke.Color=color
     m.InnerStroke.Color=color
-    m.Timer.TextColor3=color
 end
-local function updateMarkerTimer(m,s)
+local function updateMarkerProgress(m,s)
     local now=W:GetServerTimeNow()
     local endTime=type(s.EndTime)=='number' and s.EndTime or now+0.2
     local startTime=type(s.Time)=='number' and s.Time or endTime-0.8
@@ -444,7 +429,6 @@ local function updateMarkerTimer(m,s)
     m.LastProgress=progress
     local scale=0.04+0.96*progress
     m.Inner.Size=UDim2.fromScale(scale,scale)
-    m.Timer.Text=string.format('%.1fs',math.min(99.9,remaining))
 end
 local function frame(point,normal)
     local ref=math.abs(normal:Dot(Vector3.yAxis))>0.95 and Vector3.xAxis or Vector3.yAxis
@@ -512,7 +496,7 @@ local function updateMarkers()
             local mine=root and indicatorOwnSide
                 and indicatorOwnSide(s,root) or false
             setMarkerSide(m,mine==true)
-            updateMarkerTimer(m,s)
+            updateMarkerProgress(m,s)
             show(m,true)
         else
             -- Nao pisca por um unico frame sem estimativa.
