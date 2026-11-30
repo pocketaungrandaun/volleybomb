@@ -47,7 +47,7 @@ local hasV65Preferences=false
 
 local function loadSettings(data)
     if type(data)~='table' then return end
-    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' then hasV65Preferences=true end
+    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' then hasV65Preferences=true end
     for _,key in ipairs(savedKeys) do
         local value=data[key]
         if key=='DiveLead' then
@@ -108,7 +108,7 @@ C.Practice=true
 C.SteerDive=true
 
 local function saveSettings()
-    local data={Version='9.49',UI={}}
+    local data={Version='9.50',UI={}}
     for _,key in ipairs(savedKeys) do data[key]=C[key] end
     for _,key in ipairs({'IconX','IconY','PanelX','PanelY'}) do
         data.UI[key]=uiPrefs[key]
@@ -402,6 +402,9 @@ local function show(m,visible)
             m.ProgressEndTime=nil
             m.ProgressPoint=nil
             m.LastProgress=nil
+            m.DisplayProgress=0
+            m.TargetProgress=0
+            m.ProgressDrawAt=nil
             m.Inner.Size=UDim2.fromScale(0.04,0.04)
         end
         m.Visible=false
@@ -440,25 +443,29 @@ local function updateMarkerProgress(m,s)
     local newCycle=m.ProgressKey~=key
     -- O mesmo estado da bola pode mudar de destino apos um rebote.
     -- Nesse caso, nao reaproveitar um anel que ja chegou a 100%.
-    if not newCycle and m.ProgressEndTime
-        and math.abs(endTime-m.ProgressEndTime)>0.40 then
+    if not newCycle and not s.Live and m.ProgressEndTime
+        and math.abs(endTime-m.ProgressEndTime)>1.25 then
         newCycle=true
     end
     if not newCycle and not s.Live and m.ProgressPoint
         and typeof(s.Point)=='Vector3'
-        and (s.Point-m.ProgressPoint).Magnitude>8 then
+        and (s.Point-m.ProgressPoint).Magnitude>15 then
         newCycle=true
     end
     if newCycle then
         m.ProgressKey=key
         m.LastProgress=0
+        m.DisplayProgress=0
+        m.TargetProgress=0
+        m.ProgressDrawAt=nil
+        m.Inner.Size=UDim2.fromScale(0.04,0.04)
     end
     m.ProgressEndTime=endTime
     m.ProgressPoint=s.Point
-    progress=math.max(progress,m.LastProgress or 0)
-    m.LastProgress=progress
-    local scale=0.04+0.96*progress
-    m.Inner.Size=UDim2.fromScale(scale,scale)
+    -- A previsao e atualizada em uma frequencia menor que o render.
+    -- O render faz a transicao sem precisar recalcular a trajetoria.
+    m.TargetProgress=math.max(progress,m.TargetProgress or 0)
+    m.LastProgress=m.TargetProgress
 end
 local function frame(point,normal)
     local ref=math.abs(normal:Dot(Vector3.yAxis))>0.95 and Vector3.xAxis or Vector3.yAxis
@@ -1664,12 +1671,22 @@ links[#links+1]=me.CharacterAdded:Connect(attachSpikeJump)
 -- Crimp usa os controles nativos do Magnet e Swing do VolleyBomb.
 -- A tecla configurada ARMA a cravada; nao e necessario mante-la pressionada.
 local crimp={Stage='idle',Until=0,PullAt=0,SwingAt=0,Root=nil,Arena=nil,
-    Dir=nil,Remote=nil,LastPress=-math.huge,Reason='',Binding=false}
+    Dir=nil,Remote=nil,LastPress=-math.huge,Reason='',Binding=false,
+    Blocked='nenhuma bola elegivel'}
 do
-    local ok,net=pcall(function() return require(R.Packages.Net) end)
-    if ok and net and type(net.RemoteEvent)=='function' then
-        local good,remote=pcall(function() return net:RemoteEvent('PullBall') end)
-        if good then crimp.Remote=remote end
+    local folderNet=R:FindFirstChild('Packages')
+    folderNet=folderNet and folderNet:FindFirstChild('Net')
+    local direct=folderNet and (folderNet:FindFirstChild('RE/PullBall')
+        or folderNet:FindFirstChild('PullBall'))
+    if direct and direct:IsA('RemoteEvent') then crimp.Remote=direct end
+    if not crimp.Remote then
+        local ok,net=pcall(function() return require(R.Packages.Net) end)
+        if ok and net and type(net.RemoteEvent)=='function' then
+            local good,remote=pcall(function() return net:RemoteEvent('PullBall') end)
+            if good and remote and type(remote.FireServer)=='function' then
+                crimp.Remote=remote
+            end
+        end
     end
 end
 local function cancelCrimp(reason)
@@ -1680,7 +1697,15 @@ local function cancelCrimp(reason)
     crimp.Root=nil
     crimp.Arena=nil
     crimp.Dir=nil
-    if was and not steerActive then restoreRotation() end
+    if was then
+        if crimp.Reason~='finalizado' and crimp.Reason~='cancelado'
+            and crimp.Reason~='script fechado'
+            and crimp.Reason~='desligado'
+            and crimp.Reason~='respawn' then
+            warn('[Crimp] '..crimp.Reason)
+        end
+        if not steerActive then restoreRotation() end
+    end
 end
 local function crimpBallState(arena)
     local entry=ballController and ballController._balls
@@ -1716,10 +1741,24 @@ local function onSpikeClick()
     local root,hum=character()
     local arena=detectMode(true)
     if not root or not hum or steerActive
-        or (arena~='Main' and arena~='Practice') then return end
-    if not crimp.Remote then warn('[Crimp] PullBall indisponivel.') return end
+        or (arena~='Main' and arena~='Practice') then
+        warn('[Crimp] Precisa estar numa arena e fora de um Dive.')
+        return
+    end
+    if not crimp.Remote then
+        local netFolder=R:FindFirstChild('Packages')
+        netFolder=netFolder and netFolder:FindFirstChild('Net')
+        local remote=netFolder and (netFolder:FindFirstChild('RE/PullBall')
+            or netFolder:FindFirstChild('PullBall'))
+        if remote and remote:IsA('RemoteEvent') then crimp.Remote=remote end
+    end
+    if not crimp.Remote then
+        warn('[Crimp] PullBall indisponivel: nenhum RemoteEvent encontrado.')
+        return
+    end
     crimp.Stage='armed'
-    crimp.Until=now+3.5
+    crimp.Blocked='aguardando previsao valida'
+    crimp.Until=now+4.5
     crimp.Root=root
     crimp.Arena=arena
     crimp.Dir=crimpAim(root,arena)
@@ -1730,8 +1769,12 @@ local function updateCrimp()
     local now=os.clock()
     local root,hum=character()
     if stopped or not C.Crimp or not root or root~=crimp.Root
-        or detectMode()~=crimp.Arena or now>=crimp.Until then
-        cancelCrimp('janela terminou')
+        or detectMode()~=crimp.Arena then
+        cancelCrimp('jogador saiu da arena')
+        return
+    end
+    if now>=crimp.Until then
+        cancelCrimp('janela terminou: '..tostring(crimp.Blocked))
         return
     end
     local raw=crimpBallState(crimp.Arena)
@@ -1742,18 +1785,45 @@ local function updateCrimp()
             hum.Jump=true
             return
         end
-        if not raw or raw.Dead or raw.Magnet~=nil or raw.Server~=nil then return end
+        if not raw or raw.Dead or raw.Magnet~=nil then
+            crimp.Blocked='bola indisponivel ou sob Magnet'
+            return
+        end
         local s=correctedState and correctedState(crimp.Arena)
-        if not s or not s.Reliable or s.Live or s.MotionUncertain
-            or s.Surface~='floor' or not s.Point or not s.EndTime
-            or not ownSide(s,root) then return end
+        if not s or s.Surface~='floor'
+            or typeof(s.Point)~='Vector3' or type(s.EndTime)~='number' then
+            crimp.Blocked='sem previsao valida de queda'
+            return
+        end
+        local impactZone=type(s.Zones)=='table' and zoneAt(s.Zones,s.Point)
+        local playerZone=type(s.Zones)=='table'
+            and (zoneAt(s.Zones,root.Position) or zoneAt(s.Zones,root.Position,3.5))
+        if impactZone and playerZone and impactZone~=playerZone then
+            crimp.Blocked='bola na quadra adversaria'
+            return
+        end
         local _,dist=horizontal(root.Position,s.Point)
-        if not dist or dist>14 then return end
+        if not dist or dist>22 then
+            crimp.Blocked='fora do alcance da queda'
+            return
+        end
         local remaining=s.EndTime-W:GetServerTimeNow()
-        if remaining>math.clamp(0.15+ping*0.65,0.16,0.30) then return end
-        if remaining< -0.02 then cancelCrimp('impacto passou') return end
-        local ok=pcall(function() crimp.Remote:FireServer(W:GetServerTimeNow()) end)
-        if not ok then cancelCrimp('Magnet indisponivel') return end
+        if remaining>math.clamp(0.26+ping*1.3,0.30,0.55) then
+            crimp.Blocked='aguardando bola descer'
+            return
+        end
+        if remaining< -0.06 then
+            crimp.Blocked='previsao ja expirou'
+            return
+        end
+        local ok,err=pcall(function()
+            crimp.Remote:FireServer(W:GetServerTimeNow())
+        end)
+        if not ok then
+            cancelCrimp('PullBall falhou: '..tostring(err))
+            return
+        end
+        crimp.Blocked='Magnet solicitado ao servidor'
         crimp.Stage='pulling'
         crimp.PullAt=now
         -- Pulo em paralelo ao pedido; o servidor ainda precisa aceitar o Magnet.
@@ -1765,8 +1835,8 @@ local function updateCrimp()
             crimp.Stage='pulled'
             crimp.Until=math.min(crimp.Until,now+1.2)
             if hum.FloorMaterial~=Enum.Material.Air then hum.Jump=true end
-        elseif now-crimp.PullAt>math.clamp(ping*3+0.22,0.45,0.90) then
-            cancelCrimp('Magnet negado: cooldown/equipamento/alcance')
+        elseif now-crimp.PullAt>math.clamp(ping*3+0.30,0.50,1.15) then
+            cancelCrimp('Magnet nao confirmado (cooldown, alcance ou servidor)')
         end
         return
     end
@@ -1786,7 +1856,10 @@ local function updateCrimp()
         local head=me.Character and me.Character:FindFirstChild('Head')
         if not ok or typeof(pos)~='Vector3' or not head
             or not nativeBall.InRange('Spike',head.Position,pos,0.1) then return end
-        if ballController._spiked then cancelCrimp('ja atacou') return end
+        if ballController._spiked then
+            crimp.Blocked='ataque ja usado pelo cliente'
+            return
+        end
         crimp.Dir=crimpAim(root,crimp.Arena)
         keepRotation(hum)
         root.CFrame=CFrame.lookAt(root.Position,root.Position+crimp.Dir)
@@ -2563,7 +2636,10 @@ links[#links+1]=Run.Heartbeat:Connect(function()
     end
     if loadPulseUpdate then loadPulseUpdate() end
     updateBallMotion()
-    updateMarkers()
+    if now>=(liveTracks.Main.NextMarkerUpdate or 0) then
+        liveTracks.Main.NextMarkerUpdate=now+0.035
+        updateMarkers()
+    end
     updateCrimp()
     updateEIntercept()
     if touchDisplayUpdate and os.clock()>=touchDisplayNext then
@@ -2574,6 +2650,23 @@ end)
 
 Run:BindToRenderStep(renderKey,Enum.RenderPriority.Camera.Value+10,function()
     if stopped then return end
+    -- Animacao leve e independente do calculo pesado do Indicator.
+    local drawAt=os.clock()
+    for _,m in pairs(markers) do
+        if m.Visible and C.Indicator then
+            local dt=math.clamp(drawAt-(m.ProgressDrawAt or drawAt-0.016),0.005,0.05)
+            m.ProgressDrawAt=drawAt
+            local shown=m.DisplayProgress or 0
+            local target=m.TargetProgress or 0
+            if target>shown then
+                local alpha=1-math.exp(-dt/0.075)
+                shown=math.min(target,shown+(target-shown)*alpha)
+                m.DisplayProgress=shown
+                local scale=0.04+0.96*shown
+                m.Inner.Size=UDim2.fromScale(scale,scale)
+            end
+        end
+    end
     local root,hum=character()
     if not root then restoreCamera() return end
 
@@ -2780,7 +2873,7 @@ local exitButton=make('TextButton',{
     Size=UDim2.fromOffset(22,21),
     ZIndex=20
 },panel)
--- Mesmo tamanho e estilo monocromatico do X, sem emoji nem asset externo.
+-- Reload: uma bolinha vazada, menor que o X e sem animacao giratoria.
 local reloadButton=make('TextButton',{
     Name='ReloadScript',Text='',
     BackgroundTransparency=1,AutoButtonColor=true,
@@ -2790,68 +2883,25 @@ local reloadButton=make('TextButton',{
     ZIndex=20
 },panel)
 local reloadGlyph=make('Frame',{
-    Name='ReloadGlyph',BackgroundTransparency=1,
-    BorderSizePixel=0,Position=UDim2.fromOffset(0,0),
-    Size=UDim2.fromOffset(22,21),ZIndex=21
+    Name='ReloadDot',BackgroundTransparency=1,BorderSizePixel=0,
+    AnchorPoint=Vector2.new(0.5,0.5),
+    Position=UDim2.fromScale(0.5,0.5),
+    Size=UDim2.fromOffset(10,10),ZIndex=21
 },reloadButton)
-local iconColor=Color3.fromRGB(235,229,226)
-local function reloadArc(top)
-    local ring=make('Frame',{
-        Name=top and 'UpperArc' or 'LowerArc',
-        BackgroundTransparency=1,BorderSizePixel=0,
-        Position=UDim2.fromOffset(4,3),
-        Size=UDim2.fromOffset(14,14),ZIndex=21
-    },reloadGlyph)
-    make('UICorner',{CornerRadius=UDim.new(1,0)},ring)
-    local stroke=make('UIStroke',{
-        Color=iconColor,Thickness=1.45,Transparency=0.06,
-        ApplyStrokeMode=Enum.ApplyStrokeMode.Border
-    },ring)
-    make('UIGradient',{
-        Rotation=90,
-        Transparency=NumberSequence.new(top and {
-            NumberSequenceKeypoint.new(0,0),
-            NumberSequenceKeypoint.new(0.42,0),
-            NumberSequenceKeypoint.new(0.58,1),
-            NumberSequenceKeypoint.new(1,1)
-        } or {
-            NumberSequenceKeypoint.new(0,1),
-            NumberSequenceKeypoint.new(0.42,1),
-            NumberSequenceKeypoint.new(0.58,0),
-            NumberSequenceKeypoint.new(1,0)
-        })
-    },stroke)
-end
-reloadArc(true)
-reloadArc(false)
-local function reloadArrowWing(x,y,rotation)
-    local wing=make('Frame',{
-        Name='ArrowWing',Size=UDim2.fromOffset(4,1.5),
-        AnchorPoint=Vector2.new(0.5,0.5),
-        Position=UDim2.fromOffset(x,y),Rotation=rotation,
-        BackgroundColor3=iconColor,BorderSizePixel=0,ZIndex=22
-    },reloadGlyph)
-    make('UICorner',{CornerRadius=UDim.new(1,0)},wing)
-end
--- Duas pontas de seta no anel circular: uma abaixo e outra acima.
-reloadArrowWing(16.7,8.9,45)
-reloadArrowWing(19.3,8.9,-45)
-reloadArrowWing(2.7,12.1,-45)
-reloadArrowWing(5.3,12.1,45)
-
+make('UICorner',{CornerRadius=UDim.new(1,0)},reloadGlyph)
+local reloadStroke=make('UIStroke',{
+    Color=Color3.fromRGB(235,229,226),
+    Thickness=1.3,Transparency=0.05,
+    ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+},reloadGlyph)
 local reloading=false
-local reloadTween=nil
 local function startReloadSpin()
-    if reloadTween then reloadTween:Cancel() end
-    reloadGlyph.Rotation=0
-    reloadTween=T:Create(reloadGlyph,
-        TweenInfo.new(0.75,Enum.EasingStyle.Linear,Enum.EasingDirection.In,-1),
-        {Rotation=360})
-    reloadTween:Play()
+    reloadStroke.Color=theme.blue
 end
 local function stopReloadSpin()
-    if reloadTween then reloadTween:Cancel() reloadTween=nil end
-    if reloadGlyph.Parent then reloadGlyph.Rotation=0 end
+    if reloadStroke.Parent then
+        reloadStroke.Color=Color3.fromRGB(235,229,226)
+    end
 end
 links[#links+1]=reloadButton.MouseButton1Click:Connect(function()
     if stopped or reloading then return end
@@ -3165,8 +3215,8 @@ end
 links[#links+1]=exitButton.MouseButton1Click:Connect(function()
     stop('close')
 end)
-env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.49'}
-print('[VolleyBomb v9.49] Menu original restaurado (v9.41); jogo e funcoes preservados. Corte: '..C.CrimpKey..'. Config: '..saveLocation)
+env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.50'}
+print('[VolleyBomb v9.50] Menu original restaurado (v9.41); jogo e funcoes preservados. Corte: '..C.CrimpKey..'. Config: '..saveLocation)
 ]=]
 
 local RUNNER = [==[
@@ -3174,11 +3224,11 @@ return function(expectedUniverse, core, runner)
     if not game:IsLoaded() then game.Loaded:Wait() end
     local universe = game.GameId
     if type(universe) ~= 'number' or universe == 0 then
-        warn('[VolleyBomb v9.49] Nao foi possivel reconhecer o universo do jogo.')
+        warn('[VolleyBomb v9.50] Nao foi possivel reconhecer o universo do jogo.')
         return
     end
     if expectedUniverse and expectedUniverse ~= universe then
-        warn('[VolleyBomb v9.49] Outro jogo detectado. Autoexecucao ignorada.')
+        warn('[VolleyBomb v9.50] Outro jogo detectado. Autoexecucao ignorada.')
         return
     end
     local replicated = game:GetService('ReplicatedStorage')
@@ -3189,7 +3239,7 @@ return function(expectedUniverse, core, runner)
     local ballState = net and (net:FindFirstChild('RE/BallState')
         or net:WaitForChild('RE/BallState', 25))
     if not ballState or not ballState:IsA('RemoteEvent') then
-        warn('[VolleyBomb v9.49] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
+        warn('[VolleyBomb v9.50] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
         return
     end
 
@@ -3240,26 +3290,26 @@ return function(expectedUniverse, core, runner)
     
     local compiled,err=loadstring(core)
     if not compiled then
-        warn('[VolleyBomb v9.49] Erro ao ler codigo principal: '..tostring(err))
+        warn('[VolleyBomb v9.50] Erro ao ler codigo principal: '..tostring(err))
         return
     end
     local ok,runtimeErr=pcall(compiled)
     if not ok then
-        warn('[VolleyBomb v9.49] Erro na execucao: '..tostring(runtimeErr))
+        warn('[VolleyBomb v9.50] Erro na execucao: '..tostring(runtimeErr))
         return
     end
 
     local current=environ.VolleyBombLanding
-    if type(current)~='table' or current.Version~='9.49' then return end
+    if type(current)~='table' or current.Version~='9.50' then return end
 
     
     
     current.CancelTeleport=function()
         local success,message=clearQueuedTeleports()
         if success then
-            print('[VolleyBomb v9.49] X: Auto-inicio desligado e fila de teleportes limpa.')
+            print('[VolleyBomb v9.50] X: Auto-inicio desligado e fila de teleportes limpa.')
         else
-            warn('[VolleyBomb v9.49] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
+            warn('[VolleyBomb v9.50] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
         end
         return success
     end
@@ -3268,12 +3318,12 @@ return function(expectedUniverse, core, runner)
     
     local cleared,why=clearQueuedTeleports()
     if not cleared then
-        warn('[VolleyBomb v9.49] Nao deu para limpar copias antigas: '..tostring(why))
+        warn('[VolleyBomb v9.50] Nao deu para limpar copias antigas: '..tostring(why))
     end
 
     local queue=getTeleportQueue()
     if not queue then
-        warn('[VolleyBomb v9.49] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
+        warn('[VolleyBomb v9.50] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
         return
     end
 
@@ -3283,28 +3333,28 @@ local core = %q
 local runner = %q
 local compiler, errorMessage = loadstring(runner)
 if not compiler then
-    warn('[VolleyBomb v9.49] Erro no auto-inicio: '..tostring(errorMessage))
+    warn('[VolleyBomb v9.50] Erro no auto-inicio: '..tostring(errorMessage))
 else
     local success, launch = pcall(compiler)
     if success and type(launch)=='function' then
         launch(expectedUniverse, core, runner)
     else
-        warn('[VolleyBomb v9.49] Auto-inicio indisponivel: '..tostring(launch))
+        warn('[VolleyBomb v9.50] Auto-inicio indisponivel: '..tostring(launch))
     end
 end
 ]=], universe, core, runner)
     local registered,queueErr=pcall(queue,queuedCode)
     if registered then
         environ.VolleyBombLandingTeleportQueued=
-            tostring(universe)..'/'..tostring(game.JobId)..'/v9.49'
-        print('[VolleyBomb v9.49] Auto-inicio preparado. X cancela o proximo servidor.')
+            tostring(universe)..'/'..tostring(game.JobId)..'/v9.50'
+        print('[VolleyBomb v9.50] Auto-inicio preparado. X cancela o proximo servidor.')
     else
-        warn('[VolleyBomb v9.49] Falha ao preparar proximo servidor: '..tostring(queueErr))
+        warn('[VolleyBomb v9.50] Falha ao preparar proximo servidor: '..tostring(queueErr))
     end
 end
 ]==]
 
 local compiled,err=loadstring(RUNNER)
-if not compiled then error('[VolleyBomb v9.49] Erro de inicializacao: '..tostring(err)) end
+if not compiled then error('[VolleyBomb v9.50] Erro de inicializacao: '..tostring(err)) end
 local start=compiled()
 start(nil,CORE,RUNNER)
