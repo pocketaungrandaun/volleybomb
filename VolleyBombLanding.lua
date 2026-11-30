@@ -1874,7 +1874,55 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
     -- proximo da borda. Preferir o ponto original a afastar-se dela.
     if landingNearZoneEdge(landing) then return originalDir,0 end
 
-    -- Movimento natural apenas no meio da quadra, com margem de acerto.
+    -- Reactive Dive: um jogador tende a mergulhar na direcao
+    -- da bola que ele VE, nao somente no impacto futuro exato.
+    -- O indicador continua exato; so a direcao inicial do E muda.
+    -- Nao corrige o dive apos o impulso nem altera sua velocidade.
+    local function reactToAirBall()
+        local ball=getTrackedBallPart(landing.Arena)
+        if not ball or not ball.Parent then return nil end
+        local air=ball.Position
+        local fall=landing.Point
+        local delta=Vector3.new(air.X-fall.X,0,air.Z-fall.Z)
+        local spread=delta.Magnitude
+        local altitude=air.Y-fall.Y
+        -- Desconsidera bola no lobby, teleporte, round trocado
+        -- ou quando ela praticamente ja tocou o solo.
+        if altitude<2 or altitude>90 or spread<1.5 or spread>90
+            or timeLeft<=0.22 or dist<=3.5 or dist>=32 then return nil end
+
+        local nearFactor=math.clamp((dist-3.5)/7,0,1)
+        local farFactor=math.clamp((36-dist)/7,0,1)
+        local urgency=math.clamp((timeLeft-0.22)/0.45,0,1)
+        local maxBias=math.min(1.7,dist*0.10)*nearFactor*farFactor*urgency
+        if maxBias<0.12 then return nil end
+
+        -- Usa o sentido real de onde a bola esta chegando.
+        -- Varia quanto o personagem se inclina na direcao dela.
+        local bias=math.min(spread*0.26,maxBias)
+            *naturalDiveRng:NextNumber(0.65,1)
+        local candidate=fall+delta.Unit*bias
+
+        -- Nao troca de lado da quadra por causa da variacao.
+        if type(landing.Zones)=='table' and #landing.Zones>0 then
+            local zone=zoneAt(landing.Zones,fall,0.5)
+            if zone and zoneAt(landing.Zones,candidate,0.5)~=zone then
+                return nil
+            end
+        end
+        local d=horizontal(root.Position,candidate)
+        return d,bias
+    end
+
+    -- Maioria das defesas acompanha a bola visivel; uma parte
+    -- conserva a precisao de queda quando a situacao exigir.
+    if timeLeft>0.22 and naturalDiveRng:NextNumber()<0.82 then
+        local reactiveDir,reactiveBias=reactToAirBall()
+        if reactiveDir then return reactiveDir,reactiveBias end
+    end
+
+    -- Movimento natural de menor intensidade quando nao ha
+    -- uma bola em voo utilizavel para orientar a reacao.
     if dist<=2.5 or dist>=36 or timeLeft<=0.15 then
         return originalDir,0
     end
