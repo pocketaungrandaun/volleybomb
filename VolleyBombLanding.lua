@@ -1794,16 +1794,90 @@ local function smartSelectWASD(direction)
     return direction,keys
 end
 
--- Natural Dive: deslocamento lateral leve no alvo escolhido ao apertar E.
--- Nao altera a fisica, o tempo do impulso ou a trajetoria apos o mergulho.
--- Distancia curta, tempo de impacto muito baixo e alcance limite usam o alvo exato.
+-- Natural Dive: perto das paredes, prioriza um mergulho CONTRA a parede.
+-- Longe delas, mantem uma pequena variacao lateral por acionamento do E.
+-- A assistencia so escolhe a direcao inicial: a fisica do dive e nativa.
+local function wallDiveVector(landing)
+    if typeof(landing.Point)~='Vector3' then return nil end
+    local point=landing.Point
+    local origin=point+Vector3.new(0,2.7,0)
+    local search=5.5
+    local p=params()
+    local bestNormal,bestDistance=nil,math.huge
+
+    -- Inspeciona superficies verticais proximas ao PONTO DE QUEDA,
+    -- nao obstaculos que estejam entre o jogador e a bola.
+    for i=0,11 do
+        local angle=(math.pi*2*i)/12
+        local direction=Vector3.new(math.cos(angle),0,math.sin(angle))
+        local hit=W:Raycast(origin,direction*search,p)
+        if hit and hit.Instance and hit.Instance:IsA('BasePart')
+            and math.abs(hit.Normal.Y)<0.28
+            and hit.Instance.Size.Y>=4.5 then
+            local name=string.lower(hit.Instance.Name)
+            -- Nao confunde a rede, divisorias ou objetos do lobby com paredes.
+            if not name:find('net',1,true)
+                and not name:find('lobby',1,true)
+                and not name:find('zone',1,true) then
+                local d=hit.Distance
+                if d<bestDistance then
+                    local n=Vector3.new(hit.Normal.X,0,hit.Normal.Z)
+                    if n.Magnitude>0.5 then
+                        bestNormal=n.Unit
+                        bestDistance=d
+                    end
+                end
+            end
+        end
+    end
+    if not bestNormal then return nil end
+    return -bestNormal,bestDistance
+end
+
+-- As Zones nao sao necessariamente paredes (podem incluir a linha central).
+-- So servem como protecao para impedir variacao aleatoria junto as bordas.
+local function landingNearZoneEdge(landing)
+    if type(landing.Zones)~='table' then return false end
+    for _,z in ipairs(landing.Zones) do
+        if typeof(z)=='Instance' and z:IsA('BasePart') and z.Parent then
+            local p=z.CFrame:PointToObjectSpace(landing.Point)
+            local dx=z.Size.X*0.5-math.abs(p.X)
+            local dz=z.Size.Z*0.5-math.abs(p.Z)
+            if dx>=-1 and dz>=-1 and math.min(dx,dz)<=4 then
+                return true
+            end
+        end
+    end
+    return false
+end
+
 local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
     if not root or not landing or not originalDir
-        or type(dist)~='number' or type(timeLeft)~='number'
-        or dist<=2.5 or dist>=36 or timeLeft<=0.15 then
+        or type(dist)~='number' or type(timeLeft)~='number' then
         return originalDir,0
     end
 
+    -- Regra de prioridade: nunca desvia a jogada PARA LONGE da parede.
+    -- Se a bola cair encostada nela, inclina o alvo ~0.7 a 1 stud
+    -- em direcao a superficie, preservando contato com a bola.
+    local wallDir,wallDistance=wallDiveVector(landing)
+    if wallDir then
+        local bias=math.clamp((5.5-wallDistance)/4.5,0.25,1)
+        local offset=0.65+0.35*bias
+        local wallTarget=landing.Point+wallDir*offset
+        local direction=horizontal(root.Position,wallTarget)
+        if direction then return direction,offset end
+        return originalDir,0
+    end
+
+    -- Se nao conseguir ler a parede, evita o desvio imprevisivel
+    -- proximo da borda. Preferir o ponto original a afastar-se dela.
+    if landingNearZoneEdge(landing) then return originalDir,0 end
+
+    -- Movimento natural apenas no meio da quadra, com margem de acerto.
+    if dist<=2.5 or dist>=36 or timeLeft<=0.15 then
+        return originalDir,0
+    end
     local nearFactor=math.clamp((dist-2.5)/8,0,1)
     local farFactor=math.clamp((40-dist)/8,0,1)
     local urgencyFactor=math.clamp((timeLeft-0.15)/0.35,0,1)
@@ -1815,7 +1889,6 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
     local lateralVelocity=root.AssemblyLinearVelocity:Dot(sideVector)
     local sign
     if math.abs(lateralVelocity)>2 then
-        -- Continua a tendencia lateral que o jogador ja tinha.
         sign=lateralVelocity>=0 and 1 or -1
     else
         sign=naturalDiveRng:NextInteger(0,1)==0 and -1 or 1
@@ -1827,8 +1900,7 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
     end
     local adjusted
     for attempt=1,4 do
-        local offset=sideVector*(amount*sign)
-        local candidate=landing.Point+offset
+        local candidate=landing.Point+sideVector*(amount*sign)
         if not homeZone or zoneAt(landing.Zones,candidate,0.5)==homeZone then
             adjusted=candidate
             break
@@ -1840,7 +1912,6 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
         end
     end
     if not adjusted then return originalDir,0 end
-
     local direction=horizontal(root.Position,adjusted)
     return direction or originalDir,amount
 end
