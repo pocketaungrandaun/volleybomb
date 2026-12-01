@@ -46,7 +46,7 @@ local hasV65Preferences=false
 
 local function loadSettings(data)
     if type(data)~='table' then return end
-    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.58' then hasV65Preferences=true end
+    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' then hasV65Preferences=true end
     for _,key in ipairs(savedKeys) do
         local value=data[key]
         if key=='DiveLead' then
@@ -101,7 +101,7 @@ C.Practice=true
 C.SteerDive=true
 
 local function saveSettings()
-    local data={Version='9.58',UI={}}
+    local data={Version='9.59',UI={}}
     for _,key in ipairs(savedKeys) do data[key]=C[key] end
     for _,key in ipairs({'IconX','IconY','PanelX','PanelY'}) do
         data.UI[key]=uiPrefs[key]
@@ -1650,6 +1650,20 @@ local smartVisual={
     Until=0,Last=nil,StopLink=nil
 }
 local naturalDiveRng=Random.new()
+-- Janelas: cedo >=1.5s = dive olhando para frente;
+-- 1.0s < tempo < 1.5s = E pendente; <=1.0s = Smart Dive.
+local diveHold={
+    Active=false,Root=nil,Arena=nil,RawTime=nil,
+    ImpactAt=0,QueuedAt=0
+}
+local function clearDiveHold()
+    diveHold.Active=false
+    diveHold.Root=nil
+    diveHold.Arena=nil
+    diveHold.RawTime=nil
+    diveHold.ImpactAt=0
+    diveHold.QueuedAt=0
+end
 
 -- O assistente escolhe UMA direcao apenas no inicio do E.
 -- A fisica continua sendo do jogo, mas o corpo nao deve dar um snap
@@ -1749,7 +1763,7 @@ local function safeDiveTarget(root)
     local timeLeft=s.EndTime-W:GetServerTimeNow()
     -- Publico/rankeada anuncia quedas futuras de ate ~3.3 segundos.
     -- Permite calcular a direcao imediatamente ao pressionar E.
-    local maxLead=arena=='Main' and 3.5 or 1.65
+    local maxLead=arena=='Main' and 3.5 or 2.1
     if timeLeft < -0.045 or timeLeft>maxLead then
         return nil,string.format('tempo de impacto %.2fs',timeLeft)
     end
@@ -2166,35 +2180,73 @@ end
 
 
 local function beginSmartDive(origin)
-    -- Somente E pode criar uma janela de correcao. Animacoes e WASD nao iniciam.
-    if origin~='E' then return end
-    if stopped or not C.SmartDive
-        or U:GetFocusedTextBox() then return end
+    -- O E e sempre manual: nenhuma acao fica agendada para depois.
+    if origin~='E' then return 'normal' end
+    if stopped or not C.SmartDive or U:GetFocusedTextBox() then
+        return 'normal'
+    end
     local now=os.clock()
     lastPhysicalPress=now
     if protectNativeDive() then
-        -- E continua no jogo (ContextActionResult.Pass), mas nenhum
-        -- Humanoid:Move, CFrame ou ajuste de velocidade e aplicado.
         if steerActive then stopSteering() end
+        clearDiveHold()
         lastDecision='E original: saque proprio / Magnet'
-        return
+        return 'normal'
     end
-    if now-smartInputDebounce<0.12 then return end
+    if now-smartInputDebounce<0.12 then
+        return diveHold.Active and 'held' or 'normal'
+    end
     smartInputDebounce=now
     if steerActive then stopSteering() end
 
     local root,hum=character()
-    if not root or not hum or hum.Health<=0 or root.Anchored then return end
+    if not root or not hum or hum.Health<=0 or root.Anchored then
+        clearDiveHold()
+        return 'normal'
+    end
     local target,arena,originalDir,dist,timeLeft=safeDiveTarget(root)
     if not target then
+        clearDiveHold()
         lastDecision='E sem assistencia: '..tostring(arena)
-        warn('[VolleyBomb Smart Dive] '..lastDecision)
-        return
+        return 'normal'
     end
 
-    -- Uma unica decisao de direcao, no instante do E.
-    -- O jogo cuida do impulso, da velocidade e do caminho inteiro.
     smartFacingForward,smartFacingRight=smartCameraAxes(root)
+    if timeLeft>1.0 and timeLeft<1.5 and inputBound then
+        -- E ignorado: a marca azul serve apenas como aviso.
+        -- Outro E fisico sera necessario quando a bola estiver perto.
+        local rawTime=target.Raw and target.Raw.Time or target.Time
+        if not diveHold.Active or diveHold.Root~=root
+            or diveHold.Arena~=arena or diveHold.RawTime~=rawTime then
+            clearDiveHold()
+            diveHold.Active=true
+            diveHold.Root=root
+            diveHold.Arena=arena
+            diveHold.RawTime=rawTime
+            diveHold.ImpactAt=target.EndTime
+            diveHold.QueuedAt=now
+        end
+        lastDecision=string.format('E ignorado (%.2fs): pressione novamente',timeLeft)
+        return 'held'
+    end
+    -- O segundo E, somente quando apertado pelo jogador, volta a
+    -- passar ao jogo. O azul some na mesma hora.
+    clearDiveHold()
+    if timeLeft>=1.5 then
+        -- Muito cedo: a bola nao dita a direcao. Mergulha para onde
+        -- a camera ja estava apontada no instante do E.
+        smartMovementDir=smartFacingForward
+        smartMovementKeys='W'
+        smartNoShiftFacing=false
+        steerActive=true
+        smartTriggerAt=now
+        steerUntil=now+0.13
+        hum:Move(smartMovementDir,false)
+        lastDecision='E antecipado: direcao do olhar, sem alvo automatico'
+        return 'normal'
+    end
+
+    -- Perto da queda, preserva o Smart Dive existente.
     local toBall=naturalDiveDirection(root,target,dist,timeLeft,originalDir)
     smartMovementDir,smartMovementKeys=smartSelectWASD(toBall)
 
@@ -2226,6 +2278,7 @@ local function beginSmartDive(origin)
     lastDecision='E -> direcao inicial '..(smartMovementKeys or 'W')
         ..' ('..arena..'); fisica original'
         ..(smartNoShiftFacing and '; rotacao livre preservada' or '')
+    return 'smart'
 end
 
 -- O PlayerModule pode atualizar o movimento depois do input E.
@@ -2252,13 +2305,43 @@ Run:BindToRenderStep(smartDirectionalRender,
         hum:Move(smartMovementDir,false)
     end)
 
--- O dive continua 100% nativo. Capturar E nao bloqueia o jogo.
+-- O E intermediario fica bloqueado somente durante a tecla fisica.
+-- O script NUNCA reproduz E nem executa dives em segundo plano.
 local function onSmartDive(_,inputState)
     if stopped or not C.SmartDive then return Enum.ContextActionResult.Pass end
     if inputState==Enum.UserInputState.Begin then
-        beginSmartDive('E')
+        local mode=beginSmartDive('E')
+        if mode=='held' then return Enum.ContextActionResult.Sink end
+    elseif diveHold.Active then
+        return Enum.ContextActionResult.Sink
     end
     return Enum.ContextActionResult.Pass
+end
+
+-- Apenas observa se o aviso azul ainda corresponde a bola atual.
+-- Quando falta <=1s, ele CONTINUA esperando o proximo E do jogador.
+local function updateHeldDive()
+    if not diveHold.Active then return end
+    local now=os.clock()
+    local root=character()
+    if stopped or not C.SmartDive or not root or root~=diveHold.Root
+        or detectMode()~=diveHold.Arena or protectNativeDive() then
+        clearDiveHold()
+        return
+    end
+    local s=correctedState and correctedState(diveHold.Arena)
+    local rawTime=s and s.Raw and s.Raw.Time or s and s.Time
+    if not s or not s.Reliable or s.Live or s.MotionUncertain
+        or s.Surface~='floor' or rawTime~=diveHold.RawTime
+        or type(s.EndTime)~='number'
+        or math.abs(s.EndTime-diveHold.ImpactAt)>0.35 then
+        clearDiveHold()
+        return
+    end
+    local remaining=s.EndTime-W:GetServerTimeNow()
+    if remaining< -0.05 or now-diveHold.QueuedAt>2.4 then
+        clearDiveHold()
+    end
 end
 
 local function updateEIntercept()
@@ -2275,6 +2358,7 @@ local function updateEIntercept()
     elseif not bind and inputBound then
         CAS:UnbindAction(actionKey)
         inputBound=false
+        clearDiveHold()
         stopSteering()
     end
 end
@@ -2327,11 +2411,13 @@ local function attachAnimator()
 end
 attachAnimator()
 links[#links+1]=me.CharacterAdded:Connect(function()
+    clearDiveHold()
     stopSteering()
     attachAnimator()
 end)
 
 local function cancelSmart()
+    clearDiveHold()
     stopSteering()
     pending=nil
     aimTarget=nil
@@ -2369,6 +2455,7 @@ links[#links+1]=Run.Heartbeat:Connect(function()
         updateMarkers()
     end
     updateEIntercept()
+    updateHeldDive()
     if touchDisplayUpdate and os.clock()>=touchDisplayNext then
         touchDisplayNext=os.clock()+0.16
         touchDisplayUpdate()
@@ -2379,7 +2466,31 @@ Run:BindToRenderStep(renderKey,Enum.RenderPriority.Camera.Value+10,function()
     if stopped then return end
     -- Animacao leve e independente do calculo pesado do Indicator.
     local drawAt=os.clock()
-    for _,m in pairs(markers) do
+    for arena,m in pairs(markers) do
+        local flash=diveHold.Active and C.Indicator and m.Visible
+            and arena==diveHold.Arena
+        if flash then
+            local pulse=0.5+0.5*math.sin(drawAt*12)
+            local blue=Color3.fromRGB(60,170,255)
+            m.Outer.BackgroundColor3=blue
+            m.Inner.BackgroundColor3=blue
+            m.OuterStroke.Color=blue
+            m.InnerStroke.Color=blue
+            m.Outer.BackgroundTransparency=0.78+0.17*pulse
+            m.OuterStroke.Transparency=0.32+0.55*pulse
+            m.InnerStroke.Transparency=0.30+0.55*pulse
+            m.HoldFlash=true
+        elseif m.HoldFlash then
+            -- Restaurar a cor original ao soltar ou cancelar.
+            m.Outer.BackgroundColor3=m.Color
+            m.Inner.BackgroundColor3=m.Color
+            m.OuterStroke.Color=m.Color
+            m.InnerStroke.Color=m.Color
+            m.Outer.BackgroundTransparency=0.76
+            m.OuterStroke.Transparency=0.18
+            m.InnerStroke.Transparency=0.17
+            m.HoldFlash=false
+        end
         if m.Visible and C.Indicator then
             local dt=math.clamp(drawAt-(m.ProgressDrawAt or drawAt-0.016),0.005,0.05)
             m.ProgressDrawAt=drawAt
@@ -2896,6 +3007,7 @@ local function stop(reason)
     
     saveSettings()
     stopped=true
+    clearDiveHold()
     -- Nao deixar nenhum overlay antigo sobreviver a um Reload.
     pulseGeneration=pulseGeneration+1
     pulseEndsAt=0
@@ -2925,8 +3037,8 @@ end
 links[#links+1]=exitButton.MouseButton1Click:Connect(function()
     stop('close')
 end)
-env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.58'}
-print('[VolleyBomb v9.58] Menu carregado. Config: '..saveLocation)
+env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.59'}
+print('[VolleyBomb v9.59] Menu carregado. Config: '..saveLocation)
 ]=]
 
 local RUNNER = [==[
@@ -2934,11 +3046,11 @@ return function(expectedUniverse, core, runner)
     if not game:IsLoaded() then game.Loaded:Wait() end
     local universe = game.GameId
     if type(universe) ~= 'number' or universe == 0 then
-        warn('[VolleyBomb v9.58] Nao foi possivel reconhecer o universo do jogo.')
+        warn('[VolleyBomb v9.59] Nao foi possivel reconhecer o universo do jogo.')
         return
     end
     if expectedUniverse and expectedUniverse ~= universe then
-        warn('[VolleyBomb v9.58] Outro jogo detectado. Autoexecucao ignorada.')
+        warn('[VolleyBomb v9.59] Outro jogo detectado. Autoexecucao ignorada.')
         return
     end
     local replicated = game:GetService('ReplicatedStorage')
@@ -2949,7 +3061,7 @@ return function(expectedUniverse, core, runner)
     local ballState = net and (net:FindFirstChild('RE/BallState')
         or net:WaitForChild('RE/BallState', 25))
     if not ballState or not ballState:IsA('RemoteEvent') then
-        warn('[VolleyBomb v9.58] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
+        warn('[VolleyBomb v9.59] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
         return
     end
 
@@ -3000,26 +3112,26 @@ return function(expectedUniverse, core, runner)
     
     local compiled,err=loadstring(core)
     if not compiled then
-        warn('[VolleyBomb v9.58] Erro ao ler codigo principal: '..tostring(err))
+        warn('[VolleyBomb v9.59] Erro ao ler codigo principal: '..tostring(err))
         return
     end
     local ok,runtimeErr=pcall(compiled)
     if not ok then
-        warn('[VolleyBomb v9.58] Erro na execucao: '..tostring(runtimeErr))
+        warn('[VolleyBomb v9.59] Erro na execucao: '..tostring(runtimeErr))
         return
     end
 
     local current=environ.VolleyBombLanding
-    if type(current)~='table' or current.Version~='9.58' then return end
+    if type(current)~='table' or current.Version~='9.59' then return end
 
     
     
     current.CancelTeleport=function()
         local success,message=clearQueuedTeleports()
         if success then
-            print('[VolleyBomb v9.58] X: Auto-inicio desligado e fila de teleportes limpa.')
+            print('[VolleyBomb v9.59] X: Auto-inicio desligado e fila de teleportes limpa.')
         else
-            warn('[VolleyBomb v9.58] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
+            warn('[VolleyBomb v9.59] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
         end
         return success
     end
@@ -3028,12 +3140,12 @@ return function(expectedUniverse, core, runner)
     
     local cleared,why=clearQueuedTeleports()
     if not cleared then
-        warn('[VolleyBomb v9.58] Nao deu para limpar copias antigas: '..tostring(why))
+        warn('[VolleyBomb v9.59] Nao deu para limpar copias antigas: '..tostring(why))
     end
 
     local queue=getTeleportQueue()
     if not queue then
-        warn('[VolleyBomb v9.58] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
+        warn('[VolleyBomb v9.59] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
         return
     end
 
@@ -3043,28 +3155,28 @@ local core = %q
 local runner = %q
 local compiler, errorMessage = loadstring(runner)
 if not compiler then
-    warn('[VolleyBomb v9.58] Erro no auto-inicio: '..tostring(errorMessage))
+    warn('[VolleyBomb v9.59] Erro no auto-inicio: '..tostring(errorMessage))
 else
     local success, launch = pcall(compiler)
     if success and type(launch)=='function' then
         launch(expectedUniverse, core, runner)
     else
-        warn('[VolleyBomb v9.58] Auto-inicio indisponivel: '..tostring(launch))
+        warn('[VolleyBomb v9.59] Auto-inicio indisponivel: '..tostring(launch))
     end
 end
 ]=], universe, core, runner)
     local registered,queueErr=pcall(queue,queuedCode)
     if registered then
         environ.VolleyBombLandingTeleportQueued=
-            tostring(universe)..'/'..tostring(game.JobId)..'/v9.58'
-        print('[VolleyBomb v9.58] Auto-inicio preparado. X cancela o proximo servidor.')
+            tostring(universe)..'/'..tostring(game.JobId)..'/v9.59'
+        print('[VolleyBomb v9.59] Auto-inicio preparado. X cancela o proximo servidor.')
     else
-        warn('[VolleyBomb v9.58] Falha ao preparar proximo servidor: '..tostring(queueErr))
+        warn('[VolleyBomb v9.59] Falha ao preparar proximo servidor: '..tostring(queueErr))
     end
 end
 ]==]
 
 local compiled,err=loadstring(RUNNER)
-if not compiled then error('[VolleyBomb v9.58] Erro de inicializacao: '..tostring(err)) end
+if not compiled then error('[VolleyBomb v9.59] Erro de inicializacao: '..tostring(err)) end
 local start=compiled()
 start(nil,CORE,RUNNER)
