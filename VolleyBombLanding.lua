@@ -46,7 +46,7 @@ local hasV65Preferences=false
 
 local function loadSettings(data)
     if type(data)~='table' then return end
-    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' then hasV65Preferences=true end
+    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' then hasV65Preferences=true end
     for _,key in ipairs(savedKeys) do
         local value=data[key]
         if key=='DiveLead' then
@@ -58,12 +58,14 @@ local function loadSettings(data)
         end
     end
     if type(data.UI)=='table' then
-        for _,key in ipairs({'IconX','IconY','PanelX','PanelY'}) do
+        for _,key in ipairs({'IconX','IconY','PanelX','PanelY','Hue','Saturation','Brightness','Opacity','MenuScale'}) do
             local v=data.UI[key]
             if type(v)=='number' and v==v and math.abs(v)<100000 then
                 uiPrefs[key]=v
             end
         end
+        if type(data.UI.MenuKey)=='string' then uiPrefs.MenuKey=data.UI.MenuKey end
+        if type(data.UI.LookKey)=='string' then uiPrefs.LookKey=data.UI.LookKey end
     end
 end
 
@@ -101,9 +103,9 @@ C.Practice=true
 C.SteerDive=true
 
 local function saveSettings()
-    local data={Version='9.65',UI={}}
+    local data={Version='9.66',UI={}}
     for _,key in ipairs(savedKeys) do data[key]=C[key] end
-    for _,key in ipairs({'IconX','IconY','PanelX','PanelY'}) do
+    for _,key in ipairs({'IconX','IconY','PanelX','PanelY','Hue','Saturation','Brightness','Opacity','MenuScale','MenuKey','LookKey'}) do
         data.UI[key]=uiPrefs[key]
     end
     env.VolleyBombLandingSettings=data
@@ -2765,349 +2767,674 @@ end
 touchDisplayUpdate()
 
 -- Painel unico, sem escurecer o jogo. F8 mostra/oculta.
-local theme={
-    panel=Color3.fromRGB(77,75,74),
-    card=Color3.fromRGB(108,105,103),
-    text=Color3.fromRGB(250,249,247),
-    secondary=Color3.fromRGB(226,221,216),
-    muted=Color3.fromRGB(192,190,190),
-    border=Color3.fromRGB(212,205,200),
-    blue=Color3.fromRGB(43,184,246),
-    inactive=Color3.fromRGB(123,119,117)
-}
-local width,height=600,176
-local panel=make('CanvasGroup',{
-    Name='GlassMenu',Size=UDim2.fromOffset(width,height),
-    AnchorPoint=Vector2.new(0.5,0.5),
-    Position=UDim2.fromScale(0.5,0.5),
-    BackgroundColor3=theme.panel,BackgroundTransparency=0.61,
-    BorderSizePixel=0,GroupTransparency=0,
-    Visible=false,Active=true,ClipsDescendants=true
-},gui)
-make('UICorner',{CornerRadius=UDim.new(0,17)},panel)
-make('UIStroke',{
-    Color=theme.border,Transparency=0.56,Thickness=1
-},panel)
-local scale=make('UIScale',{Scale=1},panel)
-local baseScale=1
-local function updateScale()
-    local camera=W.CurrentCamera
-    if not camera then return end
-    local vp=camera.ViewportSize
-    baseScale=math.clamp(
-        math.min((vp.X-24)/width,(vp.Y-24)/height),0.45,1)
-    scale.Scale=baseScale
-end
-updateScale()
-
--- Faixa invisivel de arrastar; sem titulo, abas ou icones.
-local dragHeader=make('Frame',{
-    Name='DragArea',BackgroundTransparency=1,Active=true,
-    Position=UDim2.fromOffset(14,1),
-    Size=UDim2.fromOffset(width-28,22)
-},panel)
--- Pequeno X para encerrar o script por completo.
-local exitButton=make('TextButton',{
-    Name='CloseScript',
-    Text='×',Font=Enum.Font.GothamMedium,TextSize=17,
-    TextColor3=Color3.fromRGB(235,229,226),
-    BackgroundTransparency=1,AutoButtonColor=true,
-    BorderSizePixel=0,
-    Position=UDim2.fromOffset(width-27,3),
-    Size=UDim2.fromOffset(22,21),
-    ZIndex=20
-},panel)
--- Isola variaveis de UI para nao atingir 200 registradores locais no CORE.
-local stopReloadSpin
-do
--- Reload: uma bolinha vazada, menor que o X e sem animacao giratoria.
-local reloadButton=make('TextButton',{
-    Name='ReloadScript',Text='',
-    BackgroundTransparency=1,AutoButtonColor=true,
-    BorderSizePixel=0,
-    Position=UDim2.fromOffset(width-44,3),
-    Size=UDim2.fromOffset(17,21),
-    ZIndex=20
-},panel)
-local reloadGlyph=make('Frame',{
-    Name='ReloadDot',BackgroundTransparency=1,BorderSizePixel=0,
-    AnchorPoint=Vector2.new(0.5,0.5),
-    Position=UDim2.new(1,-2,0.5,-1),
-    Size=UDim2.fromOffset(5,5),ZIndex=21
-},reloadButton)
-make('UICorner',{CornerRadius=UDim.new(1,0)},reloadGlyph)
-local reloadStroke=make('UIStroke',{
-    Color=Color3.fromRGB(235,229,226),
-    Thickness=1.0,Transparency=0.05,
-    ApplyStrokeMode=Enum.ApplyStrokeMode.Border
-},reloadGlyph)
-local reloading=false
-local function startReloadSpin()
-    reloadStroke.Color=theme.blue
-end
-stopReloadSpin=function()
-    if reloadStroke.Parent then
-        reloadStroke.Color=Color3.fromRGB(235,229,226)
-    end
-end
-links[#links+1]=reloadButton.MouseButton1Click:Connect(function()
-    if stopped or reloading then return end
-    reloading=true
-    startReloadSpin()
-    task.spawn(function()
-        -- GUID evita receber uma versao antiga do cache HTTP.
-        local url='https://raw.githubusercontent.com/pocketaungrandaun/volleybomb/main/VolleyBombLanding.lua?reload='
-            ..Http:GenerateGUID(false)
-        local ok,source=pcall(function() return game:HttpGet(url) end)
-        if not ok or type(source)~='string' or #source<12000
-            or not source:find('local CORE =',1,true)
-            or not source:find('local RUNNER =',1,true) then
-            warn('[VolleyBomb] Reload: download invalido ou indisponivel: '..tostring(source))
-            if not stopped then stopReloadSpin() end
-            reloading=false
-            return
-        end
-        local compiled,compileErr=loadstring(source)
-        if type(compiled)~='function' then
-            warn('[VolleyBomb] Reload: codigo invalido: '..tostring(compileErr))
-            if not stopped then stopReloadSpin() end
-            reloading=false
-            return
-        end
-        -- O proprio CORE novo chama Stop('replace') no anterior e herda as configs.
-        local success,runErr=pcall(compiled)
-        if not success then
-            warn('[VolleyBomb] Reload: falha ao iniciar: '..tostring(runErr))
-            if not stopped then stopReloadSpin() end
-        elseif not stopped then
-            warn('[VolleyBomb] Reload: a nova versao nao substituiu o script atual.')
-            stopReloadSpin()
-        end
-        reloading=false
-    end)
-end)
-end -- libera os locais temporarios do botao Reload.
-
-local function label(parent,title,x,y,w,h,fontSize,muted)
-    return make('TextLabel',{
-        Text=title,Font=Enum.Font.GothamMedium,
-        TextSize=fontSize or 13,
-        TextColor3=muted and theme.secondary or theme.text,
-        TextStrokeColor3=Color3.fromRGB(23,23,25),
-        TextStrokeTransparency=0.86,
-        BackgroundTransparency=1,TextXAlignment=Enum.TextXAlignment.Left,
-        TextYAlignment=Enum.TextYAlignment.Center,
-        Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(w,h)
-    },parent)
-end
-local function card(x,y,w,h)
-    local button=make('TextButton',{
-        Text='',AutoButtonColor=false,
-        BackgroundColor3=theme.card,BackgroundTransparency=0.63,
-        BorderSizePixel=0,Position=UDim2.fromOffset(x,y),
-        Size=UDim2.fromOffset(w,h)
-    },panel)
-    make('UICorner',{CornerRadius=UDim.new(0,12)},button)
-    make('UIStroke',{
-        Color=theme.border,Thickness=1,Transparency=0.79
-    },button)
-    return button
-end
-local function switch(parent,x,y,key)
-    local button=make('TextButton',{
-        Name='Switch_'..key,Text='',AutoButtonColor=false,
-        Position=UDim2.fromOffset(x,y),
-        Size=UDim2.fromOffset(46,25),
-        BackgroundColor3=theme.inactive,BorderSizePixel=0,ZIndex=5
-    },parent)
-    make('UICorner',{CornerRadius=UDim.new(1,0)},button)
-    local knob=make('Frame',{
-        Size=UDim2.fromOffset(19,19),Position=UDim2.fromOffset(3,3),
-        BackgroundColor3=Color3.fromRGB(253,253,252),
-        BorderSizePixel=0,ZIndex=6
-    },button)
-    make('UICorner',{CornerRadius=UDim.new(1,0)},knob)
-    local function refresh(animated)
-        local active=C[key]==true
-        local color=active and theme.blue or theme.inactive
-        local pos=UDim2.fromOffset(active and 24 or 3,3)
-        if animated then
-            T:Create(button,TweenInfo.new(0.18,Enum.EasingStyle.Quad),
-                {BackgroundColor3=color}):Play()
-            T:Create(knob,TweenInfo.new(0.18,Enum.EasingStyle.Quad),
-                {Position=pos}):Play()
-        else
-            button.BackgroundColor3=color
-            knob.Position=pos
-        end
-    end
-    refresh(false)
-    return button,refresh
-end
-
-local function applyToggle(key)
-    C[key]=not C[key]
-    if key=='Indicator' then
-        for _,indicator in pairs(markers) do
-            -- Reiniciar o desenho evita herdar um anel parado ao reativar.
-            show(indicator,false)
-        end
-    end
-    if key=='CameraServe' and not C.CameraServe then
-        cancelServeCamera()
-    end
-    if key=='Touchs' and touchDisplayUpdate then
-        touchDisplayUpdate()
-    end
-    if key=='SmartDive' then
-        if not C.SmartDive then cancelSmart(false) end
-        if C.SmartDive then
-            stopSteering()
-        else
-            aimTarget=nil
-            aimUntil=0
-            restoreRotation()
-        end
-    end
-    saveSettings()
-    updateMarkers()
-    if key=='SmartDive' then updateEIntercept() end
-end
-
-local function feature(title,key,x,y,w,h)
-    local tile=card(x,y,w,h)
-    label(tile,title,16,math.floor((h-29)/2),w-90,29,15,false)
-    local toggleButton,refresh=switch(tile,w-62,14,key)
-    links[#links+1]=toggleButton.MouseButton1Click:Connect(function()
-        applyToggle(key)
-        refresh(true)
-    end)
-    links[#links+1]=tile.MouseButton1Click:Connect(function()
-        applyToggle(key)
-        refresh(true)
-    end)
-    return refresh,tile
-end
-
-
--- Escopo separado: nenhuma referencia ao contador precisa ser local do CORE.
-do
--- Menu apenas com nomes, sem descricoes.
-refreshSmart=feature('Smart Dive','SmartDive',18,18,276,66)
-feature('Quick Look','CameraServe',306,18,276,66)
-feature('Indicator','Indicator',18,94,276,66)
-feature('Touchs','Touchs',306,94,276,66)
-
--- Variavel opcional do Indicator, sem criar nova aba no menu.
--- Botao independente, acima do cartao Indicator. Evita que o clique
--- no contador seja consumido pelo TextButton pai durante a partida.
-local counterButton=make('TextButton',{
-    Name='IndicatorCounter',Text='0.0s',
-    Font=Enum.Font.GothamMedium,TextSize=12,
-    BackgroundTransparency=1,BorderSizePixel=0,
-    AutoButtonColor=true,Active=true,
-    TextColor3=C.IndicatorCounter and theme.blue or theme.muted,
-    Position=UDim2.fromOffset(150,114),
-    Size=UDim2.fromOffset(72,31),ZIndex=15
-},panel)
-links[#links+1]=counterButton.Activated:Connect(function()
-    if stopped then return end
-    C.IndicatorCounter=not C.IndicatorCounter
-    counterButton.TextColor3=C.IndicatorCounter and theme.blue or theme.muted
-    for _,m in pairs(markers) do
-        updateIndicatorVisibility(m)
-        if not C.IndicatorCounter then
-            m.CounterGui.Enabled=false
-            m.CounterText.Visible=false
-        end
-    end
-    saveSettings()
-end)
-end -- libera indicadorTile e counterButton antes das demais secoes do menu.
-
-saveSettings()
-
-local opened=false
-local seq=0
-local tweens={}
-local function cancelTweens()
-    for _,tw in ipairs(tweens) do pcall(function() tw:Cancel() end) end
-    table.clear(tweens)
-end
-local function openMenu(value)
-    if stopped or value==opened then return end
-    opened=value
-    seq=seq+1
-    local generation=seq
-    cancelTweens()
-    if value then
-        panel.Visible=true
-        updateScale()
-    end
-    local transition=TweenInfo.new(value and 0.2 or 0.14,
-        Enum.EasingStyle.Quad,
-        value and Enum.EasingDirection.Out or Enum.EasingDirection.In)
-    local fade=T:Create(panel,transition,
-        {GroupTransparency=value and 0 or 1})
-    tweens={fade}
-    fade:Play()
-    fade.Completed:Once(function()
-        if not stopped and generation==seq and not opened then
-            panel.Visible=false
-        end
-    end)
-end
-
--- F8 substitui F9, sem avatar, titulo ou barra lateral.
+-- Hub real, baseado no prototipo HTML: preto, 3 abas, RGB circular.
+-- Mantem jogo/indicadores intactos e nao sintetiza nenhuma tecla E.
+local stopReloadSpin=function() end
+local cancelTweens=function() end
 local menuAction='VolleyBombLanding_MenuF8'
-local lastMenuInput=-math.huge
-local function toggleMenuFromKey()
-    if stopped or U:GetFocusedTextBox() then return end
-    local now=os.clock()
-    if now-lastMenuInput<0.15 then return end
-    lastMenuInput=now
-    openMenu(not opened)
-end
-local menuBindOK=pcall(function()
-    CAS:BindActionAtPriority(menuAction,function(_,state)
-        if state==Enum.UserInputState.Begin then toggleMenuFromKey() end
-        return Enum.ContextActionResult.Sink
-    end,false,10000,Enum.KeyCode.F8)
-end)
-links[#links+1]=U.InputBegan:Connect(function(input)
-    if input.KeyCode==Enum.KeyCode.F8 then toggleMenuFromKey() end
-end)
+local menuBindOK=false
+do
+    local black=Color3.fromRGB(8,8,11)
+    local sidebarColor=Color3.fromRGB(6,7,10)
+    local rowColor=Color3.fromRGB(13,13,19)
+    local textColor=Color3.fromRGB(239,237,248)
+    local muted=Color3.fromRGB(138,137,155)
+    local border=Color3.fromRGB(48,46,60)
+    local width,height=684,470
+    local opened=false
+    local closingTween=nil
+    local waitingKey=nil
+    local holdingWheel=false
+    local activeSlider=nil
+    local drag=nil
+    local toggles={}
+    local accents={}
+    local navs={}
+    local pages={}
+    local settings={
+        H=math.clamp(tonumber(uiPrefs.Hue) or 0.744,0,1),
+        S=math.clamp(tonumber(uiPrefs.Saturation) or 0.52,0,1),
+        V=math.clamp(tonumber(uiPrefs.Brightness) or 1,0.08,1),
+        Opacity=math.clamp(tonumber(uiPrefs.Opacity) or 0.94,0.55,1),
+        Scale=math.clamp(tonumber(uiPrefs.MenuScale) or 1,0.75,1.15),
+    }
+    local accent=Color3.fromHSV(settings.H,settings.S,settings.V)
+    local function saveVisual()
+        uiPrefs.Hue=settings.H
+        uiPrefs.Saturation=settings.S
+        uiPrefs.Brightness=settings.V
+        uiPrefs.Opacity=settings.Opacity
+        uiPrefs.MenuScale=settings.Scale
+        saveSettings()
+    end
+    local function corner(parent,r)
+        make('UICorner',{CornerRadius=UDim.new(0,r)},parent)
+    end
+    local function stroke(parent,color,transparency,thick)
+        return make('UIStroke',{
+            Color=color or border,Transparency=transparency or 0,
+            Thickness=thick or 1
+        },parent)
+    end
+    local function txt(parent,value,x,y,w,h,size,color,bold)
+        return make('TextLabel',{
+            BackgroundTransparency=1,Text=value,
+            TextColor3=color or textColor,
+            Font=bold and Enum.Font.GothamBold or Enum.Font.Gotham,
+            TextSize=size or 12,TextXAlignment=Enum.TextXAlignment.Left,
+            TextYAlignment=Enum.TextYAlignment.Center,
+            TextTruncate=Enum.TextTruncate.AtEnd,
+            Position=UDim2.fromOffset(x,y),
+            Size=UDim2.fromOffset(w,h),ZIndex=5
+        },parent)
+    end
+    local function button(parent,value,x,y,w,h)
+        local b=make('TextButton',{
+            BackgroundColor3=Color3.fromRGB(26,22,37),
+            BackgroundTransparency=0.15,BorderSizePixel=0,
+            AutoButtonColor=false,Text=value,
+            Font=Enum.Font.GothamMedium,TextSize=11,
+            TextColor3=textColor,Position=UDim2.fromOffset(x,y),
+            Size=UDim2.fromOffset(w,h),ZIndex=8
+        },parent)
+        corner(b,6)
+        stroke(b,Color3.fromRGB(73,59,99),0.25)
+        return b
+    end
+    local function accentBind(obj,property,activeOnly)
+        accents[#accents+1]={Object=obj,Property=property,Active=activeOnly}
+    end
 
--- Arrastar pela pequena faixa vazia no topo.
-local dragging=nil
-links[#links+1]=dragHeader.InputBegan:Connect(function(input)
-    if input.UserInputType~=Enum.UserInputType.MouseButton1
-        and input.UserInputType~=Enum.UserInputType.Touch then return end
-    dragging={Input=input,Origin=input.Position,Position=panel.Position}
-end)
-links[#links+1]=U.InputChanged:Connect(function(input)
-    if not dragging or not opened then return end
-    if dragging.Input.UserInputType==Enum.UserInputType.Touch then
-        if input~=dragging.Input then return end
-    elseif input.UserInputType~=Enum.UserInputType.MouseMovement then
-        return
+    local panel=make('CanvasGroup',{
+        Name='VolleyBombHub',Size=UDim2.fromOffset(width,height),
+        AnchorPoint=Vector2.new(0.5,0.5),
+        Position=UDim2.new(0.5,uiPrefs.PanelX or 0,0.5,uiPrefs.PanelY or 0),
+        BackgroundColor3=black,
+        BackgroundTransparency=1-settings.Opacity,
+        BorderSizePixel=0,GroupTransparency=0,
+        Visible=false,Active=true,ClipsDescendants=true,
+        ZIndex=2
+    },gui)
+    corner(panel,12)
+    stroke(panel,Color3.fromRGB(55,53,69),0.20)
+    local uiScale=make('UIScale',{Scale=1},panel)
+    local function updateScale()
+        local camera=W.CurrentCamera
+        local vp=camera and camera.ViewportSize or Vector2.new(1280,720)
+        local fit=math.min((vp.X-25)/width,(vp.Y-25)/height)
+        uiScale.Scale=math.clamp(fit,0.42,1)*settings.Scale
     end
-    local delta=input.Position-dragging.Origin
-    local camera=W.CurrentCamera
-    local vp=camera and camera.ViewportSize or Vector2.new(1280,720)
-    local xLimit=math.max(0,vp.X*0.5-width*baseScale*0.5-9)
-    local yLimit=math.max(0,vp.Y*0.5-height*baseScale*0.5-9)
-    panel.Position=UDim2.new(0.5,
-        math.clamp(dragging.Position.X.Offset+delta.X,-xLimit,xLimit),
-        0.5,math.clamp(dragging.Position.Y.Offset+delta.Y,-yLimit,yLimit))
-end)
-links[#links+1]=U.InputEnded:Connect(function(input)
-    if dragging and (input==dragging.Input or
-        (dragging.Input.UserInputType==Enum.UserInputType.MouseButton1 and
-        input.UserInputType==Enum.UserInputType.MouseButton1)) then
-        dragging=nil
+    updateScale()
+
+    local side=make('Frame',{
+        Name='Sidebar',Position=UDim2.fromOffset(0,0),
+        Size=UDim2.new(0,163,1,0),
+        BorderSizePixel=0,BackgroundColor3=sidebarColor,
+        ZIndex=3
+    },panel)
+    local sideLine=make('Frame',{
+        Size=UDim2.new(0,1,1,0),Position=UDim2.new(1,-1,0,0),
+        BorderSizePixel=0,BackgroundColor3=border,ZIndex=4
+    },side)
+    local logo=make('TextLabel',{
+        Text='V',BackgroundColor3=accent,BorderSizePixel=0,
+        Position=UDim2.fromOffset(17,16),Size=UDim2.fromOffset(30,30),
+        TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBold,
+        TextSize=17,ZIndex=5
+    },side)
+    corner(logo,8)
+    accentBind(logo,'BackgroundColor3')
+    txt(side,'VolleyBomb',56,15,100,18,12,textColor,true)
+    txt(side,'HUB',56,33,86,15,9,muted)
+    make('Frame',{
+        Position=UDim2.fromOffset(12,60),Size=UDim2.fromOffset(139,1),
+        BorderSizePixel=0,BackgroundColor3=border,ZIndex=4
+    },side)
+    txt(side,'NAVEGACAO',18,74,125,15,9,muted,true)
+
+    local header=make('Frame',{
+        Name='Header',BackgroundTransparency=1,Active=true,
+        Position=UDim2.fromOffset(163,0),
+        Size=UDim2.new(1,-163,0,56),ZIndex=4
+    },panel)
+    make('Frame',{
+        Position=UDim2.new(0,0,1,-1),
+        Size=UDim2.new(1,0,0,1),BackgroundColor3=border,
+        BorderSizePixel=0,ZIndex=4
+    },header)
+    local pageTitle=txt(header,'Principal',20,13,175,30,14,textColor,true)
+    local status=txt(header,'PREVISAO LOCAL',191,17,124,22,9,Color3.fromRGB(156,210,166))
+    local reloadBtn=button(header,'↻',421,14,28,27)
+    reloadBtn.Name='ReloadScript'
+    local closeBtn=button(header,'×',457,14,28,27)
+    closeBtn.Name='CloseScript'
+    local reloadBusy=false
+    stopReloadSpin=function()
+        if reloadBtn and reloadBtn.Parent then reloadBtn.TextColor3=textColor end
     end
-end)
+    links[#links+1]=reloadBtn.Activated:Connect(function()
+        if stopped or reloadBusy then return end
+        reloadBusy=true
+        reloadBtn.TextColor3=accent
+        task.spawn(function()
+            local url='https://raw.githubusercontent.com/pocketaungrandaun/volleybomb/main/VolleyBombLanding.lua?reload='..Http:GenerateGUID(false)
+            local ok,source=pcall(function() return game:HttpGet(url) end)
+            if not ok or type(source)~='string' or #source<12000
+                or not source:find('local CORE =',1,true)
+                or not source:find('local RUNNER =',1,true) then
+                warn('[VolleyBomb] Reload: download invalido: '..tostring(source))
+            else
+                local code,err=loadstring(source)
+                if type(code)~='function' then
+                    warn('[VolleyBomb] Reload: codigo invalido: '..tostring(err))
+                else
+                    local success,message=pcall(code)
+                    if not success then
+                        warn('[VolleyBomb] Reload: erro: '..tostring(message))
+                    end
+                end
+            end
+            reloadBusy=false
+            if not stopped then stopReloadSpin() end
+        end)
+    end)
+
+    local function page(id)
+        local frame=make('Frame',{
+            Name='Page_'..id,BackgroundTransparency=1,
+            Size=UDim2.new(1,-183,1,-94),
+            Position=UDim2.fromOffset(179,69),
+            Visible=id=='Principal',ZIndex=4
+        },panel)
+        pages[id]=frame
+        return frame
+    end
+    local principal=page('Principal')
+    local visual=page('Visual')
+    local extra=page('Extra')
+    local function navigate(id)
+        for name,frame in pairs(pages) do frame.Visible=name==id end
+        for name,nav in pairs(navs) do
+            local selected=name==id
+            nav.BackgroundTransparency=selected and 0.88 or 1
+            nav.BackgroundColor3=accent
+            nav.TextColor3=selected and textColor or muted
+            local bar=nav:FindFirstChild('SelectionBar')
+            if bar then bar.Visible=selected; bar.BackgroundColor3=accent end
+        end
+        pageTitle.Text=id
+    end
+    local function nav(id,y,symbol)
+        local b=make('TextButton',{
+            Name='Tab_'..id,Text='  '..symbol..'   '..id,
+            Font=Enum.Font.GothamMedium,TextSize=12,
+            TextXAlignment=Enum.TextXAlignment.Left,
+            TextColor3=muted,BackgroundTransparency=1,
+            BorderSizePixel=0,AutoButtonColor=false,
+            Position=UDim2.fromOffset(10,y),
+            Size=UDim2.fromOffset(144,37),ZIndex=5
+        },side)
+        corner(b,7)
+        local bar=make('Frame',{
+            Name='SelectionBar',Visible=false,
+            BackgroundColor3=accent,BorderSizePixel=0,
+            Position=UDim2.fromOffset(0,7),
+            Size=UDim2.fromOffset(2,23),ZIndex=6
+        },b)
+        navs[id]=b
+        links[#links+1]=b.Activated:Connect(function() navigate(id) end)
+    end
+    nav('Principal',102,'▦')
+    nav('Visual',147,'◈')
+    nav('Extra',192,'✦')
+    txt(side,'SCRIPT HUB',17,407,120,19,9,muted)
+    txt(side,'Menu real • v9.66',17,424,125,19,9,muted)
+    txt(panel,'VOLLEYBOMB / HUB',181,441,240,19,9,muted)
+    local footerKey=txt(panel,'F8 = menu',555,441,110,19,9,accent,true)
+    accentBind(footerKey,'TextColor3')
+
+    local function heading(parent,name,description)
+        txt(parent,name,0,0,350,25,17,textColor,true)
+        txt(parent,description,0,26,450,18,10,muted)
+    end
+    local function section(parent,title,y)
+        txt(parent,title,1,y,380,19,9,muted,true)
+    end
+    local function group(parent,y,h)
+        local frame=make('Frame',{
+            Position=UDim2.fromOffset(0,y),Size=UDim2.new(1,-9,0,h),
+            BackgroundColor3=rowColor,BorderSizePixel=0,ZIndex=5
+        },parent)
+        corner(frame,9)
+        stroke(frame,border,0.35)
+        return frame
+    end
+    local function feature(parent,key,title,description,symbol,y)
+        local item=make('Frame',{
+            BackgroundTransparency=1,Position=UDim2.fromOffset(0,y),
+            Size=UDim2.new(1,0,0,58),ZIndex=6
+        },parent)
+        local glyph=make('TextLabel',{
+            Text=symbol,Position=UDim2.fromOffset(13,14),
+            Size=UDim2.fromOffset(29,29),
+            BackgroundColor3=Color3.fromRGB(24,19,38),
+            BorderSizePixel=0,TextColor3=accent,
+            Font=Enum.Font.GothamMedium,TextSize=16,ZIndex=7
+        },item)
+        corner(glyph,7)
+        accentBind(glyph,'TextColor3')
+        txt(item,title,52,10,280,20,12,textColor,true)
+        txt(item,description,52,31,320,15,10,muted)
+        local sw=make('TextButton',{
+            Name='Switch_'..key,Text='',AutoButtonColor=false,
+            Size=UDim2.fromOffset(37,21),
+            Position=UDim2.new(1,-55,0,18),
+            BackgroundColor3=Color3.fromRGB(55,53,65),
+            BorderSizePixel=0,ZIndex=10
+        },item)
+        corner(sw,11)
+        local knob=make('Frame',{
+            Position=UDim2.fromOffset(3,3),
+            Size=UDim2.fromOffset(15,15),
+            BackgroundColor3=Color3.fromRGB(184,180,195),
+            BorderSizePixel=0,ZIndex=11
+        },sw)
+        corner(knob,9)
+        local function refresh()
+            local on=C[key]==true
+            sw.BackgroundColor3=on and accent or Color3.fromRGB(55,53,65)
+            knob.Position=UDim2.fromOffset(on and 19 or 3,3)
+            knob.BackgroundColor3=on and Color3.new(1,1,1)
+                or Color3.fromRGB(184,180,195)
+        end
+        toggles[#toggles+1]=refresh
+        links[#links+1]=sw.Activated:Connect(function()
+            if stopped then return end
+            C[key]=not C[key]
+            if key=='Indicator' then
+                for _,markerItem in pairs(markers) do show(markerItem,false) end
+            elseif key=='CameraServe' and not C.CameraServe then
+                cancelServeCamera()
+            elseif key=='Touchs' and touchDisplayUpdate then
+                touchDisplayUpdate()
+            elseif key=='SmartDive' then
+                if not C.SmartDive then cancelSmart() else stopSteering() end
+                updateEIntercept()
+            end
+            refresh()
+            updateMarkers()
+            saveSettings()
+        end)
+        refresh()
+        if key=='SmartDive' then refreshSmart=refresh end
+        return item
+    end
+    heading(principal,'Funcoes','Recursos atuais do VolleyBomb.')
+    section(principal,'GAMEPLAY',53)
+    local gameplay=group(principal,76,116)
+    feature(gameplay,'SmartDive','Smart Dive','Direcao assistida somente ao apertar E','↗',0)
+    feature(gameplay,'CameraServe','Quick Look','Olha para o sacador no inicio do round','◎',58)
+    section(principal,'VISUALIZACAO',202)
+    local visuals=group(principal,225,116)
+    feature(visuals,'Indicator','Indicator','Previsao do local de queda da bola','◉',0)
+    feature(visuals,'Touchs','Touchs','Toques permitidos na rodada','≋',58)
+    txt(principal,'Contador e atalhos ficam na aba Extra.',2,350,410,22,10,muted)
+
+    heading(visual,'Visual','Personalize a aparencia do menu.')
+    section(visual,'SELETOR RGB • ARRASTE O MOUSE',51)
+    local picker=group(visual,75,202)
+    local wheel=make('Frame',{
+        Name='ColorWheel',Active=true,
+        Position=UDim2.fromOffset(13,13),
+        Size=UDim2.fromOffset(174,174),
+        BackgroundTransparency=1,ZIndex=6
+    },picker)
+    local circleRadius=85
+    local center=Vector2.new(87,87)
+    -- 96 raios com gradiente radial: branco no centro, matiz na borda.
+    -- Nao depende de imagens externas nem de API de desenho do executor.
+    for i=0,95 do
+        local a=i*math.pi*2/96
+        local h=i/96
+        local ray=make('Frame',{
+            Position=UDim2.fromOffset(center.X+math.cos(a)*circleRadius/2,
+                center.Y+math.sin(a)*circleRadius/2),
+            AnchorPoint=Vector2.new(0.5,0.5),
+            Size=UDim2.fromOffset(7,circleRadius),
+            Rotation=math.deg(a)+90,
+            BackgroundColor3=Color3.new(1,1,1),
+            BorderSizePixel=0,ZIndex=7
+        },wheel)
+        make('UIGradient',{
+            Rotation=90,
+            Color=ColorSequence.new(
+                Color3.fromHSV(h,1,1),Color3.new(1,1,1))
+        },ray)
+    end
+    local cursor=make('Frame',{
+        Name='ColorCursor',Size=UDim2.fromOffset(15,15),
+        AnchorPoint=Vector2.new(0.5,0.5),
+        BackgroundColor3=accent,BorderSizePixel=0,
+        ZIndex=12
+    },wheel)
+    corner(cursor,8)
+    stroke(cursor,Color3.new(1,1,1),0,2)
+    txt(picker,'COR SELECIONADA',214,19,240,20,10,muted,true)
+    local swatch=make('Frame',{
+        BackgroundColor3=accent,Position=UDim2.fromOffset(214,47),
+        Size=UDim2.fromOffset(215,45),
+        BorderSizePixel=0,ZIndex=7
+    },picker)
+    corner(swatch,7)
+    local hexLabel=txt(picker,'#A77BFF',224,56,190,24,17,Color3.new(1,1,1),true)
+    local rgbLabel=txt(picker,'R 167  G 123  B 255',214,100,230,19,10,muted)
+    txt(picker,'BRILHO',214,130,208,17,10,muted,true)
+    local function updateColors()
+        accent=Color3.fromHSV(settings.H,settings.S,settings.V)
+        swatch.BackgroundColor3=accent
+        local R=math.floor(accent.R*255+0.5)
+        local G=math.floor(accent.G*255+0.5)
+        local B=math.floor(accent.B*255+0.5)
+        hexLabel.Text=string.format('#%02X%02X%02X',R,G,B)
+        rgbLabel.Text=string.format('R %d   G %d   B %d',R,G,B)
+        cursor.BackgroundColor3=accent
+        local angle=settings.H*math.pi*2
+        cursor.Position=UDim2.fromOffset(
+            center.X+math.cos(angle)*circleRadius*settings.S,
+            center.Y+math.sin(angle)*circleRadius*settings.S)
+        for _,entry in ipairs(accents) do
+            if entry.Object.Parent then
+                entry.Object[entry.Property]=accent
+            end
+        end
+        for _,refresh in ipairs(toggles) do refresh() end
+        for name,navItem in pairs(navs) do
+            if pages[name].Visible then navItem.BackgroundColor3=accent end
+        end
+    end
+    local function fromWheel(pos)
+        local location=wheel.AbsolutePosition
+        local extent=wheel.AbsoluteSize
+        local localPt=Vector2.new(pos.X-location.X,pos.Y-location.Y)
+        local dx=(localPt.X-extent.X/2)
+        local dy=(localPt.Y-extent.Y/2)
+        settings.S=math.clamp(math.sqrt(dx*dx+dy*dy)/(math.min(extent.X,extent.Y)*0.5),0,1)
+        settings.H=(math.atan2(dy,dx)/(math.pi*2))%1
+        updateColors()
+    end
+    links[#links+1]=wheel.InputBegan:Connect(function(input)
+        if input.UserInputType==Enum.UserInputType.MouseButton1
+            or input.UserInputType==Enum.UserInputType.Touch then
+            holdingWheel=input
+            fromWheel(input.Position)
+        end
+    end)
+
+    local function slider(parent,y,title,min,max,initial,onChange,format)
+        local value=math.clamp(initial,min,max)
+        txt(parent,title,1,y,270,20,11,textColor,true)
+        local valueLabel=txt(parent,format(value),410,y,78,20,11,accent,true)
+        accentBind(valueLabel,'TextColor3')
+        local bar=make('Frame',{
+            Active=true,Position=UDim2.fromOffset(7,y+27),
+            Size=UDim2.fromOffset(435,9),
+            BackgroundColor3=Color3.fromRGB(44,43,52),
+            BorderSizePixel=0,ZIndex=6
+        },parent)
+        corner(bar,7)
+        local fill=make('Frame',{
+            BackgroundColor3=accent,BorderSizePixel=0,
+            Size=UDim2.fromScale((value-min)/(max-min),1),
+            ZIndex=7
+        },bar)
+        corner(fill,7)
+        accentBind(fill,'BackgroundColor3')
+        local knob=make('Frame',{
+            AnchorPoint=Vector2.new(0.5,0.5),
+            Position=UDim2.fromScale((value-min)/(max-min),0.5),
+            Size=UDim2.fromOffset(15,15),
+            BackgroundColor3=Color3.new(1,1,1),
+            BorderSizePixel=0,ZIndex=8
+        },bar)
+        corner(knob,9)
+        local function change(pos)
+            local x=math.clamp((pos.X-bar.AbsolutePosition.X)
+                /math.max(1,bar.AbsoluteSize.X),0,1)
+            value=min+x*(max-min)
+            fill.Size=UDim2.fromScale(x,1)
+            knob.Position=UDim2.fromScale(x,0.5)
+            valueLabel.Text=format(value)
+            onChange(value)
+        end
+        links[#links+1]=bar.InputBegan:Connect(function(input)
+            if input.UserInputType==Enum.UserInputType.MouseButton1
+                or input.UserInputType==Enum.UserInputType.Touch then
+                activeSlider={Input=input,Change=change}
+                change(input.Position)
+            end
+        end)
+    end
+    slider(picker,151,'',0.08,1,settings.V,function(value)
+        settings.V=value
+        updateColors()
+    end,function(v) return tostring(math.floor(v*100+0.5))..'%' end)
+
+    section(visual,'APARENCIA',282)
+    slider(visual,303,'Opacidade do painel',0.55,1,settings.Opacity,function(value)
+        settings.Opacity=value
+        panel.BackgroundTransparency=1-value
+    end,function(v) return tostring(math.floor(v*100+0.5))..'%' end)
+    slider(visual,353,'Tamanho do menu',0.75,1.15,settings.Scale,function(value)
+        settings.Scale=value
+        updateScale()
+    end,function(v) return tostring(math.floor(v*100+0.5))..'%' end)
+    updateColors()
+
+    heading(extra,'Extra','Contador e atalhos opcionais.')
+    section(extra,'INDICATOR',53)
+    local extraCounter=group(extra,76,56)
+    txt(extraCounter,'Contador do Indicator',15,7,290,20,12,textColor,true)
+    txt(extraCounter,'Segundos ate a bola tocar o chao',15,28,290,16,10,muted)
+    local counterButton=button(extraCounter,'OFF',387,14,77,27)
+    local function refreshCounter()
+        counterButton.Text=C.IndicatorCounter and 'ON' or 'OFF'
+        counterButton.TextColor3=C.IndicatorCounter and accent or muted
+    end
+    links[#links+1]=counterButton.Activated:Connect(function()
+        C.IndicatorCounter=not C.IndicatorCounter
+        for _,m in pairs(markers) do
+            updateIndicatorVisibility(m)
+            if not C.IndicatorCounter then
+                m.CounterGui.Enabled=false
+                m.CounterText.Visible=false
+            end
+        end
+        refreshCounter()
+        saveSettings()
+    end)
+    refreshCounter()
+    section(extra,'KEYBINDS',145)
+    local keyGroup=group(extra,169,170)
+    local function keyRow(y,label,desc,textValue)
+        txt(keyGroup,label,15,y+7,270,18,12,textColor,true)
+        txt(keyGroup,desc,15,y+26,340,17,10,muted)
+        return button(keyGroup,textValue,370,y+13,95,28)
+    end
+    local menuKey=keyRow(0,'Menu','Mostrar e ocultar o painel',uiPrefs.MenuKey or 'F8')
+    local diveKey=keyRow(56,'Smart Dive','E nativo do VolleyBomb','E  FIXO')
+    local lookKey=keyRow(112,'Quick Look','Atalho para ligar / desligar','Nenhum')
+    diveKey.TextColor3=muted
+    local hint=txt(extra,'Clique na tecla, depois pressione a nova. ESC cancela.',0,351,470,21,10,muted)
+    local function safeKey(name)
+        if type(name)~='string' then return nil end
+        local ok,key=pcall(function() return Enum.KeyCode[name] end)
+        if ok and key and key~=Enum.KeyCode.Unknown then return key end
+        return nil
+    end
+    local function keyAllowed(name)
+        if name=='Escape' then return false end
+        -- Evita WASD/E/Q e teclas basicas da partida.
+        if name=='W' or name=='A' or name=='S' or name=='D'
+            or name=='E' or name=='Q' or name=='Space'
+            or name=='LeftShift' or name=='RightShift' then return false end
+        return safeKey(name)~=nil
+    end
+    uiPrefs.MenuKey=keyAllowed(uiPrefs.MenuKey) and uiPrefs.MenuKey or 'F8'
+    uiPrefs.LookKey=keyAllowed(uiPrefs.LookKey) and uiPrefs.LookKey or 'None'
+    if uiPrefs.LookKey=='None' then uiPrefs.LookKey='None' end
+    local function renderKeybinds()
+        menuKey.Text=uiPrefs.MenuKey or 'F8'
+        lookKey.Text=uiPrefs.LookKey=='None' and 'Nenhum' or uiPrefs.LookKey
+        footerKey.Text=(uiPrefs.MenuKey or 'F8')..' = menu'
+    end
+    local function toggleMenu()
+        if stopped or U:GetFocusedTextBox() or waitingKey then return end
+        opened=not opened
+        if closingTween then pcall(function() closingTween:Cancel() end) end
+        if opened then
+            updateScale()
+            panel.Visible=true
+            closingTween=T:Create(panel,TweenInfo.new(0.16),
+                {GroupTransparency=0})
+            closingTween:Play()
+        else
+            closingTween=T:Create(panel,TweenInfo.new(0.13),
+                {GroupTransparency=1})
+            closingTween:Play()
+            closingTween.Completed:Once(function()
+                if not opened and not stopped then panel.Visible=false end
+            end)
+        end
+    end
+    cancelTweens=function()
+        if closingTween then pcall(function() closingTween:Cancel() end) end
+    end
+    links[#links+1]=closeBtn.Activated:Connect(function() if opened then toggleMenu() end end)
+    local lastMenuPress=-math.huge
+    local function bindMenu()
+        if menuBindOK then CAS:UnbindAction(menuAction) end
+        local ok=pcall(function()
+            CAS:BindActionAtPriority(menuAction,function(_,state)
+                if waitingKey then return Enum.ContextActionResult.Sink end
+                if state==Enum.UserInputState.Begin
+                    and os.clock()-lastMenuPress>0.14 then
+                    lastMenuPress=os.clock()
+                    toggleMenu()
+                end
+                return Enum.ContextActionResult.Sink
+            end,false,10000,safeKey(uiPrefs.MenuKey) or Enum.KeyCode.F8)
+        end)
+        menuBindOK=ok
+    end
+    bindMenu()
+    links[#links+1]=menuKey.Activated:Connect(function()
+        waitingKey='Menu'
+        menuKey.Text='...'
+        hint.Text='Pressione a nova tecla. ESC cancela.'
+    end)
+    links[#links+1]=lookKey.Activated:Connect(function()
+        waitingKey='Look'
+        lookKey.Text='...'
+        hint.Text='Pressione a nova tecla. ESC cancela; Backspace remove.'
+    end)
+    links[#links+1]=U.InputBegan:Connect(function(input,processed)
+        if stopped then return end
+        local key=input.KeyCode
+        if waitingKey then
+            local requested=waitingKey
+            if key==Enum.KeyCode.Escape then
+                hint.Text='Alteracao cancelada.'
+            elseif key==Enum.KeyCode.Backspace and requested=='Look' then
+                uiPrefs.LookKey='None'
+                hint.Text='Atalho do Quick Look removido.'
+                saveSettings()
+            elseif keyAllowed(key.Name) then
+                if requested=='Menu' then
+                    uiPrefs.MenuKey=key.Name
+                    bindMenu()
+                else
+                    uiPrefs.LookKey=key.Name
+                end
+                hint.Text='Atalho atualizado.'
+                saveSettings()
+            else
+                hint.Text='Use uma tecla livre (nao E, Q, WASD ou Space).'
+            end
+            waitingKey=nil
+            renderKeybinds()
+            return
+        end
+        if key==safeKey(uiPrefs.MenuKey) and not U:GetFocusedTextBox() then
+            if os.clock()-lastMenuPress>0.14 then
+                lastMenuPress=os.clock()
+                toggleMenu()
+            end
+        elseif not processed and uiPrefs.LookKey~='None'
+            and key==safeKey(uiPrefs.LookKey)
+            and not U:GetFocusedTextBox() then
+            C.CameraServe=not C.CameraServe
+            if not C.CameraServe then cancelServeCamera() end
+            for _,refresh in ipairs(toggles) do refresh() end
+            saveSettings()
+        end
+    end)
+    renderKeybinds()
+    navigate('Principal')
+
+    -- Arraste pela barra do titulo, com mouse ou touch.
+    links[#links+1]=header.InputBegan:Connect(function(input)
+        if input.UserInputType~=Enum.UserInputType.MouseButton1
+            and input.UserInputType~=Enum.UserInputType.Touch then return end
+        drag={Input=input,Origin=input.Position,Position=panel.Position}
+    end)
+    links[#links+1]=U.InputChanged:Connect(function(input)
+        if holdingWheel and (input==holdingWheel
+            or (holdingWheel.UserInputType==Enum.UserInputType.MouseButton1
+                and input.UserInputType==Enum.UserInputType.MouseMovement)) then
+            fromWheel(input.Position)
+        end
+        if activeSlider and (input==activeSlider.Input
+            or (activeSlider.Input.UserInputType==Enum.UserInputType.MouseButton1
+                and input.UserInputType==Enum.UserInputType.MouseMovement)) then
+            activeSlider.Change(input.Position)
+        end
+        if drag and opened and (input==drag.Input
+            or (drag.Input.UserInputType==Enum.UserInputType.MouseButton1
+                and input.UserInputType==Enum.UserInputType.MouseMovement)) then
+            local delta=input.Position-drag.Origin
+            local camera=W.CurrentCamera
+            local vp=camera and camera.ViewportSize or Vector2.new(1280,720)
+            local halfW=width*uiScale.Scale/2
+            local halfH=height*uiScale.Scale/2
+            local maxX=math.max(0,vp.X/2-halfW-6)
+            local maxY=math.max(0,vp.Y/2-halfH-6)
+            local dx=math.clamp(drag.Position.X.Offset+delta.X,-maxX,maxX)
+            local dy=math.clamp(drag.Position.Y.Offset+delta.Y,-maxY,maxY)
+            panel.Position=UDim2.new(0.5,dx,0.5,dy)
+        end
+    end)
+    links[#links+1]=U.InputEnded:Connect(function(input)
+        local function ended(held)
+            return held and (input==held or
+                (held.UserInputType==Enum.UserInputType.MouseButton1
+                    and input.UserInputType==Enum.UserInputType.MouseButton1))
+        end
+        if ended(holdingWheel) then
+            holdingWheel=false
+            saveVisual()
+        end
+        if activeSlider and ended(activeSlider.Input) then
+            activeSlider=nil
+            saveVisual()
+        end
+        if drag and ended(drag.Input) then
+            uiPrefs.PanelX=panel.Position.X.Offset
+            uiPrefs.PanelY=panel.Position.Y.Offset
+            drag=nil
+            saveSettings()
+        end
+    end)
+end
 
 local function stop(reason)
     if stopped then return end
@@ -3153,8 +3480,8 @@ end
 links[#links+1]=exitButton.MouseButton1Click:Connect(function()
     stop('close')
 end)
-env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.65'}
-print('[VolleyBomb v9.65] Menu carregado. Config: '..saveLocation)
+env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.66'}
+print('[VolleyBomb v9.66] Menu carregado. Config: '..saveLocation)
 ]=]
 
 local RUNNER = [==[
@@ -3162,11 +3489,11 @@ return function(expectedUniverse, core, runner)
     if not game:IsLoaded() then game.Loaded:Wait() end
     local universe = game.GameId
     if type(universe) ~= 'number' or universe == 0 then
-        warn('[VolleyBomb v9.65] Nao foi possivel reconhecer o universo do jogo.')
+        warn('[VolleyBomb v9.66] Nao foi possivel reconhecer o universo do jogo.')
         return
     end
     if expectedUniverse and expectedUniverse ~= universe then
-        warn('[VolleyBomb v9.65] Outro jogo detectado. Autoexecucao ignorada.')
+        warn('[VolleyBomb v9.66] Outro jogo detectado. Autoexecucao ignorada.')
         return
     end
     local replicated = game:GetService('ReplicatedStorage')
@@ -3177,7 +3504,7 @@ return function(expectedUniverse, core, runner)
     local ballState = net and (net:FindFirstChild('RE/BallState')
         or net:WaitForChild('RE/BallState', 25))
     if not ballState or not ballState:IsA('RemoteEvent') then
-        warn('[VolleyBomb v9.65] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
+        warn('[VolleyBomb v9.66] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
         return
     end
 
@@ -3228,26 +3555,26 @@ return function(expectedUniverse, core, runner)
     
     local compiled,err=loadstring(core)
     if not compiled then
-        warn('[VolleyBomb v9.65] Erro ao ler codigo principal: '..tostring(err))
+        warn('[VolleyBomb v9.66] Erro ao ler codigo principal: '..tostring(err))
         return
     end
     local ok,runtimeErr=pcall(compiled)
     if not ok then
-        warn('[VolleyBomb v9.65] Erro na execucao: '..tostring(runtimeErr))
+        warn('[VolleyBomb v9.66] Erro na execucao: '..tostring(runtimeErr))
         return
     end
 
     local current=environ.VolleyBombLanding
-    if type(current)~='table' or current.Version~='9.65' then return end
+    if type(current)~='table' or current.Version~='9.66' then return end
 
     
     
     current.CancelTeleport=function()
         local success,message=clearQueuedTeleports()
         if success then
-            print('[VolleyBomb v9.65] X: Auto-inicio desligado e fila de teleportes limpa.')
+            print('[VolleyBomb v9.66] X: Auto-inicio desligado e fila de teleportes limpa.')
         else
-            warn('[VolleyBomb v9.65] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
+            warn('[VolleyBomb v9.66] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
         end
         return success
     end
@@ -3256,12 +3583,12 @@ return function(expectedUniverse, core, runner)
     
     local cleared,why=clearQueuedTeleports()
     if not cleared then
-        warn('[VolleyBomb v9.65] Nao deu para limpar copias antigas: '..tostring(why))
+        warn('[VolleyBomb v9.66] Nao deu para limpar copias antigas: '..tostring(why))
     end
 
     local queue=getTeleportQueue()
     if not queue then
-        warn('[VolleyBomb v9.65] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
+        warn('[VolleyBomb v9.66] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
         return
     end
 
@@ -3271,28 +3598,28 @@ local core = %q
 local runner = %q
 local compiler, errorMessage = loadstring(runner)
 if not compiler then
-    warn('[VolleyBomb v9.65] Erro no auto-inicio: '..tostring(errorMessage))
+    warn('[VolleyBomb v9.66] Erro no auto-inicio: '..tostring(errorMessage))
 else
     local success, launch = pcall(compiler)
     if success and type(launch)=='function' then
         launch(expectedUniverse, core, runner)
     else
-        warn('[VolleyBomb v9.65] Auto-inicio indisponivel: '..tostring(launch))
+        warn('[VolleyBomb v9.66] Auto-inicio indisponivel: '..tostring(launch))
     end
 end
 ]=], universe, core, runner)
     local registered,queueErr=pcall(queue,queuedCode)
     if registered then
         environ.VolleyBombLandingTeleportQueued=
-            tostring(universe)..'/'..tostring(game.JobId)..'/v9.65'
-        print('[VolleyBomb v9.65] Auto-inicio preparado. X cancela o proximo servidor.')
+            tostring(universe)..'/'..tostring(game.JobId)..'/v9.66'
+        print('[VolleyBomb v9.66] Auto-inicio preparado. X cancela o proximo servidor.')
     else
-        warn('[VolleyBomb v9.65] Falha ao preparar proximo servidor: '..tostring(queueErr))
+        warn('[VolleyBomb v9.66] Falha ao preparar proximo servidor: '..tostring(queueErr))
     end
 end
 ]==]
 
 local compiled,err=loadstring(RUNNER)
-if not compiled then error('[VolleyBomb v9.65] Erro de inicializacao: '..tostring(err)) end
+if not compiled then error('[VolleyBomb v9.66] Erro de inicializacao: '..tostring(err)) end
 local start=compiled()
 start(nil,CORE,RUNNER)
