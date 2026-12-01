@@ -2904,7 +2904,7 @@ do
         BorderSizePixel=0,ZIndex=4
     },header)
     local pageTitle=txt(header,'Principal',20,13,175,30,14,textColor,true)
-    local status=txt(header,'PREVISAO LOCAL',191,17,124,22,9,Color3.fromRGB(156,210,166))
+    local status=txt(header,'SCRIPT LOCAL',191,17,124,22,9,Color3.fromRGB(156,210,166))
     local reloadBtn=button(header,'↻',421,14,28,27)
     reloadBtn.Name='ReloadScript'
     local closeBtn=button(header,'×',457,14,28,27)
@@ -3172,14 +3172,14 @@ do
         end
     end)
 
-    local function slider(parent,y,title,min,max,initial,onChange,format)
+    local function slider(parent,y,title,min,max,initial,onChange,format,barX,barW)
         local value=math.clamp(initial,min,max)
         txt(parent,title,1,y,270,20,11,textColor,true)
         local valueLabel=txt(parent,format(value),410,y,78,20,11,accent,true)
         accentBind(valueLabel,'TextColor3')
         local bar=make('Frame',{
-            Active=true,Position=UDim2.fromOffset(7,y+27),
-            Size=UDim2.fromOffset(435,9),
+            Active=true,Position=UDim2.fromOffset(barX or 7,y+27),
+            Size=UDim2.fromOffset(barW or 435,9),
             BackgroundColor3=Color3.fromRGB(44,43,52),
             BorderSizePixel=0,ZIndex=6
         },parent)
@@ -3219,14 +3219,14 @@ do
     slider(picker,151,'',0.08,1,settings.V,function(value)
         settings.V=value
         updateColors()
-    end,function(v) return tostring(math.floor(v*100+0.5))..'%' end)
+    end,function(v) return tostring(math.floor(v*100+0.5))..'%' end,214,214)
 
-    section(visual,'APARENCIA',282)
-    slider(visual,303,'Opacidade do painel',0.55,1,settings.Opacity,function(value)
+    section(visual,'APARENCIA',274)
+    slider(visual,293,'Opacidade do painel',0.55,1,settings.Opacity,function(value)
         settings.Opacity=value
         panel.BackgroundTransparency=1-value
     end,function(v) return tostring(math.floor(v*100+0.5))..'%' end)
-    slider(visual,353,'Tamanho do menu',0.75,1.15,settings.Scale,function(value)
+    slider(visual,331,'Tamanho do menu',0.75,1.15,settings.Scale,function(value)
         settings.Scale=value
         updateScale()
     end,function(v) return tostring(math.floor(v*100+0.5))..'%' end)
