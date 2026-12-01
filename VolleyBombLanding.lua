@@ -1111,6 +1111,12 @@ local function ingestBallState(raw)
     if oldState and type(raw.Time)=='number' and raw.Time<oldState.Time then
         return
     end
+    -- O controlador pode conservar um BallState antigo depois da
+    -- eliminacao; nao permitir que ele reative o contador ja fechado.
+    if oldState and oldState.Dead and raw.Dead~=true
+        and type(raw.Time)=='number' and raw.Time<=oldState.Time then
+        return
+    end
     if raw.Dead==true then
         -- A eliminacao pode vir sem EndTime. Nao descartar o pacote,
         -- senao o contador antigo continua aparecendo no campo.
