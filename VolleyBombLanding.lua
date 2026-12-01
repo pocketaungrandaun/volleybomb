@@ -2771,6 +2771,7 @@ touchDisplayUpdate()
 -- Mantem jogo/indicadores intactos e nao sintetiza nenhuma tecla E.
 local stopReloadSpin=function() end
 local cancelTweens=function() end
+local exitButton
 local menuAction='VolleyBombLanding_MenuF8'
 local menuBindOK=false
 do
@@ -2908,6 +2909,7 @@ do
     reloadBtn.Name='ReloadScript'
     local closeBtn=button(header,'×',457,14,28,27)
     closeBtn.Name='CloseScript'
+    exitButton=closeBtn
     local reloadBusy=false
     stopReloadSpin=function()
         if reloadBtn and reloadBtn.Parent then reloadBtn.TextColor3=textColor end
@@ -3309,7 +3311,6 @@ do
     cancelTweens=function()
         if closingTween then pcall(function() closingTween:Cancel() end) end
     end
-    links[#links+1]=closeBtn.Activated:Connect(function() if opened then toggleMenu() end end)
     local lastMenuPress=-math.huge
     local function bindMenu()
         if menuBindOK then CAS:UnbindAction(menuAction) end
@@ -3434,6 +3435,9 @@ do
             saveSettings()
         end
     end)
+    -- Persistencias compatíveis com recargas; nao reescreve as
+    -- configuracoes continuamente enquanto o mouse arrasta.
+    saveSettings()
 end
 
 local function stop(reason)
