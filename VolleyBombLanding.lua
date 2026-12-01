@@ -892,7 +892,8 @@ local function ownSide(s,root)
 
     -- Somente reutiliza a zona aprendida se ela AINDA faz parte das
     -- zonas do lance atual. Nunca confia em Parts da rodada anterior.
-    if impact and not mine and type(list)=='table' and owned[s.Arena] then
+    if impact and not mine and s.Arena=='Practice'
+        and type(list)=='table' and owned[s.Arena] then
         for _,zone in ipairs(list) do
             if owned[s.Arena][zone] and zone.Parent then
                 return impact==zone
