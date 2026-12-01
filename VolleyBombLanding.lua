@@ -46,7 +46,7 @@ local hasV65Preferences=false
 
 local function loadSettings(data)
     if type(data)~='table' then return end
-    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' then hasV65Preferences=true end
+    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' or data.Version=='9.67' then hasV65Preferences=true end
     for _,key in ipairs(savedKeys) do
         local value=data[key]
         if key=='DiveLead' then
@@ -103,7 +103,7 @@ C.Practice=true
 C.SteerDive=true
 
 local function saveSettings()
-    local data={Version='9.66',UI={}}
+    local data={Version='9.67',UI={}}
     for _,key in ipairs(savedKeys) do data[key]=C[key] end
     for _,key in ipairs({'IconX','IconY','PanelX','PanelY','Hue','Saturation','Brightness','Opacity','MenuScale','MenuKey','LookKey'}) do
         data.UI[key]=uiPrefs[key]
@@ -2775,12 +2775,12 @@ local exitButton
 local menuAction='VolleyBombLanding_MenuF8'
 local menuBindOK=false
 do
-    local black=Color3.fromRGB(8,8,11)
-    local sidebarColor=Color3.fromRGB(6,7,10)
-    local rowColor=Color3.fromRGB(13,13,19)
+    local black=Color3.fromRGB(5,5,7)
+    local sidebarColor=Color3.fromRGB(3,4,6)
+    local rowColor=Color3.fromRGB(9,10,14)
     local textColor=Color3.fromRGB(239,237,248)
     local muted=Color3.fromRGB(138,137,155)
-    local border=Color3.fromRGB(48,46,60)
+    local border=Color3.fromRGB(34,34,44)
     local width,height=684,470
     local opened=false
     local closingTween=nil
@@ -2796,7 +2796,7 @@ do
         H=math.clamp(tonumber(uiPrefs.Hue) or 0.744,0,1),
         S=math.clamp(tonumber(uiPrefs.Saturation) or 0.52,0,1),
         V=math.clamp(tonumber(uiPrefs.Brightness) or 1,0.08,1),
-        Opacity=math.clamp(tonumber(uiPrefs.Opacity) or 0.94,0.55,1),
+        Opacity=math.clamp(tonumber(uiPrefs.Opacity) or 0.95,0.88,1),
         Scale=math.clamp(tonumber(uiPrefs.MenuScale) or 1,0.75,1.15),
     }
     local accent=Color3.fromHSV(settings.H,settings.S,settings.V)
@@ -2877,21 +2877,7 @@ do
         Size=UDim2.new(0,1,1,0),Position=UDim2.new(1,-1,0,0),
         BorderSizePixel=0,BackgroundColor3=border,ZIndex=4
     },side)
-    local logo=make('TextLabel',{
-        Text='V',BackgroundColor3=accent,BorderSizePixel=0,
-        Position=UDim2.fromOffset(17,16),Size=UDim2.fromOffset(30,30),
-        TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBold,
-        TextSize=17,ZIndex=5
-    },side)
-    corner(logo,8)
-    accentBind(logo,'BackgroundColor3')
-    txt(side,'VolleyBomb',56,15,100,18,12,textColor,true)
-    txt(side,'HUB',56,33,86,15,9,muted)
-    make('Frame',{
-        Position=UDim2.fromOffset(12,60),Size=UDim2.fromOffset(139,1),
-        BorderSizePixel=0,BackgroundColor3=border,ZIndex=4
-    },side)
-    txt(side,'NAVEGACAO',18,74,125,15,9,muted,true)
+    -- Sidebar discreta, sem branding, subtitulo ou enfeites.
 
     local header=make('Frame',{
         Name='Header',BackgroundTransparency=1,Active=true,
@@ -2904,12 +2890,17 @@ do
         BorderSizePixel=0,ZIndex=4
     },header)
     local pageTitle=txt(header,'Principal',20,13,175,30,14,textColor,true)
-    local status=txt(header,'SCRIPT LOCAL',191,17,124,22,9,Color3.fromRGB(156,210,166))
-    local reloadBtn=button(header,'↻',421,14,28,27)
+    local minimizeBtn=button(header,'−',421,14,28,27)
+    minimizeBtn.Name='Minimize'
+    local reloadBtn=button(header,'↻',457,14,28,27)
     reloadBtn.Name='ReloadScript'
-    local closeBtn=button(header,'×',457,14,28,27)
-    closeBtn.Name='CloseScript'
-    exitButton=closeBtn
+    -- Botao oculto para manter o encerramento completo via Stop('replace')
+    -- sem mostrar um X na interface.
+    exitButton=make('TextButton',{
+        Name='HiddenExit',Visible=false,Text='',
+        BackgroundTransparency=1,BorderSizePixel=0,
+        Size=UDim2.fromOffset(1,1)
+    },panel)
     local reloadBusy=false
     stopReloadSpin=function()
         if reloadBtn and reloadBtn.Parent then reloadBtn.TextColor3=textColor end
@@ -2966,9 +2957,9 @@ do
         end
         pageTitle.Text=id
     end
-    local function nav(id,y,symbol)
+    local function nav(id,y)
         local b=make('TextButton',{
-            Name='Tab_'..id,Text='  '..symbol..'   '..id,
+            Name='Tab_'..id,Text='    '..id,
             Font=Enum.Font.GothamMedium,TextSize=12,
             TextXAlignment=Enum.TextXAlignment.Left,
             TextColor3=muted,BackgroundTransparency=1,
@@ -2986,18 +2977,12 @@ do
         navs[id]=b
         links[#links+1]=b.Activated:Connect(function() navigate(id) end)
     end
-    nav('Principal',102,'▦')
-    nav('Visual',147,'◈')
-    nav('Extra',192,'✦')
-    txt(side,'SCRIPT HUB',17,407,120,19,9,muted)
-    txt(side,'Menu real • v9.66',17,424,125,19,9,muted)
-    txt(panel,'VOLLEYBOMB / HUB',181,441,240,19,9,muted)
-    local footerKey=txt(panel,'F8 = menu',555,441,110,19,9,accent,true)
-    accentBind(footerKey,'TextColor3')
+    nav('Principal',95)
+    nav('Visual',137)
+    nav('Extra',179)
 
     local function heading(parent,name,description)
         txt(parent,name,0,0,350,25,17,textColor,true)
-        txt(parent,description,0,26,450,18,10,muted)
     end
     local function section(parent,title,y)
         txt(parent,title,1,y,380,19,9,muted,true)
@@ -3011,27 +2996,20 @@ do
         stroke(frame,border,0.35)
         return frame
     end
-    local function feature(parent,key,title,description,symbol,y)
+    -- As 4 funcoes ficam no mesmo bloco, sem icones ou descricoes.
+    local function feature(parent,key,title,y)
         local item=make('Frame',{
             BackgroundTransparency=1,Position=UDim2.fromOffset(0,y),
-            Size=UDim2.new(1,0,0,58),ZIndex=6
+            Size=UDim2.new(1,0,0,51),ZIndex=6
         },parent)
-        local glyph=make('TextLabel',{
-            Text=symbol,Position=UDim2.fromOffset(13,14),
-            Size=UDim2.fromOffset(29,29),
-            BackgroundColor3=Color3.fromRGB(24,19,38),
-            BorderSizePixel=0,TextColor3=accent,
-            Font=Enum.Font.GothamMedium,TextSize=16,ZIndex=7
-        },item)
-        corner(glyph,7)
-        accentBind(glyph,'TextColor3')
-        txt(item,title,52,10,280,20,12,textColor,true)
-        txt(item,description,52,31,320,15,10,muted)
+        local label=txt(item,title,0,9,370,30,13,textColor,true)
+        label.Size=UDim2.new(1,-69,0,30)
+        label.TextXAlignment=Enum.TextXAlignment.Center
         local sw=make('TextButton',{
             Name='Switch_'..key,Text='',AutoButtonColor=false,
             Size=UDim2.fromOffset(37,21),
-            Position=UDim2.new(1,-55,0,18),
-            BackgroundColor3=Color3.fromRGB(55,53,65),
+            Position=UDim2.new(1,-52,0,14),
+            BackgroundColor3=Color3.fromRGB(43,43,54),
             BorderSizePixel=0,ZIndex=10
         },item)
         corner(sw,11)
@@ -3044,7 +3022,7 @@ do
         corner(knob,9)
         local function refresh()
             local on=C[key]==true
-            sw.BackgroundColor3=on and accent or Color3.fromRGB(55,53,65)
+            sw.BackgroundColor3=on and accent or Color3.fromRGB(43,43,54)
             knob.Position=UDim2.fromOffset(on and 19 or 3,3)
             knob.BackgroundColor3=on and Color3.new(1,1,1)
                 or Color3.fromRGB(184,180,195)
@@ -3071,38 +3049,33 @@ do
         if key=='SmartDive' then refreshSmart=refresh end
         return item
     end
-    heading(principal,'Funcoes','Recursos atuais do VolleyBomb.')
-    section(principal,'GAMEPLAY',53)
-    local gameplay=group(principal,76,116)
-    feature(gameplay,'SmartDive','Smart Dive','Direcao assistida somente ao apertar E','↗',0)
-    feature(gameplay,'CameraServe','Quick Look','Olha para o sacador no inicio do round','◎',58)
-    section(principal,'VISUALIZACAO',202)
-    local visuals=group(principal,225,116)
-    feature(visuals,'Indicator','Indicator','Previsao do local de queda da bola','◉',0)
-    feature(visuals,'Touchs','Touchs','Toques permitidos na rodada','≋',58)
-    txt(principal,'Contador e atalhos ficam na aba Extra.',2,350,410,22,10,muted)
+    heading(principal,'Funcoes')
+    local allFeatures=group(principal,41,204)
+    feature(allFeatures,'SmartDive','Smart Dive',0)
+    feature(allFeatures,'CameraServe','Quick Look',51)
+    feature(allFeatures,'Indicator','Indicator',102)
+    feature(allFeatures,'Touchs','Touchs',153)
 
     heading(visual,'Visual','Personalize a aparencia do menu.')
-    section(visual,'SELETOR RGB • ARRASTE O MOUSE',51)
-    local picker=group(visual,75,202)
+    local picker=group(visual,36,213)
     local wheel=make('Frame',{
         Name='ColorWheel',Active=true,
         Position=UDim2.fromOffset(13,13),
-        Size=UDim2.fromOffset(174,174),
+        Size=UDim2.fromOffset(178,178),
         BackgroundTransparency=1,ZIndex=6
     },picker)
-    local circleRadius=85
-    local center=Vector2.new(87,87)
+    local circleRadius=87
+    local center=Vector2.new(89,89)
     -- 96 raios com gradiente radial: branco no centro, matiz na borda.
     -- Nao depende de imagens externas nem de API de desenho do executor.
-    for i=0,95 do
-        local a=i*math.pi*2/96
-        local h=i/96
+    for i=0,179 do
+        local a=i*math.pi*2/180
+        local h=i/180
         local ray=make('Frame',{
             Position=UDim2.fromOffset(center.X+math.cos(a)*circleRadius/2,
                 center.Y+math.sin(a)*circleRadius/2),
             AnchorPoint=Vector2.new(0.5,0.5),
-            Size=UDim2.fromOffset(7,circleRadius),
+            Size=UDim2.fromOffset(5,circleRadius),
             Rotation=math.deg(a)+90,
             BackgroundColor3=Color3.new(1,1,1),
             BorderSizePixel=0,ZIndex=7
@@ -3221,8 +3194,8 @@ do
         updateColors()
     end,function(v) return tostring(math.floor(v*100+0.5))..'%' end,214,214)
 
-    section(visual,'APARENCIA',274)
-    slider(visual,293,'Opacidade do painel',0.55,1,settings.Opacity,function(value)
+    -- Opacidade e tamanho sem os titulos extras.
+    slider(visual,279,'Opacidade do painel',0.88,1,settings.Opacity,function(value)
         settings.Opacity=value
         panel.BackgroundTransparency=1-value
     end,function(v) return tostring(math.floor(v*100+0.5))..'%' end)
@@ -3232,12 +3205,11 @@ do
     end,function(v) return tostring(math.floor(v*100+0.5))..'%' end)
     updateColors()
 
-    heading(extra,'Extra','Contador e atalhos opcionais.')
-    section(extra,'INDICATOR',53)
-    local extraCounter=group(extra,76,56)
-    txt(extraCounter,'Contador do Indicator',15,7,290,20,12,textColor,true)
-    txt(extraCounter,'Segundos ate a bola tocar o chao',15,28,290,16,10,muted)
-    local counterButton=button(extraCounter,'OFF',387,14,77,27)
+    -- Extra unificado: contador, menu e Quick Look.
+    heading(extra,'Extra')
+    local extraGroup=group(extra,42,169)
+    txt(extraGroup,'Contador do Indicator',14,10,280,22,12,textColor,true)
+    local counterButton=button(extraGroup,'OFF',374,8,84,27)
     local function refreshCounter()
         counterButton.Text=C.IndicatorCounter and 'ON' or 'OFF'
         counterButton.TextColor3=C.IndicatorCounter and accent or muted
@@ -3255,18 +3227,14 @@ do
         saveSettings()
     end)
     refreshCounter()
-    section(extra,'KEYBINDS',145)
-    local keyGroup=group(extra,169,170)
-    local function keyRow(y,label,desc,textValue)
-        txt(keyGroup,label,15,y+7,270,18,12,textColor,true)
-        txt(keyGroup,desc,15,y+26,340,17,10,muted)
-        return button(keyGroup,textValue,370,y+13,95,28)
+    local function keyRow(y,label,value)
+        txt(extraGroup,label,14,y+7,270,20,12,textColor,true)
+        return button(extraGroup,value,374,y+4,84,27)
     end
-    local menuKey=keyRow(0,'Menu','Mostrar e ocultar o painel',uiPrefs.MenuKey or 'F8')
-    local diveKey=keyRow(56,'Smart Dive','E nativo do VolleyBomb','E  FIXO')
-    local lookKey=keyRow(112,'Quick Look','Atalho para ligar / desligar','Nenhum')
-    diveKey.TextColor3=muted
-    local hint=txt(extra,'Clique na tecla, depois pressione a nova. ESC cancela.',0,351,470,21,10,muted)
+    local menuKey=keyRow(53,'Menu',uiPrefs.MenuKey or 'F8')
+    local lookKey=keyRow(109,'Quick Look','Nenhum')
+    -- Sem legenda inferior: instrucoes aparecem somente ao editar.
+    local hint={Text=''}
     local function safeKey(name)
         if type(name)~='string' then return nil end
         local ok,key=pcall(function() return Enum.KeyCode[name] end)
@@ -3287,7 +3255,6 @@ do
     local function renderKeybinds()
         menuKey.Text=uiPrefs.MenuKey or 'F8'
         lookKey.Text=uiPrefs.LookKey=='None' and 'Nenhum' or uiPrefs.LookKey
-        footerKey.Text=(uiPrefs.MenuKey or 'F8')..' = menu'
     end
     local function toggleMenu()
         if stopped or U:GetFocusedTextBox() or waitingKey then return end
@@ -3311,6 +3278,9 @@ do
     cancelTweens=function()
         if closingTween then pcall(function() closingTween:Cancel() end) end
     end
+    links[#links+1]=minimizeBtn.Activated:Connect(function()
+        if opened then toggleMenu() end
+    end)
     local lastMenuPress=-math.huge
     local function bindMenu()
         if menuBindOK then CAS:UnbindAction(menuAction) end
@@ -3484,8 +3454,8 @@ end
 links[#links+1]=exitButton.MouseButton1Click:Connect(function()
     stop('close')
 end)
-env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.66'}
-print('[VolleyBomb v9.66] Menu carregado. Config: '..saveLocation)
+env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.67'}
+print('[VolleyBomb v9.67] Menu carregado. Config: '..saveLocation)
 ]=]
 
 local RUNNER = [==[
@@ -3493,11 +3463,11 @@ return function(expectedUniverse, core, runner)
     if not game:IsLoaded() then game.Loaded:Wait() end
     local universe = game.GameId
     if type(universe) ~= 'number' or universe == 0 then
-        warn('[VolleyBomb v9.66] Nao foi possivel reconhecer o universo do jogo.')
+        warn('[VolleyBomb v9.67] Nao foi possivel reconhecer o universo do jogo.')
         return
     end
     if expectedUniverse and expectedUniverse ~= universe then
-        warn('[VolleyBomb v9.66] Outro jogo detectado. Autoexecucao ignorada.')
+        warn('[VolleyBomb v9.67] Outro jogo detectado. Autoexecucao ignorada.')
         return
     end
     local replicated = game:GetService('ReplicatedStorage')
@@ -3508,7 +3478,7 @@ return function(expectedUniverse, core, runner)
     local ballState = net and (net:FindFirstChild('RE/BallState')
         or net:WaitForChild('RE/BallState', 25))
     if not ballState or not ballState:IsA('RemoteEvent') then
-        warn('[VolleyBomb v9.66] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
+        warn('[VolleyBomb v9.67] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
         return
     end
 
@@ -3559,26 +3529,26 @@ return function(expectedUniverse, core, runner)
     
     local compiled,err=loadstring(core)
     if not compiled then
-        warn('[VolleyBomb v9.66] Erro ao ler codigo principal: '..tostring(err))
+        warn('[VolleyBomb v9.67] Erro ao ler codigo principal: '..tostring(err))
         return
     end
     local ok,runtimeErr=pcall(compiled)
     if not ok then
-        warn('[VolleyBomb v9.66] Erro na execucao: '..tostring(runtimeErr))
+        warn('[VolleyBomb v9.67] Erro na execucao: '..tostring(runtimeErr))
         return
     end
 
     local current=environ.VolleyBombLanding
-    if type(current)~='table' or current.Version~='9.66' then return end
+    if type(current)~='table' or current.Version~='9.67' then return end
 
     
     
     current.CancelTeleport=function()
         local success,message=clearQueuedTeleports()
         if success then
-            print('[VolleyBomb v9.66] X: Auto-inicio desligado e fila de teleportes limpa.')
+            print('[VolleyBomb v9.67] X: Auto-inicio desligado e fila de teleportes limpa.')
         else
-            warn('[VolleyBomb v9.66] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
+            warn('[VolleyBomb v9.67] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
         end
         return success
     end
@@ -3587,12 +3557,12 @@ return function(expectedUniverse, core, runner)
     
     local cleared,why=clearQueuedTeleports()
     if not cleared then
-        warn('[VolleyBomb v9.66] Nao deu para limpar copias antigas: '..tostring(why))
+        warn('[VolleyBomb v9.67] Nao deu para limpar copias antigas: '..tostring(why))
     end
 
     local queue=getTeleportQueue()
     if not queue then
-        warn('[VolleyBomb v9.66] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
+        warn('[VolleyBomb v9.67] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
         return
     end
 
@@ -3602,28 +3572,28 @@ local core = %q
 local runner = %q
 local compiler, errorMessage = loadstring(runner)
 if not compiler then
-    warn('[VolleyBomb v9.66] Erro no auto-inicio: '..tostring(errorMessage))
+    warn('[VolleyBomb v9.67] Erro no auto-inicio: '..tostring(errorMessage))
 else
     local success, launch = pcall(compiler)
     if success and type(launch)=='function' then
         launch(expectedUniverse, core, runner)
     else
-        warn('[VolleyBomb v9.66] Auto-inicio indisponivel: '..tostring(launch))
+        warn('[VolleyBomb v9.67] Auto-inicio indisponivel: '..tostring(launch))
     end
 end
 ]=], universe, core, runner)
     local registered,queueErr=pcall(queue,queuedCode)
     if registered then
         environ.VolleyBombLandingTeleportQueued=
-            tostring(universe)..'/'..tostring(game.JobId)..'/v9.66'
-        print('[VolleyBomb v9.66] Auto-inicio preparado. X cancela o proximo servidor.')
+            tostring(universe)..'/'..tostring(game.JobId)..'/v9.67'
+        print('[VolleyBomb v9.67] Auto-inicio preparado. X cancela o proximo servidor.')
     else
-        warn('[VolleyBomb v9.66] Falha ao preparar proximo servidor: '..tostring(queueErr))
+        warn('[VolleyBomb v9.67] Falha ao preparar proximo servidor: '..tostring(queueErr))
     end
 end
 ]==]
 
 local compiled,err=loadstring(RUNNER)
-if not compiled then error('[VolleyBomb v9.66] Erro de inicializacao: '..tostring(err)) end
+if not compiled then error('[VolleyBomb v9.67] Erro de inicializacao: '..tostring(err)) end
 local start=compiled()
 start(nil,CORE,RUNNER)
