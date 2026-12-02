@@ -39,7 +39,7 @@ local saveLocation='sessao'
 local hasV65Preferences=false
 local function loadSettings(data)
     if type(data)~='table' then return end
-    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' or data.Version=='9.67' or data.Version=='9.68' or data.Version=='9.69' or data.Version=='9.70' or data.Version=='9.71' or data.Version=='9.72' or data.Version=='9.73' or data.Version=='9.74' or data.Version=='9.75' or data.Version=='9.76' or data.Version=='9.77' or data.Version=='9.78' or data.Version=='9.79' then hasV65Preferences=true end
+    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' or data.Version=='9.67' or data.Version=='9.68' or data.Version=='9.69' or data.Version=='9.70' or data.Version=='9.71' or data.Version=='9.72' or data.Version=='9.73' or data.Version=='9.74' or data.Version=='9.75' or data.Version=='9.76' or data.Version=='9.77' or data.Version=='9.78' or data.Version=='9.79' or data.Version=='9.80' then hasV65Preferences=true end
     for _,key in ipairs(savedKeys) do
         local value=data[key]
         if key=='DiveLead' then
@@ -86,7 +86,7 @@ C.Main=true
 C.Practice=true
 C.SteerDive=true
 local function saveSettings()
-    local data={Version='9.79',UI={}}
+    local data={Version='9.80',UI={}}
     for _,key in ipairs(savedKeys) do data[key]=C[key] end
     for _,key in ipairs({'IconX','IconY','PanelX','PanelY','Hue','Saturation','Brightness','Opacity','MenuScale','MenuKey','LookKey'}) do
         data.UI[key]=uiPrefs[key]
@@ -161,9 +161,6 @@ local refreshSmart
 local steerUntil=0
 local steerActive=false
 local liveTracks={Main={Samples={},Next=0},Practice={Samples={},Next=0}}
-local analyzer={Enabled=false,MaxDives=25,Rate=0.05,NextSample=0,
-    Pre={},Dives={},Current=nil,Total=0,OnChange=nil,LastE=-math.huge,
-    BallSamples=0}
 local optimizer={Active=false,Generation=0,Changed={},Connections={}}
 do
     local light=game:GetService('Lighting')
@@ -1856,87 +1853,91 @@ local function landingNearZoneEdge(landing)
     return false
 end
 local function trajectoryDiveDirection(root,landing,dist,timeLeft,originalDir)
-    if not nativeBall or type(nativeBall.At)~='function'
-        or not landing.Raw or landing.Live
-        or not landing.Reliable or timeLeft<=0.17
-        or timeLeft>1.3 or dist<=3.5 or dist>=38 then
-        return nil
-    end
+    -- Smart Intercept: curva real de alcance calibrada em 24 dives de 1v1.
+    -- So calcula ao apertar E; nao interfere no render nem na fisica.
+    if not root or not nativeBall or not landing.Raw
+        or not landing.Reliable or landing.Live or landing.BounceEstimated
+        or not originalDir or timeLeft<=0.11 or timeLeft>1.3
+        or dist<=3.5 or dist>=38 then return nil end
     local state=landing.Raw
+    if state.Magnet~=nil or state.Tornado~=nil then return nil end
+    if typeof(landing.Point)~='Vector3'
+        or type(state.Time)~='number'
+        or type(state.EndTime)~='number' then return nil end
     for _=1,7 do
-        if type(state)~='table' or type(state.Time)~='number'
-            or type(state.EndTime)~='number'
-            or state.EndTime<=state.Time then return nil end
+        if state.EndTime<=state.Time then return nil end
         if state.Reflect~=true then break end
         if type(nativeBall.Bounce)~='function' then return nil end
         local ok,nextState=pcall(nativeBall.Bounce,state)
         if not ok or type(nextState)~='table'
+            or type(nextState.Time)~='number'
             or type(nextState.EndTime)~='number'
             or nextState.EndTime<=state.EndTime+0.01 then return nil end
         state=nextState
     end
-    if state.Reflect==true or math.abs(state.EndTime-landing.EndTime)>0.12
-        or typeof(landing.Point)~='Vector3' then return nil end
-    local now=W:GetServerTimeNow()
-    local landingPos=landing.Point
+    if state.Reflect==true
+        or math.abs(state.EndTime-landing.EndTime)>0.12
+        or typeof(state.Origin)~='Vector3'
+        or typeof(state.Velocity)~='Vector3'
+        or typeof(state.Gravity)~='Vector3' then return nil end
     local zone=nil
     if type(landing.Zones)=='table' and #landing.Zones>0 then
-        zone=zoneAt(landing.Zones,landingPos,0.5)
+        zone=zoneAt(landing.Zones,landing.Point,0.5)
+        if not zone then return nil end
     end
+    local now=W:GetServerTimeNow()
     local momentum=root.AssemblyLinearVelocity
-    local horizontalMomentum=Vector3.new(momentum.X,0,momentum.Z)
-    local offsets={0,1.15,-1.15}
-    local beforeImpact={0.07,0.11,0.16,0.23,0.31,0.43,0.54}
+    local flatMomentum=Vector3.new(momentum.X,0,momentum.Z)
+    local reachTimes={0,0.06,0.10,0.15,0.20,0.25,0.30,0.36}
+    local reachStuds={0,5.2,9.0,12.7,14.9,16.0,16.6,17.5}
+    local function expectedTravel(t)
+        for i=2,#reachTimes do
+            if t<=reachTimes[i] then
+                local a,b=reachTimes[i-1],reachTimes[i]
+                local alpha=(t-a)/(b-a)
+                return reachStuds[i-1]+(reachStuds[i]-reachStuds[i-1])*alpha
+            end
+        end
+        return reachStuds[#reachStuds]
+    end
+    local times={0.055,0.08,0.11,0.14,0.17,0.20,0.23,0.26,0.30,0.34}
     local candidates={}
-    for _,back in ipairs(beforeImpact) do
-        local moment=state.EndTime-back
-        if moment>=math.max(now+0.045,state.Time+0.015) then
+    for _,dt in ipairs(times) do
+        local moment=now+dt
+        if moment>=state.Time+0.015
+            and moment<=state.EndTime-0.025
+            and moment<=landing.EndTime-0.025 then
             local ok,ballPos=pcall(nativeBall.At,state,moment)
-            if ok and typeof(ballPos)=='Vector3' then
-                local altitude=ballPos.Y-landingPos.Y
-                local incoming=Vector3.new(ballPos.X-landingPos.X,0,
-                    ballPos.Z-landingPos.Z)
-                local fromLanding=incoming.Magnitude
-                local descending=true
-                if type(nativeBall.VelocityAt)=='function' then
-                    local okV,vel=pcall(nativeBall.VelocityAt,state,moment)
-                    if okV and typeof(vel)=='Vector3' then
-                        descending=vel.Y<=1.5
-                    end
-                end
-                if descending and altitude>=0.75 and altitude<=12
-                    and fromLanding>=2 and fromLanding<=17 then
-                    local forward=(-incoming).Unit
-                    local lateral=Vector3.new(-forward.Z,0,forward.X)
-                    for _,sideAmount in ipairs(offsets) do
-                        local candidate=Vector3.new(ballPos.X,landingPos.Y,ballPos.Z)
-                            +lateral*sideAmount
-                        local diff=candidate-landingPos
-                        local separation=Vector3.new(diff.X,0,diff.Z).Magnitude
-                        local direction,distance=horizontal(root.Position,candidate)
-                        if direction and distance>2 and distance<42
-                            and separation>=2.4 and separation<=15
-                            and (not zone or zoneAt(landing.Zones,candidate,0.5)==zone) then
-                            local eta=moment-now
-                            local plausibleReach=11+eta*105
-                            local angleDot=math.clamp(direction:Dot(originalDir),-1,1)
-                            if distance<=plausibleReach and angleDot>=0.70
-                                and angleDot<=0.987 then
-                                local angleBenefit=math.clamp((1-angleDot)*4.2,0,1)
-                                local heightFit=1-math.clamp(math.abs(altitude-4.2)/10,0,1)
-                                local motionFit=0
-                                if horizontalMomentum.Magnitude>2 then
-                                    motionFit=direction:Dot(horizontalMomentum.Unit)
-                                end
-                                local score=angleBenefit*1.8+heightFit*0.65
-                                    +math.clamp(separation/12,0,1)*0.3
-                                    +motionFit*0.22
-                                    +naturalDiveRng:NextNumber(0,0.48)
-                                candidates[#candidates+1]={
-                                    Dir=direction,Point=candidate,Score=score,
-                                    Offset=separation,ETA=eta
-                                }
-                            end
+            if not ok or typeof(ballPos)~='Vector3' then
+                ballPos=position(state,moment-state.Time)
+            end
+            local height=ballPos.Y-root.Position.Y
+            if height>=-3.1 and height<=5.6 then
+                local candidate=Vector3.new(ballPos.X,landing.Point.Y,ballPos.Z)
+                if not zone or zoneAt(landing.Zones,candidate,0.5)==zone then
+                    local direction,distance=horizontal(root.Position,candidate)
+                    local deviation=Vector3.new(
+                        ballPos.X-landing.Point.X,0,
+                        ballPos.Z-landing.Point.Z).Magnitude
+                    if direction and distance>2.2 and distance<35
+                        and deviation>=1.5 and deviation<=16
+                        and direction:Dot(originalDir)>=0.55 then
+                        local reach=expectedTravel(dt)
+                        if flatMomentum.Magnitude>12
+                            and direction:Dot(flatMomentum.Unit)<-0.3 then
+                            reach=reach*0.88
+                        end
+                        local mismatch=math.abs(distance-reach)
+                        local tolerance=dt<=0.22 and 2.7 or 3.1
+                        if mismatch<=tolerance then
+                            local score=4.5-mismatch*0.9
+                                -math.max(0,math.abs(height)-2.5)*0.23
+                                +math.min(deviation/12,1)*0.48
+                                -math.abs(dt-0.17)*0.55
+                                +naturalDiveRng:NextNumber(0,0.12)
+                            candidates[#candidates+1]={
+                                Dir=direction,Offset=deviation,Score=score
+                            }
                         end
                     end
                 end
@@ -1945,10 +1946,16 @@ local function trajectoryDiveDirection(root,landing,dist,timeLeft,originalDir)
     end
     if #candidates==0 then return nil end
     table.sort(candidates,function(a,b) return a.Score>b.Score end)
-    local pool=math.min(4,#candidates)
-    local pick=candidates[naturalDiveRng:NextInteger(1,pool)]
-    return pick.Dir,pick.Offset
+    local best=candidates[1]
+    local pool=1
+    for i=2,math.min(4,#candidates) do
+        if candidates[i].Score<best.Score-0.38 then break end
+        pool=i
+    end
+    local chosen=candidates[naturalDiveRng:NextInteger(1,pool)]
+    return chosen.Dir,chosen.Offset
 end
+
 local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
     if not root or not landing or not originalDir
         or type(dist)~='number' or type(timeLeft)~='number' then
@@ -1964,7 +1971,7 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
         return originalDir,0
     end
     if landingNearZoneEdge(landing) then return originalDir,0 end
-    if timeLeft>0.17 and naturalDiveRng:NextNumber()<0.86 then
+    if timeLeft>0.11 then
         local interceptDir,interceptOffset=
             trajectoryDiveDirection(root,landing,dist,timeLeft,originalDir)
         if interceptDir then return interceptDir,interceptOffset end
@@ -2087,280 +2094,6 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
     return direction or originalDir,amount
 end
 
--- Dive Analyzer: telemetria local e manual, somente Practice.
--- Nao envia dados e nao altera a fisica, a camera ou os inputs.
-do
-    local function rounded(v)
-        return math.floor(v*100+0.5)/100
-    end
-    local function vector(v)
-        return {rounded(v.X),rounded(v.Y),rounded(v.Z)}
-    end
-    local function notify()
-        if analyzer.OnChange then
-            pcall(analyzer.OnChange)
-        end
-    end
-    local function activeArena()
-        -- Main inclui 1v1 casual, publico e ranked.
-        -- Aceita a arena do jogo, nunca coleta enquanto no lobby.
-        local assigned=me:GetAttribute('InRound')
-        if assigned=='Main' or assigned=='Practice' then
-            return assigned
-        end
-        local mode=detectMode()
-        if mode=='Main' or mode=='Practice' then return mode end
-        return nil
-    end
-    local function snapshot(now,arena)
-        local root,hum=character()
-        if not root or not hum then return nil end
-        local ball=getTrackedBallPart(arena)
-        local state=states[arena]
-        local raw=state and state.Raw
-        local item={
-            t=now,p=vector(root.Position),
-            v=vector(root.AssemblyLinearVelocity),
-            m=vector(hum.MoveDirection),
-            look=vector(root.CFrame.LookVector),
-            hs=hum:GetState().Name,
-            ping=rounded(ping*1000)
-        }
-        local ballPos,ballVel,source=nil,nil,nil
-        if ball and ball.Parent then
-            ballPos=ball.Position
-            ballVel=ball.AssemblyLinearVelocity
-            source='visual_part'
-        elseif raw and raw.Dead~=true
-            and raw.Magnet==nil and raw.Tornado==nil
-            and typeof(raw.Origin)=='Vector3'
-            and typeof(raw.Velocity)=='Vector3'
-            and typeof(raw.Gravity)=='Vector3'
-            and type(raw.Time)=='number'
-            and type(raw.EndTime)=='number'
-            and raw.EndTime>raw.Time
-            and raw.EndTime-raw.Time<=12 then
-            -- A bola nem sempre existe como BasePart no Workspace.
-            -- Reconstruir pela mesma equacao do BallState do jogo.
-            local serverNow=W:GetServerTimeNow()
-            if serverNow>=raw.Time-0.045
-                and serverNow<=raw.EndTime+0.045 then
-                local elapsed=math.clamp(serverNow-raw.Time,0,
-                    raw.EndTime-raw.Time)
-                ballPos=position(raw,elapsed)
-                ballVel=raw.Velocity+raw.Gravity*elapsed
-                source='ballstate_predicted'
-            end
-        end
-        if ballPos then
-            item.b=vector(ballPos)
-            item.bSource=source
-            if ballVel then item.bv=vector(ballVel) end
-            local delta=root.Position-ballPos
-            item.d3=rounded(delta.Magnitude)
-            item.d2=rounded(Vector3.new(delta.X,0,delta.Z).Magnitude)
-            analyzer.BallSamples=analyzer.BallSamples+1
-            if analyzer.BallSamples==1 then notify() end
-        end
-        if raw then
-            item.hits=tonumber(raw.Hits)
-            item.ballTime=tonumber(raw.Time)
-        end
-        return item
-    end
-    local function finalize(reason)
-        local current=analyzer.Current
-        if not current then return end
-        current.endReason=reason or 'completed'
-        current.durationMs=math.floor((os.clock()-current.Start)*1000+0.5)
-        current.Start=nil
-        current.SampleAt=nil
-        analyzer.Current=nil
-        analyzer.Total=analyzer.Total+1
-        if #analyzer.Dives>=analyzer.MaxDives then
-            table.remove(analyzer.Dives,1)
-        end
-        analyzer.Dives[#analyzer.Dives+1]=current
-        notify()
-    end
-    analyzer.Finalize=finalize
-    function analyzer.OnE()
-        if not analyzer.Enabled or stopped then return end
-        local arena=activeArena()
-        if not arena then return end
-        local now=os.clock()
-        if now-analyzer.LastE<0.10 then return end
-        analyzer.LastE=now
-        finalize('new_manual_E')
-        local current={
-            Start=now, samples={}, animation={played=false},
-            mode=arena, manualE=true, ended=false
-        }
-        local state=states[arena]
-        if state and typeof(state.Point)=='Vector3' then
-            current.predictedLanding=vector(state.Point)
-            current.predictedImpactTime=tonumber(state.EndTime)
-        end
-        if state and state.Raw then
-            current.initialHits=tonumber(state.Raw.Hits)
-            current.initialBallTime=tonumber(state.Raw.Time)
-        end
-        for _,sample in ipairs(analyzer.Pre) do
-            local copy=table.clone(sample)
-            copy.t=math.floor((sample.t-now)*1000+0.5)
-            current.samples[#current.samples+1]=copy
-        end
-        analyzer.Current=current
-        local first=snapshot(now,arena)
-        if first then
-            first.t=0
-            current.samples[#current.samples+1]=first
-        end
-        notify()
-    end
-    function analyzer.OnAnimation(track)
-        if not analyzer.Enabled then return end
-        local current=analyzer.Current
-        if not current or activeArena()~=current.mode then return end
-        local now=os.clock()
-        if now-current.Start>0.85 then return end
-        local record=current.animation
-        if record.played then return end
-        record.played=true
-        record.startedMs=math.floor((now-current.Start)*1000+0.5)
-        local animation=track.Animation
-        record.animationId=animation and animation.AnimationId or nil
-        local startAt=current.Start
-        pcall(function()
-            track.Stopped:Once(function()
-                if current and current.animation then
-                    current.animation.stoppedMs=
-                        math.floor((os.clock()-now)*1000+0.5)
-                    current.animation.elapsedFromE=
-                        math.floor((os.clock()-startAt)*1000+0.5)
-                end
-            end)
-        end)
-    end
-    function analyzer.Step(now)
-        if not analyzer.Enabled or now<analyzer.NextSample then return end
-        analyzer.NextSample=now+analyzer.Rate
-        local arena=activeArena()
-        if not arena then
-            if analyzer.Current then finalize('left_match') end
-            table.clear(analyzer.Pre)
-            return
-        end
-        if analyzer.Current and analyzer.Current.mode~=arena then
-            finalize('arena_changed')
-            table.clear(analyzer.Pre)
-        end
-        local sample=snapshot(now,arena)
-        if not sample then return end
-        analyzer.Pre[#analyzer.Pre+1]=sample
-        if #analyzer.Pre>8 then table.remove(analyzer.Pre,1) end
-        local current=analyzer.Current
-        if not current then return end
-        -- A amostra do historico precisa continuar com tempo absoluto.
-        -- Somente a copia do dive usa milissegundos relativos ao E.
-        local relative=table.clone(sample)
-        relative.t=math.floor((now-current.Start)*1000+0.5)
-        current.samples[#current.samples+1]=relative
-        if relative.d3 then
-            current.closest3D=math.min(current.closest3D or math.huge,relative.d3)
-            current.closest2D=math.min(current.closest2D or math.huge,relative.d2)
-        end
-        local count=#current.samples
-        if count>=2 then
-            local a,b=current.samples[count-1],relative
-            if a.p and b.p then
-                local dx,dy,dz=b.p[1]-a.p[1],b.p[2]-a.p[2],b.p[3]-a.p[3]
-                current.travel=(current.travel or 0)+math.sqrt(dx*dx+dy*dy+dz*dz)
-            end
-        end
-        if now-current.Start>=2.4 or count>=70 then
-            if current.travel then current.travel=rounded(current.travel) end
-            finalize('complete')
-        end
-    end
-    function analyzer.Toggle()
-        analyzer.Enabled=not analyzer.Enabled
-        analyzer.NextSample=0
-        if not analyzer.Enabled then
-            finalize('disabled')
-            table.clear(analyzer.Pre)
-        end
-        notify()
-    end
-    function analyzer.Clear()
-        analyzer.Current=nil
-        analyzer.Total=0
-        analyzer.LastE=-math.huge
-        analyzer.BallSamples=0
-        table.clear(analyzer.Dives)
-        table.clear(analyzer.Pre)
-        notify()
-    end
-    function analyzer.Export()
-        if analyzer.Current then finalize('manual_export') end
-        if #analyzer.Dives==0 then return false,'SEM DADOS' end
-        local confirmed,withBall,measured,predicted=0,0,0,0
-        for _,record in ipairs(analyzer.Dives) do
-            if record.animation and record.animation.played then
-                confirmed=confirmed+1
-            end
-            for _,sample in ipairs(record.samples or {}) do
-                if sample.b then withBall=withBall+1 end
-                if sample.bSource=='visual_part' then measured=measured+1 end
-                if sample.bSource=='ballstate_predicted' then
-                    predicted=predicted+1
-                end
-            end
-        end
-        local output={
-            format='VolleyBombDiveAnalyzer',schema=3,version='9.79',
-            mode='Main/Practice',sampleIntervalMs=50,
-            recordsWithNativeAnimation=confirmed,
-            samplesWithBall=withBall,
-            samplesVisualBall=measured,
-            samplesPredictedBall=predicted,
-            savedUnix=os.time(),
-            explanation={
-                t='milissegundos desde E manual (valores negativos=antes do E)',
-                p='posicao jogador XYZ',v='velocidade jogador XYZ',
-                m='movimento Humanoid XYZ',look='orientacao corpo XYZ',
-                b='posicao da bola XYZ',bv='velocidade da bola XYZ',
-                bSource='visual_part=observado ou ballstate_predicted=calculado',
-                ping='ping reportado em milissegundos',
-                d3='distancia 3D jogador-bola',d2='distancia horizontal',
-                hs='estado Humanoid',hits='contador Hits se disponivel',
-                animation='tempos da animacao nativa; nao confirma toque'
-            },
-            dives=analyzer.Dives,total=analyzer.Total
-        }
-        local ok,json=pcall(Http.JSONEncode,Http,output)
-        if not ok then return false,'JSON INVALIDO' end
-        local file='VolleyBomb_DiveAnalyzer.json'
-        if type(writefile)=='function' then
-            local saved=pcall(writefile,file,json)
-            if saved then
-                print('[VolleyBomb Analyzer] JSON salvo: '..file..
-                    ' | dives: '..tostring(#analyzer.Dives))
-                return true,'SALVO'
-            end
-        end
-        if type(setclipboard)=='function' then
-            local copied=pcall(setclipboard,json)
-            if copied then
-                print('[VolleyBomb Analyzer] JSON copiado para area de transferencia.')
-                return true,'COPIADO'
-            end
-        end
-        warn('[VolleyBomb Analyzer] Sem writefile ou setclipboard disponivel.')
-        return false,'SEM EXPORT'
-    end
-end
-
 local function beginSmartDive(origin)
     if origin~='E' then return 'normal' end
     if stopped or not C.SmartDive or U:GetFocusedTextBox() then
@@ -2368,7 +2101,6 @@ local function beginSmartDive(origin)
     end
     local now=os.clock()
     lastPhysicalPress=now
-    if analyzer.Enabled then analyzer.OnE() end
     if protectNativeDive() then
         if steerActive then stopSteering() end
         clearDiveHold()
@@ -2521,9 +2253,6 @@ local function updateEIntercept()
 end
 links[#links+1]=U.InputBegan:Connect(function(input)
     if stopped or input.KeyCode~=Enum.KeyCode.E then return end
-    -- Observa E mesmo com Smart Dive ligado. O debounce interno
-    -- evita registrar duas vezes quando CAS e InputBegan dispararem.
-    if analyzer.Enabled then analyzer.OnE() end
     if not C.SmartDive or inputBound then return end
     beginSmartDive('E')
 end)
@@ -2543,7 +2272,6 @@ local function attachAnimator()
             if not id:find('125582828675515',1,true) then return end
             lastNativeStart=os.clock()
             lastDive=lastNativeStart
-            if analyzer.Enabled then analyzer.OnAnimation(track) end
             if C.SmartDive and smartNoShiftFacing
                 and os.clock()-smartTriggerAt<=0.30 then
                 smartVisual.Until=os.clock()+1.15
@@ -2592,7 +2320,6 @@ links[#links+1]=Run.Heartbeat:Connect(function()
     if stopped then return end
     samplePing()
     local now=os.clock()
-    if analyzer.Enabled then analyzer.Step(now) end
     if now-(lastControllerPoll or 0)>=0.11 then
         lastControllerPoll=now
         syncControllerState('Main')
@@ -2990,7 +2717,7 @@ do
     nav('Principal',95)
     nav('Visual',137)
     nav('Extra',179)
-    txt(side,'v9.79',17,436,110,18,9,muted)
+    txt(side,'v9.80',17,436,110,18,9,muted)
     txt(panel,'VOLLEYBOMB',181,448,170,18,9,muted)
     local menuFooter=txt(panel,'F8',626,448,42,18,9,accent,true)
     accentBind(menuFooter,'TextColor3')
@@ -3299,7 +3026,7 @@ do
     updateColors()
     end -- libera picker/wheel/slider e demais widgets RGB
     heading(extra,'Extra')
-    local extraGroup=group(extra,42,329)
+    local extraGroup=group(extra,42,231)
     txt(extraGroup,'Contador do Indicator',14,10,280,22,12,textColor,true)
     local counterButton=button(extraGroup,'OFF',374,8,84,27)
     local function refreshCounter()
@@ -3341,36 +3068,6 @@ do
         saveSettings()
     end)
     refreshOptimizer()
-    txt(extraGroup,'Dive Analyzer',14,214,280,22,12,textColor,true)
-    local analyzerToggle=button(extraGroup,'OFF',374,214,84,27)
-    local analyzerCount=txt(extraGroup,'Dives: 0/25',14,258,280,22,12,muted)
-    local analyzerExport=button(extraGroup,'EXPORTAR',374,258,84,27)
-    local analyzerClear=button(extraGroup,'LIMPAR',374,296,84,27)
-    local function refreshAnalyzer()
-        analyzerToggle.Text=analyzer.Enabled and 'ON' or 'OFF'
-        analyzerToggle.TextColor3=analyzer.Enabled and accent or muted
-        analyzerCount.Text='E: '..tostring(#analyzer.Dives
-            +(analyzer.Current and 1 or 0))
-            ..'/'..tostring(analyzer.MaxDives)
-            ..' | Bola: '..(analyzer.BallSamples>0 and 'OK' or '--')
-    end
-    analyzer.OnChange=refreshAnalyzer
-    links[#links+1]=analyzerToggle.Activated:Connect(function()
-        if stopped then return end
-        analyzer.Toggle()
-    end)
-    links[#links+1]=analyzerExport.Activated:Connect(function()
-        if stopped then return end
-        local ok,result=analyzer.Export()
-        analyzerExport.Text=result
-        if not ok then warn('[VolleyBomb Analyzer] '..tostring(result)) end
-    end)
-    links[#links+1]=analyzerClear.Activated:Connect(function()
-        if stopped then return end
-        analyzer.Clear()
-        analyzerExport.Text='EXPORTAR'
-    end)
-    refreshAnalyzer()
     local hint={Text=''}
     local function safeKey(name)
         if type(name)~='string' then return nil end
@@ -3549,10 +3246,6 @@ local function stop(reason)
         end
     end
     saveSettings()
-    if analyzer.Enabled then
-        analyzer.Enabled=false
-        if analyzer.Finalize then analyzer.Finalize('script_stop') end
-    end
     stopped=true
     optimizer.Set(false)
     clearDiveHold()
@@ -3584,19 +3277,19 @@ end
 links[#links+1]=exitButton.MouseButton1Click:Connect(function()
     stop('close')
 end)
-env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.79'}
-print('[VolleyBomb v9.79] Menu carregado. Config: '..saveLocation)
+env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.80'}
+print('[VolleyBomb v9.80] Menu carregado. Config: '..saveLocation)
 ]=]
 
 local RUNNER = [==[return function(expectedUniverse, core, runner)
     if not game:IsLoaded() then game.Loaded:Wait() end
     local universe = game.GameId
     if type(universe) ~= 'number' or universe == 0 then
-        warn('[VolleyBomb v9.79] Nao foi possivel reconhecer o universo do jogo.')
+        warn('[VolleyBomb v9.80] Nao foi possivel reconhecer o universo do jogo.')
         return
     end
     if expectedUniverse and expectedUniverse ~= universe then
-        warn('[VolleyBomb v9.79] Outro jogo detectado. Autoexecucao ignorada.')
+        warn('[VolleyBomb v9.80] Outro jogo detectado. Autoexecucao ignorada.')
         return
     end
     local replicated = game:GetService('ReplicatedStorage')
@@ -3607,7 +3300,7 @@ local RUNNER = [==[return function(expectedUniverse, core, runner)
     local ballState = net and (net:FindFirstChild('RE/BallState')
         or net:WaitForChild('RE/BallState', 25))
     if not ballState or not ballState:IsA('RemoteEvent') then
-        warn('[VolleyBomb v9.79] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
+        warn('[VolleyBomb v9.80] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
         return
     end
     local environ = _G
@@ -3653,32 +3346,32 @@ local RUNNER = [==[return function(expectedUniverse, core, runner)
     end
     local compiled,err=loadstring(core)
     if not compiled then
-        warn('[VolleyBomb v9.79] Erro ao ler codigo principal: '..tostring(err))
+        warn('[VolleyBomb v9.80] Erro ao ler codigo principal: '..tostring(err))
         return
     end
     local ok,runtimeErr=pcall(compiled)
     if not ok then
-        warn('[VolleyBomb v9.79] Erro na execucao: '..tostring(runtimeErr))
+        warn('[VolleyBomb v9.80] Erro na execucao: '..tostring(runtimeErr))
         return
     end
     local current=environ.VolleyBombLanding
-    if type(current)~='table' or current.Version~='9.79' then return end
+    if type(current)~='table' or current.Version~='9.80' then return end
     current.CancelTeleport=function()
         local success,message=clearQueuedTeleports()
         if success then
-            print('[VolleyBomb v9.79] X: Auto-inicio desligado e fila de teleportes limpa.')
+            print('[VolleyBomb v9.80] X: Auto-inicio desligado e fila de teleportes limpa.')
         else
-            warn('[VolleyBomb v9.79] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
+            warn('[VolleyBomb v9.80] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
         end
         return success
     end
     local cleared,why=clearQueuedTeleports()
     if not cleared then
-        warn('[VolleyBomb v9.79] Nao deu para limpar copias antigas: '..tostring(why))
+        warn('[VolleyBomb v9.80] Nao deu para limpar copias antigas: '..tostring(why))
     end
     local queue=getTeleportQueue()
     if not queue then
-        warn('[VolleyBomb v9.79] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
+        warn('[VolleyBomb v9.80] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
         return
     end
     local queuedCode=string.format([=[
@@ -3687,28 +3380,28 @@ local core = %q
 local runner = %q
 local compiler, errorMessage = loadstring(runner)
 if not compiler then
-    warn('[VolleyBomb v9.79] Erro no auto-inicio: '..tostring(errorMessage))
+    warn('[VolleyBomb v9.80] Erro no auto-inicio: '..tostring(errorMessage))
 else
     local success, launch = pcall(compiler)
     if success and type(launch)=='function' then
         launch(expectedUniverse, core, runner)
     else
-        warn('[VolleyBomb v9.79] Auto-inicio indisponivel: '..tostring(launch))
+        warn('[VolleyBomb v9.80] Auto-inicio indisponivel: '..tostring(launch))
     end
 end
 ]=], universe, core, runner)
     local registered,queueErr=pcall(queue,queuedCode)
     if registered then
         environ.VolleyBombLandingTeleportQueued=
-            tostring(universe)..'/'..tostring(game.JobId)..'/v9.79'
-        print('[VolleyBomb v9.79] Auto-inicio preparado. X cancela o proximo servidor.')
+            tostring(universe)..'/'..tostring(game.JobId)..'/v9.80'
+        print('[VolleyBomb v9.80] Auto-inicio preparado. X cancela o proximo servidor.')
     else
-        warn('[VolleyBomb v9.79] Falha ao preparar proximo servidor: '..tostring(queueErr))
+        warn('[VolleyBomb v9.80] Falha ao preparar proximo servidor: '..tostring(queueErr))
     end
 end
 ]==]
 
 local compiled,err=loadstring(RUNNER)
-if not compiled then error('[VolleyBomb v9.79] Erro de inicializacao: '..tostring(err)) end
+if not compiled then error('[VolleyBomb v9.80] Erro de inicializacao: '..tostring(err)) end
 local start=compiled()
 start(nil,CORE,RUNNER)
