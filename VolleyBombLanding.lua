@@ -331,24 +331,24 @@ do
         end
     end
     local function scanWater(generation)
-        -- Itera uma raiz por vez para evitar uma lista gigante
-        -- de descendentes e cede tempo a cada 48 objetos.
-        local roots=W:GetChildren()
+        -- DFS iterativo: nao carrega todos os descendentes de uma vez.
+        -- O tamanho da pilha acompanha somente a largura do mapa.
+        local stack=W:GetChildren()
         local count=0
-        for _,root in ipairs(roots) do
+        while #stack>0 do
             if not water.Active or water.Generation~=generation then return end
-            if root~=folder and not root:IsA('Terrain')
-                and root~=me.Character then
-                hideWaterVisual(root)
-                for _,inst in ipairs(root:GetDescendants()) do
-                    if not water.Active or water.Generation~=generation then
-                        return
-                    end
-                    hideWaterVisual(inst)
-                    count=count+1
-                    if count%48==0 then task.wait() end
+            local inst=table.remove(stack)
+            if inst and inst.Parent and inst~=folder
+                and not inst:IsA('Terrain')
+                and not (inst:IsA('Model')
+                and inst:FindFirstChildOfClass('Humanoid')) then
+                hideWaterVisual(inst)
+                for _,child in ipairs(inst:GetChildren()) do
+                    stack[#stack+1]=child
                 end
             end
+            count=count+1
+            if count%48==0 then task.wait() end
         end
     end
     function water.Set(enabled)
@@ -357,6 +357,7 @@ do
         water.Generation=water.Generation+1
         water.Active=enabled
         optimizer.WaterActive=enabled
+        if optimizer.OnChange then optimizer.OnChange() end
         if not enabled then
             for _,link in ipairs(water.Connections) do
                 pcall(function() link:Disconnect() end)
@@ -381,6 +382,11 @@ do
             waterProperty(terrain,'WaterTransparency',1)
             waterProperty(terrain,'WaterWaveSize',0)
             waterProperty(terrain,'WaterReflectance',0)
+        end
+        -- Reaplica as pecas conhecidas imediatamente, sem reclassificar.
+        -- O scan em lotes logo depois encontra agua nova ou respawnada.
+        for inst in pairs(water.Cache) do
+            if inst and inst.Parent then hideWaterVisual(inst) end
         end
         local generation=water.Generation
         water.Connections[#water.Connections+1]=W.DescendantAdded:Connect(function(inst)
