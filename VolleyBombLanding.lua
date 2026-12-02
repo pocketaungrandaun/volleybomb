@@ -39,7 +39,7 @@ local saveLocation='sessao'
 local hasV65Preferences=false
 local function loadSettings(data)
     if type(data)~='table' then return end
-    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' or data.Version=='9.67' or data.Version=='9.68' or data.Version=='9.69' or data.Version=='9.70' or data.Version=='9.71' or data.Version=='9.72' or data.Version=='9.73' or data.Version=='9.74' or data.Version=='9.75' or data.Version=='9.76' or data.Version=='9.77' then hasV65Preferences=true end
+    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' or data.Version=='9.67' or data.Version=='9.68' or data.Version=='9.69' or data.Version=='9.70' or data.Version=='9.71' or data.Version=='9.72' or data.Version=='9.73' or data.Version=='9.74' or data.Version=='9.75' or data.Version=='9.76' or data.Version=='9.77' or data.Version=='9.78' then hasV65Preferences=true end
     for _,key in ipairs(savedKeys) do
         local value=data[key]
         if key=='DiveLead' then
@@ -86,7 +86,7 @@ C.Main=true
 C.Practice=true
 C.SteerDive=true
 local function saveSettings()
-    local data={Version='9.77',UI={}}
+    local data={Version='9.78',UI={}}
     for _,key in ipairs(savedKeys) do data[key]=C[key] end
     for _,key in ipairs({'IconX','IconY','PanelX','PanelY','Hue','Saturation','Brightness','Opacity','MenuScale','MenuKey','LookKey'}) do
         data.UI[key]=uiPrefs[key]
@@ -2100,15 +2100,22 @@ do
             pcall(analyzer.OnChange)
         end
     end
-    local function practice()
-        if me:GetAttribute('InRound')=='Main' then return false end
-        return detectMode()=='Practice'
+    local function activeArena()
+        -- Main inclui 1v1 casual, publico e ranked.
+        -- Aceita a arena do jogo, nunca coleta enquanto no lobby.
+        local assigned=me:GetAttribute('InRound')
+        if assigned=='Main' or assigned=='Practice' then
+            return assigned
+        end
+        local mode=detectMode()
+        if mode=='Main' or mode=='Practice' then return mode end
+        return nil
     end
-    local function snapshot(now)
+    local function snapshot(now,arena)
         local root,hum=character()
         if not root or not hum then return nil end
-        local ball=getTrackedBallPart('Practice')
-        local state=states.Practice
+        local ball=getTrackedBallPart(arena)
+        local state=states[arena]
         local raw=state and state.Raw
         local item={
             t=now,p=vector(root.Position),
@@ -2148,16 +2155,18 @@ do
     end
     analyzer.Finalize=finalize
     function analyzer.OnE()
-        if not analyzer.Enabled or stopped or not practice() then return end
+        if not analyzer.Enabled or stopped then return end
+        local arena=activeArena()
+        if not arena then return end
         local now=os.clock()
         if now-analyzer.LastE<0.10 then return end
         analyzer.LastE=now
         finalize('new_manual_E')
         local current={
             Start=now, samples={}, animation={played=false},
-            mode='Practice', manualE=true, ended=false
+            mode=arena, manualE=true, ended=false
         }
-        local state=states.Practice
+        local state=states[arena]
         if state and typeof(state.Point)=='Vector3' then
             current.predictedLanding=vector(state.Point)
             current.predictedImpactTime=tonumber(state.EndTime)
@@ -2172,7 +2181,7 @@ do
             current.samples[#current.samples+1]=copy
         end
         analyzer.Current=current
-        local first=snapshot(now)
+        local first=snapshot(now,arena)
         if first then
             first.t=0
             current.samples[#current.samples+1]=first
@@ -2180,9 +2189,9 @@ do
         notify()
     end
     function analyzer.OnAnimation(track)
-        if not analyzer.Enabled or not practice() then return end
+        if not analyzer.Enabled then return end
         local current=analyzer.Current
-        if not current then return end
+        if not current or activeArena()~=current.mode then return end
         local now=os.clock()
         if now-current.Start>0.85 then return end
         local record=current.animation
@@ -2206,12 +2215,17 @@ do
     function analyzer.Step(now)
         if not analyzer.Enabled or now<analyzer.NextSample then return end
         analyzer.NextSample=now+analyzer.Rate
-        if not practice() then
-            if analyzer.Current then finalize('left_practice') end
+        local arena=activeArena()
+        if not arena then
+            if analyzer.Current then finalize('left_match') end
             table.clear(analyzer.Pre)
             return
         end
-        local sample=snapshot(now)
+        if analyzer.Current and analyzer.Current.mode~=arena then
+            finalize('arena_changed')
+            table.clear(analyzer.Pre)
+        end
+        local sample=snapshot(now,arena)
         if not sample then return end
         analyzer.Pre[#analyzer.Pre+1]=sample
         if #analyzer.Pre>8 then table.remove(analyzer.Pre,1) end
@@ -2259,9 +2273,16 @@ do
     function analyzer.Export()
         if analyzer.Current then finalize('manual_export') end
         if #analyzer.Dives==0 then return false,'SEM DADOS' end
+        local confirmed=0
+        for _,record in ipairs(analyzer.Dives) do
+            if record.animation and record.animation.played then
+                confirmed=confirmed+1
+            end
+        end
         local output={
-            format='VolleyBombDiveAnalyzer',schema=1,version='9.77',
-            mode='Practice',sampleIntervalMs=50,
+            format='VolleyBombDiveAnalyzer',schema=2,version='9.78',
+            mode='Main/Practice',sampleIntervalMs=50,
+            recordsWithNativeAnimation=confirmed,
             savedUnix=os.time(),
             explanation={
                 t='milissegundos desde E manual (valores negativos=antes do E)',
@@ -2458,7 +2479,9 @@ local function updateEIntercept()
 end
 links[#links+1]=U.InputBegan:Connect(function(input)
     if stopped or input.KeyCode~=Enum.KeyCode.E then return end
-    if analyzer.Enabled and not C.SmartDive then analyzer.OnE() end
+    -- Observa E mesmo com Smart Dive ligado. O debounce interno
+    -- evita registrar duas vezes quando CAS e InputBegan dispararem.
+    if analyzer.Enabled then analyzer.OnE() end
     if not C.SmartDive or inputBound then return end
     beginSmartDive('E')
 end)
@@ -2925,7 +2948,7 @@ do
     nav('Principal',95)
     nav('Visual',137)
     nav('Extra',179)
-    txt(side,'v9.77',17,436,110,18,9,muted)
+    txt(side,'v9.78',17,436,110,18,9,muted)
     txt(panel,'VOLLEYBOMB',181,448,170,18,9,muted)
     local menuFooter=txt(panel,'F8',626,448,42,18,9,accent,true)
     accentBind(menuFooter,'TextColor3')
@@ -3284,7 +3307,8 @@ do
     local function refreshAnalyzer()
         analyzerToggle.Text=analyzer.Enabled and 'ON' or 'OFF'
         analyzerToggle.TextColor3=analyzer.Enabled and accent or muted
-        analyzerCount.Text='Dives: '..tostring(#analyzer.Dives)
+        analyzerCount.Text='Registros (E): '..tostring(#analyzer.Dives
+            +(analyzer.Current and 1 or 0))
             ..'/'..tostring(analyzer.MaxDives)
     end
     analyzer.OnChange=refreshAnalyzer
@@ -3517,19 +3541,19 @@ end
 links[#links+1]=exitButton.MouseButton1Click:Connect(function()
     stop('close')
 end)
-env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.77'}
-print('[VolleyBomb v9.77] Menu carregado. Config: '..saveLocation)
+env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.78'}
+print('[VolleyBomb v9.78] Menu carregado. Config: '..saveLocation)
 ]=]
 
 local RUNNER = [==[return function(expectedUniverse, core, runner)
     if not game:IsLoaded() then game.Loaded:Wait() end
     local universe = game.GameId
     if type(universe) ~= 'number' or universe == 0 then
-        warn('[VolleyBomb v9.77] Nao foi possivel reconhecer o universo do jogo.')
+        warn('[VolleyBomb v9.78] Nao foi possivel reconhecer o universo do jogo.')
         return
     end
     if expectedUniverse and expectedUniverse ~= universe then
-        warn('[VolleyBomb v9.77] Outro jogo detectado. Autoexecucao ignorada.')
+        warn('[VolleyBomb v9.78] Outro jogo detectado. Autoexecucao ignorada.')
         return
     end
     local replicated = game:GetService('ReplicatedStorage')
@@ -3540,7 +3564,7 @@ local RUNNER = [==[return function(expectedUniverse, core, runner)
     local ballState = net and (net:FindFirstChild('RE/BallState')
         or net:WaitForChild('RE/BallState', 25))
     if not ballState or not ballState:IsA('RemoteEvent') then
-        warn('[VolleyBomb v9.77] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
+        warn('[VolleyBomb v9.78] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
         return
     end
     local environ = _G
@@ -3586,32 +3610,32 @@ local RUNNER = [==[return function(expectedUniverse, core, runner)
     end
     local compiled,err=loadstring(core)
     if not compiled then
-        warn('[VolleyBomb v9.77] Erro ao ler codigo principal: '..tostring(err))
+        warn('[VolleyBomb v9.78] Erro ao ler codigo principal: '..tostring(err))
         return
     end
     local ok,runtimeErr=pcall(compiled)
     if not ok then
-        warn('[VolleyBomb v9.77] Erro na execucao: '..tostring(runtimeErr))
+        warn('[VolleyBomb v9.78] Erro na execucao: '..tostring(runtimeErr))
         return
     end
     local current=environ.VolleyBombLanding
-    if type(current)~='table' or current.Version~='9.77' then return end
+    if type(current)~='table' or current.Version~='9.78' then return end
     current.CancelTeleport=function()
         local success,message=clearQueuedTeleports()
         if success then
-            print('[VolleyBomb v9.77] X: Auto-inicio desligado e fila de teleportes limpa.')
+            print('[VolleyBomb v9.78] X: Auto-inicio desligado e fila de teleportes limpa.')
         else
-            warn('[VolleyBomb v9.77] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
+            warn('[VolleyBomb v9.78] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
         end
         return success
     end
     local cleared,why=clearQueuedTeleports()
     if not cleared then
-        warn('[VolleyBomb v9.77] Nao deu para limpar copias antigas: '..tostring(why))
+        warn('[VolleyBomb v9.78] Nao deu para limpar copias antigas: '..tostring(why))
     end
     local queue=getTeleportQueue()
     if not queue then
-        warn('[VolleyBomb v9.77] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
+        warn('[VolleyBomb v9.78] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
         return
     end
     local queuedCode=string.format([=[
@@ -3620,28 +3644,28 @@ local core = %q
 local runner = %q
 local compiler, errorMessage = loadstring(runner)
 if not compiler then
-    warn('[VolleyBomb v9.77] Erro no auto-inicio: '..tostring(errorMessage))
+    warn('[VolleyBomb v9.78] Erro no auto-inicio: '..tostring(errorMessage))
 else
     local success, launch = pcall(compiler)
     if success and type(launch)=='function' then
         launch(expectedUniverse, core, runner)
     else
-        warn('[VolleyBomb v9.77] Auto-inicio indisponivel: '..tostring(launch))
+        warn('[VolleyBomb v9.78] Auto-inicio indisponivel: '..tostring(launch))
     end
 end
 ]=], universe, core, runner)
     local registered,queueErr=pcall(queue,queuedCode)
     if registered then
         environ.VolleyBombLandingTeleportQueued=
-            tostring(universe)..'/'..tostring(game.JobId)..'/v9.77'
-        print('[VolleyBomb v9.77] Auto-inicio preparado. X cancela o proximo servidor.')
+            tostring(universe)..'/'..tostring(game.JobId)..'/v9.78'
+        print('[VolleyBomb v9.78] Auto-inicio preparado. X cancela o proximo servidor.')
     else
-        warn('[VolleyBomb v9.77] Falha ao preparar proximo servidor: '..tostring(queueErr))
+        warn('[VolleyBomb v9.78] Falha ao preparar proximo servidor: '..tostring(queueErr))
     end
 end
 ]==]
 
 local compiled,err=loadstring(RUNNER)
-if not compiled then error('[VolleyBomb v9.77] Erro de inicializacao: '..tostring(err)) end
+if not compiled then error('[VolleyBomb v9.78] Erro de inicializacao: '..tostring(err)) end
 local start=compiled()
 start(nil,CORE,RUNNER)
