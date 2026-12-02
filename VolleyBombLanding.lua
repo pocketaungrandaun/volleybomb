@@ -190,7 +190,7 @@ local liveTracks={Main={Samples={},Next=0},Practice={Samples={},Next=0}}
 local optimizer={Active=false,Generation=0,Changed={},Connections={}}
 do
     local light=game:GetService('Lighting')
-    local décor={
+    local decor={
         'tree','palm','bush','shrub','plant','flower','grass',
         'rock','stone','fountain','waterfall','scenery',
         'decoration','decor','foliage','cloud','ocean','sea'
@@ -224,7 +224,7 @@ do
         while node and node~=W do
             local low=node.Name:lower()
             if hasWord(low,protected) then return false end
-            if hasWord(low,décor) then eligible=true end
+            if hasWord(low,decor) then eligible=true end
             if node:IsA('Model') and node:FindFirstChildOfClass('Humanoid') then
                 return false
             end
@@ -279,7 +279,7 @@ do
     local function allowedRoot(root)
         if not root or not root.Parent then return false end
         local name=root.Name:lower()
-        return rootNames[name] or hasWord(name,décor)
+        return rootNames[name] or hasWord(name,decor)
     end
     function optimizer.Set(enabled)
         enabled=enabled==true
