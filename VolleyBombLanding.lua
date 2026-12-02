@@ -3,12 +3,7 @@
 
 
 
-local CORE = [=[
-
-
-
-
-local P=game:GetService('Players')
+local CORE = [=[local P=game:GetService('Players')
 local R=game:GetService('ReplicatedStorage')
 local Run=game:GetService('RunService')
 local U=game:GetService('UserInputService')
@@ -26,8 +21,6 @@ local C={Main=true,Practice=true,SmartDive=false,
     ChaseRange=85,ChaseWindow=3.5,StopDistance=11,
     AimDelay=0.06,InputDelay=0.065,LockSpeed=9,
     SafetyLead=0.08, MinNativeLead=0.24,
-    
-    
     MaxEarlyWait=5.2, EmergencyWindow=0.020,
     SteerDive=true, 
     CameraServe=false,Indicator=true,IndicatorCounter=false,Touchs=true,
@@ -37,7 +30,6 @@ if type(getgenv)=='function' then
     local ok,e=pcall(getgenv)
     if ok and type(e)=='table' then env=e end
 end
-
 local saveFile='VolleyBombLanding_settings.json'
 local savedKeys={'SmartDive',
     'DiveLead','CameraServe','Indicator','IndicatorCounter','Touchs',
@@ -45,10 +37,9 @@ local savedKeys={'SmartDive',
 local uiPrefs={}
 local saveLocation='sessao'
 local hasV65Preferences=false
-
 local function loadSettings(data)
     if type(data)~='table' then return end
-    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' or data.Version=='9.67' or data.Version=='9.68' or data.Version=='9.69' or data.Version=='9.70' or data.Version=='9.71' or data.Version=='9.72' or data.Version=='9.73' or data.Version=='9.74' or data.Version=='9.75' then hasV65Preferences=true end
+    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' or data.Version=='9.67' or data.Version=='9.68' or data.Version=='9.69' or data.Version=='9.70' or data.Version=='9.71' or data.Version=='9.72' or data.Version=='9.73' or data.Version=='9.74' or data.Version=='9.75' or data.Version=='9.76' then hasV65Preferences=true end
     for _,key in ipairs(savedKeys) do
         local value=data[key]
         if key=='DiveLead' then
@@ -70,8 +61,6 @@ local function loadSettings(data)
         if type(data.UI.LookKey)=='string' then uiPrefs.LookKey=data.UI.LookKey end
     end
 end
-
-
 loadSettings(env.VolleyBombLandingSettings)
 if type(readfile)=='function' then
     pcall(function()
@@ -80,17 +69,12 @@ if type(readfile)=='function' then
         end
     end)
 end
-
 local old=env.VolleyBombLanding
 if type(old)=='table' then
-    
     loadSettings(old.Config)
     if type(old.UI)=='table' then loadSettings({UI=old.UI}) end
     if type(old.Stop)=='function' then pcall(old.Stop,'replace') end
 end
-
--- O AutoPlayer experimental usa Humanoid:Move num RenderStep mais tardio,
--- sobrescrevendo as direcoes do Smart Dive. Nao deixar os dois ativos.
 do
     local auto=env.VolleyBombAutoPlayer
     if type(auto)=='table' and type(auto.Stop)=='function' then
@@ -98,14 +82,11 @@ do
         warn('[VolleyBomb] AutoPlayer anterior encerrado para nao disputar WASD com Smart Dive.')
     end
 end
-
 C.Main=true
 C.Practice=true
-
 C.SteerDive=true
-
 local function saveSettings()
-    local data={Version='9.75',UI={}}
+    local data={Version='9.76',UI={}}
     for _,key in ipairs(savedKeys) do data[key]=C[key] end
     for _,key in ipairs({'IconX','IconY','PanelX','PanelY','Hue','Saturation','Brightness','Opacity','MenuScale','MenuKey','LookKey'}) do
         data.UI[key]=uiPrefs[key]
@@ -120,10 +101,7 @@ local function saveSettings()
     end
     return saveLocation
 end
-
 local event=R:WaitForChild('Packages'):WaitForChild('Net'):WaitForChild('RE/BallState')
--- Usa os mesmos modulos que o proprio cliente do jogo utiliza.
--- O modulo Ball tem At, VelocityAt, Bounce, Launch e Ground.
 local nativeBall=nil
 local ballController=nil
 do
@@ -183,10 +161,6 @@ local refreshSmart
 local steerUntil=0
 local steerActive=false
 local liveTracks={Main={Samples={},Next=0},Practice={Samples={},Next=0}}
-
--- Optimizer seguro: nao toca na bola, seus efeitos, habilidades,
--- quadra, personagens, fisica ou nos objetos de interface.
--- Apenas decoracao estatica e sombras/reflexos ambientais.
 local optimizer={Active=false,Generation=0,Changed={},Connections={}}
 do
     local light=game:GetService('Lighting')
@@ -205,7 +179,6 @@ do
         'goal','practice','platform','trigger','button',
         'shop','spin','wheel','leaderboard','npc'
     }
-    -- Nao examinar GameObjects/Lobby/Map inteiros.
     local rootNames={
         decoration=true,decorations=true,scenery=true,
         trees=true,plants=true,foliage=true,rocks=true,
@@ -251,18 +224,14 @@ do
     local function optimizeOne(inst)
         if not optimizer.Active or not safeDecoration(inst) then return end
         if inst:IsA('BasePart') and inst.Anchored then
-            -- Sombras e materiais de decoracao nao afetam colisao.
             setIfDifferent(inst,'CastShadow',false)
             if inst.Material~=Enum.Material.Plastic
                 and inst.Material~=Enum.Material.SmoothPlastic then
                 setIfDifferent(inst,'Material',Enum.Material.SmoothPlastic)
             end
         elseif inst:IsA('Decal') or inst:IsA('Texture') then
-            -- Somente texturas de cenario decorativo; NUNCA da bola.
             setIfDifferent(inst,'Transparency',1)
         end
-        -- ParticleEmitter, Trail, Beam, Highlight, Sound e todas
-        -- as habilidades ficam completamente intocados.
     end
     local function scanRoot(root,generation)
         if not root or not root.Parent then return end
@@ -299,7 +268,6 @@ do
                 if inst and inst.Parent then
                     for property,snapshot in pairs(properties) do
                         pcall(function()
-                            -- Nao sobrescrever alteracoes posteriores do jogo.
                             if inst[property]==snapshot.Applied then
                                 inst[property]=snapshot.Previous
                             end
@@ -312,7 +280,6 @@ do
         end
         optimizer.Active=true
         local generation=optimizer.Generation
-        -- Preserva particulas, brilho e iluminacao das habilidades.
         setIfDifferent(light,'GlobalShadows',false)
         local terrain=W:FindFirstChildOfClass('Terrain')
         if terrain then
@@ -323,7 +290,6 @@ do
         local function watch(root)
             if not root or seen[root] or not allowedRoot(root) then return end
             seen[root]=true
-            -- Evita escanear toda a Workspace a cada frame.
             optimizer.Connections[#optimizer.Connections+1]=root.DescendantAdded:Connect(function(inst)
                 if optimizer.Active and optimizer.Generation==generation then
                     optimizeOne(inst)
@@ -340,7 +306,6 @@ do
             end
         end)
     end
-    -- Estado solicitado e mantido, mas aplicacao apenas no lobby.
     function optimizer.Sync(mode)
         local now=os.clock()
         local assigned=me:GetAttribute('InRound')
@@ -355,19 +320,12 @@ do
         end
     end
 end
-
 local function make(class,properties,parent)
     local o=Instance.new(class)
     for k,v in pairs(properties) do o[k]=v end
     o.Parent=parent
     return o
 end
-
-
-
-
-
-
 local function character()
     local ch=me.Character
     if not ch then return nil end
@@ -403,11 +361,7 @@ local function radius(arena)
     if not b or not b:IsA('BasePart') then return 1.5 end
     return math.clamp(math.min(b.Size.X,b.Size.Y,b.Size.Z)*0.5,0.4,4)
 end
-
-
-
 local function predictionCast(origin,direction,p,castRadius)
-    -- Usa a fisica normal do mapa, sem filtros de visibilidade locais.
     local ok,hit=pcall(function()
         if castRadius then
             return W:Spherecast(origin,castRadius,direction,p)
@@ -417,10 +371,6 @@ local function predictionCast(origin,direction,p,castRadius)
     if not ok then return nil,false end
     return hit,true
 end
-
--- Indicador inspirado no video: disco translucido com borda
--- e um segundo circulo que cresce conforme o impacto se aproxima.
--- Usa SurfaceGui em vez de dezenas de Parts animadas por frame.
 local indicatorRed=Color3.fromRGB(245,78,91)
 local indicatorGreen=Color3.fromRGB(77,232,145)
 local function marker(arena,color)
@@ -435,7 +385,6 @@ local function marker(arena,color)
         CanvasSize=Vector2.new(896,896),
         AlwaysOnTop=true,LightInfluence=0,Enabled=false
     },pad)
-
     local outer=make('Frame',{
         Name='OuterCircle',
         Size=UDim2.new(1,-32,1,-32),
@@ -449,7 +398,6 @@ local function marker(arena,color)
         Color=color,Thickness=6.2,Transparency=0.18,
         ApplyStrokeMode=Enum.ApplyStrokeMode.Border
     },outer)
-
     local inner=make('Frame',{
         Name='GrowingCircle',
         Position=UDim2.fromScale(0.5,0.5),
@@ -463,8 +411,6 @@ local function marker(arena,color)
         Color=color,Thickness=5.6,Transparency=0.17,
         ApplyStrokeMode=Enum.ApplyStrokeMode.Border
     },inner)
-
-    -- Contador opcional original do Indicator 2.0, acima do ponto de queda.
     local counterGui=make('BillboardGui',{
         Name='ImpactTime',Adornee=pad,
         Size=UDim2.fromOffset(82,30),
@@ -491,10 +437,6 @@ local function marker(arena,color)
 end
 markers.Main=marker('Main',C.MainColor)
 markers.Practice=marker('Practice',C.PracticeColor)
-
-
-
-
 local currentMode='Lobby'
 local modeCheckAt=-math.huge
 local modeLastConfirmed=-math.huge
@@ -507,9 +449,6 @@ local function detectMode(force)
         currentMode='Lobby'
         return currentMode
     end
-    -- O proprio jogo atribui InRound ao jogador nas partidas oficiais.
-    -- Em Main, as zonas podem mudar entre rounds e a posicao sozinha
-    -- pode ser classificada incorretamente como Lobby.
     local assigned=me:GetAttribute('InRound')
     if assigned=='Main' or assigned=='Practice' then
         currentMode=assigned
@@ -519,9 +458,6 @@ local function detectMode(force)
     local chosen='Lobby'
     local bestDist=math.huge
     local pos=root.Position
-
-    
-    
     for _,arena in ipairs({'Main','Practice'}) do
         for _,zone in ipairs(zones[arena]) do
             if typeof(zone)=='Instance' and zone:IsA('BasePart') and zone.Parent then
@@ -530,7 +466,6 @@ local function detectMode(force)
                     local dx=math.max(0,math.abs(localPos.X)-zone.Size.X/2)
                     local dz=math.max(0,math.abs(localPos.Z)-zone.Size.Z/2)
                     local distance=math.sqrt(dx*dx+dz*dz)
-                    
                     local tolerance=(arena=='Main' and 23 or 12)
                     if distance<bestDist and distance<=tolerance then
                         chosen=arena
@@ -540,9 +475,6 @@ local function detectMode(force)
             end
         end
     end
-
-    
-    
     if chosen=='Lobby' then
         for _,arena in ipairs({'Main','Practice'}) do
             local s=states[arena]
@@ -559,8 +491,6 @@ local function detectMode(force)
             end
         end
     end
-
-    
     if chosen~='Lobby' then
         modeLastConfirmed=now
     elseif currentMode~='Lobby' and now-modeLastConfirmed<0.35 then
@@ -569,13 +499,9 @@ local function detectMode(force)
     currentMode=chosen
     return currentMode
 end
-
--- O visual pode ser desligado sem afetar as previsoes do Smart Dive.
 local function updateIndicatorVisibility(m)
     local enabled=C.Indicator and m.Visible
     m.Surface.Enabled=enabled
-    -- O contador e o texto precisam obedecer ao MESMO estado.
-    -- Se o pacote atual indicar eliminacao, nao reutiliza a previsao.
     local state=states[m.Arena]
     local counterEnabled=enabled and C.IndicatorCounter==true
         and type(m.ProgressEndTime)=='number'
@@ -586,7 +512,6 @@ local function updateIndicatorVisibility(m)
 end
 local function show(m,visible)
     if not visible then
-        -- Toda nova previsao comeca sem progresso ou ponto visual antigo.
         if m.Visible or m.ProgressKey~=nil or m.LastPoint~=nil then
             m.LastPoint=nil
             m.LastNormal=nil
@@ -613,8 +538,6 @@ end
 local function setMarkerSide(m,isOwn)
     local color=isOwn==nil and Color3.fromRGB(178,178,178)
         or (isOwn and indicatorGreen or indicatorRed)
-    -- O contador deve seguir a cor da zona, inclusive quando a
-    -- cor do circulo nao mudou desde a ultima previsao.
     if m.CounterText then m.CounterText.TextColor3=color end
     if m.Color==color then return end
     m.Color=color
@@ -635,14 +558,9 @@ local function updateMarkerProgress(m,s)
     local duration=math.clamp(endTime-startTime,0.18,12)
     local remaining=math.max(0,endTime-now)
     local progress=math.clamp(1-remaining/duration,0,1)
-
-    -- Em rebotes no mesmo lance, nao deixa o anel encolher
-    -- por pequenas alteracoes no EndTime da previsao.
     local key=(raw and type(raw.HitAt)=='number' and raw.HitAt)
         or s.Time
     local newCycle=m.ProgressKey~=key
-    -- O mesmo estado da bola pode mudar de destino apos um rebote.
-    -- Nesse caso, nao reaproveitar um anel que ja chegou a 100%.
     if not newCycle and not s.Live and m.ProgressEndTime
         and math.abs(endTime-m.ProgressEndTime)>1.25 then
         newCycle=true
@@ -662,8 +580,6 @@ local function updateMarkerProgress(m,s)
     end
     m.ProgressEndTime=endTime
     m.ProgressPoint=s.Point
-    -- A previsao e atualizada em uma frequencia menor que o render.
-    -- O render faz a transicao sem precisar recalcular a trajetoria.
     m.TargetProgress=math.max(progress,m.TargetProgress or 0)
     m.LastProgress=m.TargetProgress
 end
@@ -676,9 +592,6 @@ local function active(arena)
     if not s or W:GetServerTimeNow()>s.EndTime+0.08 then return nil end
     return s
 end
-
-
-
 local function liveState(arena)
     local s=active(arena)
     if s then return s end
@@ -698,8 +611,6 @@ local function updateMarkers()
         local track=liveTracks[arena]
         local state=states[arena]
         local magnetUnsafe=state and state.Raw and state.Raw.Magnet~=nil
-        -- Magnet prende a bola fora da fisica normal. Nenhum alvo
-        -- estimado pode acompanhar o efeito ou permanecer em grace.
         if magnetUnsafe then
             m.LastPoint=nil
             m.LastNormal=nil
@@ -707,7 +618,6 @@ local function updateMarkers()
         end
         local s=(not magnetUnsafe and arena==mode)
             and correctedState and correctedState(arena) or nil
-
         if s and C.Indicator
             and typeof(s.Point)=='Vector3'
             and typeof(s.Normal)=='Vector3'
@@ -715,8 +625,6 @@ local function updateMarkers()
             and type(s.EndTime)=='number' and s.EndTime==s.EndTime
             and s.EndTime~=math.huge
             and s.EndTime>=W:GetServerTimeNow()-0.08 then
-            -- Suaviza SOMENTE a exibicao de previsoes ao vivo.
-            -- O calculo da queda e a disponibilidade do indicador nao mudam.
             local displayPoint=s.Point
             local showTime=os.clock()
             if s.Live and m.LastPoint and m.LastVisibleAt
@@ -730,7 +638,6 @@ local function updateMarkers()
             end
             m.SmoothAt=showTime
             m.Model:PivotTo(frame(displayPoint,s.Normal))
-            
             m.LastPoint=displayPoint
             m.LastNormal=s.Normal
             m.LastVisibleAt=showTime
@@ -747,20 +654,16 @@ local function updateMarkers()
             end
             show(m,true)
         else
-            -- Nao pisca por um unico frame sem estimativa.
             local grace=C.Indicator and not magnetUnsafe
                 and m.Visible and m.LastVisibleAt
                 and os.clock()-m.LastVisibleAt<0.10 and arena==mode
             if not grace then
                 show(m,false)
             elseif C.IndicatorCounter then
-                -- Continua decrementando durante a curta tolerancia visual.
                 local remaining=(m.ProgressEndTime or W:GetServerTimeNow())
                     -W:GetServerTimeNow()
                 m.CounterText.Text=string.format('%.1fs',math.max(0,remaining))
             end
-            
-            
             if arena==mode and liveState(arena) then
                 m.LastPoint=nil
                 m.LastNormal=nil
@@ -769,16 +672,12 @@ local function updateMarkers()
         end
     end
 end
--- O efeito Tornado ja replica o destino em raw.Target.
--- Ball.At(raw, raw.EndTime) termina exatamente nesse Target,
--- portanto nao precisa aguardar samples da bola visual.
 local function tornadoFloorForecast(raw,arena)
     if type(raw)~='table' or raw.Tornado==nil or raw.Magnet~=nil
         or raw.Dead or typeof(raw.Target)~='Vector3'
         or type(raw.Time)~='number' or type(raw.EndTime)~='number'
         or raw.EndTime<=raw.Time
         or raw.EndTime==math.huge then return nil end
-
     local target=raw.Target
     local ground=nil
     if nativeBall and type(nativeBall.Ground)=='function' then
@@ -795,14 +694,9 @@ local function tornadoFloorForecast(raw,arena)
             ground=hit.Position
         end
     end
-    -- O dado de destino deve ser mostrado ate se o piso nao for
-    -- detectavel por raycast (por exemplo, em areas nao colidiveis).
     ground=ground or target
     return ground,Vector3.yAxis,0.05,nil,raw.EndTime,false,'floor',0
 end
-
--- Previsao a partir da fisica ORIGINAL (Ball.At + Ball.Bounce).
--- Nao reproduz rebotes com coeficientes estimados nem usa velocidade de Assembly.
 local function nativeFloorForecast(raw)
     if not nativeBall or type(raw)~='table' or raw.Dead
         or raw.Tornado or raw.Magnet then return nil end
@@ -847,7 +741,6 @@ local function nativeFloorForecast(raw)
     end
     return nil
 end
-
 local function position(s,t)
     return s.Origin+s.Velocity*t+s.Gravity*(t*t*0.5)
 end
@@ -861,11 +754,6 @@ local function forecast(s,arena)
     local endpoint=position(s,duration)
     local endVelocity=s.Velocity+s.Gravity*duration
     local ballRadius=radius(arena)
-    
-    
-    
-    
-    
     local serverNormal=s.Normal
     if typeof(serverNormal)=='Vector3' and serverNormal.Magnitude>0.9
         and serverNormal.Magnitude<1.1
@@ -880,9 +768,6 @@ local function forecast(s,arena)
         end
     end
     local p=params()
-
-    
-    
     local segments=math.clamp(math.ceil(duration/0.08),2,110)
     local castRadius=math.max(0.35,ballRadius*0.89)
     local nearEnd=math.clamp(duration*0.10,0.075,0.16)
@@ -909,14 +794,9 @@ local function forecast(s,arena)
                             s.Time+hitT,true,kind
                     end
                 end
-                
-                
             end
         end
     end
-
-    
-    
     local best,err=nil,math.huge
     local directions={Vector3.xAxis,-Vector3.xAxis,Vector3.yAxis,
         -Vector3.yAxis,Vector3.zAxis,-Vector3.zAxis}
@@ -935,30 +815,20 @@ local function forecast(s,arena)
     if best then
         local kind=best.Normal.Y>=0.88 and 'floor'
             or (best.Normal.Y<=-0.72 and 'ceiling' or 'wall')
-        
-        
         if kind=='wall' and (err>0.25 or s.IgnoreWalls) then return nil end
         return best.Position,best.Normal,err,endVelocity,
             s.EndTime,true,kind
     end
     return nil
 end
-
-
-
-
-
-
 local bounceModels={Main={Normal=0.60,Tangent=0.60},
     Practice={Normal=0.60,Tangent=0.60}}
-
 local function bounceVelocity(velocity,normal,model)
     local along=velocity:Dot(normal)
     if along>=-0.3 then return nil end
     local tangent=velocity-normal*along
     return tangent*model.Tangent-normal*along*model.Normal
 end
-
 local function predictFloorAfterBounce(raw,arena,hitPoint,hitNormal,hitVelocity,startTime)
     if typeof(raw.Gravity)~='Vector3' then return nil end
     local model=bounceModels[arena]
@@ -971,7 +841,6 @@ local function predictFloorAfterBounce(raw,arena,hitPoint,hitNormal,hitVelocity,
     local param=params()
     local total=0
     local bounceCount=1
-    
     for _=1,115 do
         if total>4 or bounceCount>5 or velocity.Magnitude>320 then break end
         local dt=0.04
@@ -988,13 +857,11 @@ local function predictFloorAfterBounce(raw,arena,hitPoint,hitNormal,hitVelocity,
                 local elapsed=dt*f
                 local incident=velocity+raw.Gravity*elapsed
                 local n=hit.Normal
-                
                 if n.Y>=0.88 and incident.Y< -1.2 then
                     return hit.Position,n,startTime+total+elapsed,bounceCount
                 end
                 local reflected=bounceVelocity(incident,n,model)
                 if not reflected then
-                    
                     return nil
                 end
                 bounceCount=bounceCount+1
@@ -1010,7 +877,6 @@ local function predictFloorAfterBounce(raw,arena,hitPoint,hitNormal,hitVelocity,
     end
     return nil
 end
-
 local function zoneAt(list,point,margin)
     local chosen,smallest=nil,math.huge
     local padding=margin or 1
@@ -1038,9 +904,6 @@ end
 local function floorAt(point)
     return W:Raycast(point+Vector3.new(0,2,0),Vector3.new(0,-9,0),params())
 end
--- Compara a quadra do jogador com a do impacto. Nao interpreta
--- ausencia de zona como "adversario"; isso causava falsos vermelhos.
--- A distancia e calculada ate a BORDA da zona, nao ate seu centro.
 local function nearestCourtZone(list,point,maxGap)
     if type(list)~='table' or typeof(point)~='Vector3' then return nil end
     local best,gapBest,centerBest=nil,math.huge,math.huge
@@ -1051,7 +914,6 @@ local function nearestCourtZone(list,point,maxGap)
             local dx=math.max(0,math.abs(p.X)-halfX)
             local dz=math.max(0,math.abs(p.Z)-halfZ)
             local gap=math.sqrt(dx*dx+dz*dz)
-            -- Desempate importante nas zonas que se sobrepoem na rede.
             local center=(p.X/math.max(halfX,1))^2
                 +(p.Z/math.max(halfZ,1))^2
             if gap<gapBest-0.05
@@ -1066,14 +928,9 @@ end
 local function ownSide(s,root)
     if not s or not root or typeof(s.Point)~='Vector3' then return nil end
     local list=type(s.Zones)=='table' and s.Zones or zones[s.Arena]
-    -- Bola pode cair um pouco fora do centro do piso; o avatar
-    -- tambem pode estar perto da linha ou fora do retangulo da zona.
     local impact=nearestCourtZone(list,s.Point,7)
     local mine=nearestCourtZone(list,root.Position,12)
     if impact and mine then return impact==mine end
-
-    -- Somente reutiliza a zona aprendida se ela AINDA faz parte das
-    -- zonas do lance atual. Nunca confia em Parts da rodada anterior.
     if impact and not mine and s.Arena=='Practice'
         and type(list)=='table' and owned[s.Arena] then
         for _,zone in ipairs(list) do
@@ -1089,12 +946,9 @@ local function ownSide(s,root)
             return a.Instance==b.Instance
         end
     end
-    -- Sem certeza, sinal neutro e dive sem assistencia.
     return nil
 end
-
 indicatorOwnSide=ownSide
-
 local function abilityTagged(raw)
     if raw.Tornado~=nil or raw.Magnet~=nil then return true end
     for _,value in pairs(raw) do
@@ -1108,15 +962,10 @@ local function abilityTagged(raw)
     end
     return false
 end
-
-
 local serveTechnique={
     MineUntil=0,
     MagnetUntil=0
 }
--- O BallState replica o jogador que esta sacando no campo Server.
--- Na transicao do saque para a bola em voo, Server some enquanto
--- Hits ainda pode ser 0. A protecao persiste ate a primeira rebatida.
 local function updateServeTechnique(raw)
     if type(raw)~='table' or raw.Arena~='Main' then return end
     local now=os.clock()
@@ -1129,45 +978,33 @@ local function updateServeTechnique(raw)
         serveTechnique.MineUntil=0
     end
     if raw.Magnet==me then
-        -- O estado Magnet pode sumir um pouco antes de terminar a tech.
         serveTechnique.MagnetUntil=now+0.95
     end
 end
-
 local function protectNativeDive()
     local now=os.clock()
     local raw=states.Main and states.Main.Raw
-    -- Quase todo frame pode retornar sem recalcular a arena, evitando
-    -- overhead em PCs de FPS baixo.
     if now>=serveTechnique.MineUntil and now>=serveTechnique.MagnetUntil
         and not (raw and (raw.Server==me or raw.Magnet==me)) then
         return false
     end
-    -- Nao bloqueia dives do Practice quando houver estado Main antigo.
     return detectMode()=='Main'
 end
-
--- Quick Look: usa o sacador fornecido diretamente pelo servidor em BallState.
--- Zero heuristica de proximidade, zero lock-on ou acompanhamento de bola.
 local cameraServeBind='VolleyBombServeCamera_'..tostring(me.UserId)
 local cameraSnapPlayer=nil
 local cameraSnapUntil=0
 local lastServeStateTime=-math.huge
 local announcedServerName=nil
 local announcedServerAt=-math.huge
-
 local function cancelServeCamera()
     cameraSnapPlayer=nil
     cameraSnapUntil=0
 end
-
 local function mainMatchActive()
-    -- InRound e usado pelo BallController original para definir a arena ativa.
     local assigned=me:GetAttribute('InRound')
     if assigned~=nil then return assigned=='Main' end
     return detectMode(true)=='Main'
 end
-
 local function announcedServer()
     if not announcedServerName or os.clock()-announcedServerAt>1.5 then
         return nil
@@ -1182,10 +1019,6 @@ local function announcedServer()
     end
     return found
 end
-
--- O servidor envia o LIMITE da regra atual em RoundNotification/Sub:
--- "+20% Gravity | +15% Spike Angle | 3 touches".
--- O alerta "1/3 touches left" indica regra de 3, nao 1.
 local function updateTouchRule(kind,message)
     if kind~='Sub' or type(message)~='string' then return end
     local clean=string.lower(message:gsub('<[^>]*>',''))
@@ -1200,9 +1033,6 @@ local function updateTouchRule(kind,message)
         if touchDisplayUpdate then touchDisplayUpdate() end
     end
 end
-
--- Quick Look tambem usa esse evento; o contador independe
--- completamente de CameraServe estar habilitado.
 local serveAnnouncement=R:WaitForChild('Packages'):WaitForChild('Net')
     :FindFirstChild('RE/RoundNotification')
 if serveAnnouncement and serveAnnouncement:IsA('RemoteEvent') then
@@ -1217,7 +1047,6 @@ if serveAnnouncement and serveAnnouncement:IsA('RemoteEvent') then
         end
     end)
 end
-
 local function watchPublicServe(raw)
     if stopped or not C.CameraServe or raw.Arena~='Main'
         or raw.Dead or raw.Hits~=0
@@ -1226,9 +1055,6 @@ local function watchPublicServe(raw)
         or math.abs(raw.EndTime-raw.Time)>0.02
         or typeof(raw.Velocity)~='Vector3'
         or raw.Velocity.Magnitude>0.2 then
-        -- Quando o saque comecou, nao vira a camera atrasado.
-        -- O primeiro arremesso pode ainda ter Hits=0; Velocity/Hitter
-        -- indicam que ja saiu da fase de preparo do sacador.
         if type(raw)=='table' and raw.Arena=='Main' and
             ((type(raw.Hits)=='number' and raw.Hits>0)
             or raw.Hitter~=nil
@@ -1245,14 +1071,9 @@ local function watchPublicServe(raw)
         player=announcedServer()
     end
     if not player or player==me then return end
-    -- Mantem pendente ate o cliente entrar em Main e a camera ficar livre.
-    -- Nao espera um tempo fixo antes de virar a camera.
     cameraSnapPlayer=player
     cameraSnapUntil=os.clock()+3
 end
-
--- Aplica um unico giro apos o controlador de camera nativo.
--- Nunca altera CameraType, CameraSubject nem segue o sacador.
 Run:BindToRenderStep(cameraServeBind,Enum.RenderPriority.Camera.Value+15,function()
     local target=cameraSnapPlayer
     if stopped or not C.CameraServe or not target then return end
@@ -1274,28 +1095,20 @@ Run:BindToRenderStep(cameraServeBind,Enum.RenderPriority.Camera.Value+15,functio
     end
     cancelServeCamera()
 end)
-
 local function ingestBallState(raw)
     if stopped or type(raw)~='table' then return end
     local arena=raw.Arena
     if not markers[arena] then return end
-    -- Magnet segurando a bola nao envia EndTime, apenas Time.
-    -- Versoes anteriores ignoravam esse pacote, deixando a
-    -- previsao da jogada ANTERIOR ativa ate o proximo arremesso.
     if type(raw.Time)~='number' and raw.Dead~=true then return end
     local oldState=states[arena]
     if oldState and type(raw.Time)=='number' and raw.Time<oldState.Time then
         return
     end
-    -- O controlador pode conservar um BallState antigo depois da
-    -- eliminacao; nao permitir que ele reative o contador ja fechado.
     if oldState and oldState.Dead and raw.Dead~=true
         and type(raw.Time)=='number' and raw.Time<=oldState.Time then
         return
     end
     if raw.Dead==true then
-        -- A eliminacao pode vir sem EndTime. Nao descartar o pacote,
-        -- senao o contador antigo continua aparecendo no campo.
         states[arena]={
             Arena=arena,Raw=raw,
             Time=type(raw.Time)=='number' and raw.Time
@@ -1320,8 +1133,6 @@ local function ingestBallState(raw)
         local hasMagnet=raw.Magnet~=nil
         magnetTrack.MagnetActive=hasMagnet
         if hasMagnet or hadMagnet then
-            -- Nao reutiliza as posicoes calculadas enquanto a bola
-            -- estava presa ao jogador, nem os samples contaminados.
             magnetTrack.LastLivePoint=nil
             magnetTrack.LastLiveNormal=nil
             magnetTrack.LastGroundPoint=nil
@@ -1332,8 +1143,6 @@ local function ingestBallState(raw)
             magnetTrack.LastLiveCalc=nil
         end
         if hasMagnet or hadMagnet then
-            -- Ao pegar ou soltar a bola, limpa AMOSTRAS antigas.
-            -- Nao bloqueia o proximo BallState valido nem por 1 frame.
             table.clear(magnetTrack.Samples)
             magnetTrack.RawTime=nil
             magnetTrack.RawState=nil
@@ -1345,14 +1154,9 @@ local function ingestBallState(raw)
             magnetTrack.UncertainRawTime=nil
         end
     end
-
     updateServeTechnique(raw)
     watchPublicServe(raw)
-
     if not hasFlightTime then
-        -- Estado real de Magnet ativo, sem impacto previsivel.
-        -- Oculta SOMENTE enquanto estiver segurando a bola.
-        -- O proximo pacote (soltou/bateu) recalcula imediatamente.
         states[arena]={
             Arena=arena,Raw=raw,Time=raw.Time,
             EndTime=W:GetServerTimeNow()+0.25,
@@ -1363,7 +1167,6 @@ local function ingestBallState(raw)
         updateMarkers()
         return
     end
-
     local point,normal,error,velocity,collisionTime,reliable,surface,bounces=
         nativeFloorForecast(raw)
     if raw.Tornado~=nil then
@@ -1373,8 +1176,6 @@ local function ingestBallState(raw)
     local nativePrediction=point~=nil
     bounces=bounces or 0
     if not nativePrediction then
-        -- O fallback antigo so pode mostrar impacto DIRETO no piso.
-        -- Nunca tenta imaginar a trajetoria apos bater na parede.
         if raw.Reflect~=true and raw.Tornado==nil and raw.Magnet==nil then
             point,normal,error,velocity,collisionTime,reliable,surface=forecast(raw,arena)
         end
@@ -1402,8 +1203,6 @@ local function ingestBallState(raw)
             if not set[z] then changedZones=true break end
         end
     end
-    
-    
     if point and surface=='floor' and #zoneList>0 then
         local inCourt=false
         for _,zone in ipairs(zoneList) do
@@ -1421,14 +1220,10 @@ local function ingestBallState(raw)
     end
     zones[arena]=zoneList
     detectMode(true)
-    
     if C.SmartDive and #zoneList>0
         and (changedZones or not areaAttempt[arena]) then
-        -- Reaprende a zona da rodada, sem acumular Parts obsoletas.
         if lockZone(arena,false) then areaAttempt[arena]=true end
     end
-    
-    
     if surface=='floor' and point and not estimated and normal and normal.Y>=0.88 then
         liveTracks[arena].FloorY=point.Y
     end
@@ -1444,16 +1239,10 @@ local function ingestBallState(raw)
         ImpactSpeed=velocity and velocity.Magnitude or 0,
         FallSpeed=velocity and -velocity.Y or 0,Zones=zoneList,
         HadMagnet=raw.Magnet~=nil}
-    -- Indicacao ja nesta atualizacao; sem aguardar outro Heartbeat.
     detectMode(true)
     updateMarkers()
 end
-
 links[#links+1]=event.OnClientEvent:Connect(ingestBallState)
-
--- O controlador nativo mantem a ultima bola de cada arena mesmo que
--- o script seja ligado no meio do round ou receba um Remote atrasado.
--- So calcula novamente quando a referencia do estado mudar.
 local function syncControllerState(arena)
     if not ballController or type(ballController._balls)~='table' then
         return
@@ -1466,13 +1255,8 @@ local function syncControllerState(arena)
         ingestBallState(raw)
     end
 end
-
--- Recupera imediatamente o estado existente ao executar em partida.
 syncControllerState('Main')
 syncControllerState('Practice')
-
--- A mudanca de InRound pode chegar DEPOIS do BallState no publico.
--- Reavalia a arena na mesma notificacao em que o jogo troca o foco.
 links[#links+1]=me:GetAttributeChangedSignal('InRound'):Connect(function()
     if stopped then return end
     detectMode(true)
@@ -1482,12 +1266,6 @@ links[#links+1]=me:GetAttributeChangedSignal('InRound'):Connect(function()
     end
     updateMarkers()
 end)
-
-
-
-
-
-
 local function updateBallMotion()
     local now=os.clock()
     for arena,track in pairs(liveTracks) do
@@ -1497,8 +1275,6 @@ local function updateBallMotion()
             local s=liveState(arena)
             if part and part:IsA('BasePart') and s and s.Raw then
                 local samples=track.Samples
-                -- Um novo round pode substituir o modelo, mesmo com
-                -- o mesmo valor Time recebido anteriormente.
                 if track.RawState~=s.Raw or track.RawPart~=part then
                     local special=s.AbilitySpecial or s.Raw.Tornado~=nil or s.Raw.Magnet~=nil
                     local last=samples[#samples]
@@ -1518,15 +1294,10 @@ local function updateBallMotion()
                         track.UncertainRawTime=nil
                     end
                 end
-
                 samples[#samples+1]={P=part.Position,T=now}
                 while #samples>15 or (#samples>2 and now-samples[1].T>0.48) do
                     table.remove(samples,1)
                 end
-
-                -- O BallController interpola a bola visual; a diferenca
-                -- entre modelo e simulacao nao invalida a previsao
-                -- NATIVA do BallState, principalmente em Main.
                 if #samples>=4 and not s.NativePrediction then
                     local first,last=samples[1],samples[#samples]
                     local dt=last.T-first.T
@@ -1573,18 +1344,11 @@ local function updateBallMotion()
         end
     end
 end
-
-
-
-
-
 local function liveFloor(arena)
     local track=liveTracks[arena]
     local s=liveState(arena)
     if not track or not s or not s.Raw then return nil end
     local now=os.clock()
-    
-    
     if track.LastLiveCalc and track.LastLiveRawTime==s.Raw.Time
         and now-track.LastLiveCalc<0.085 then
         if track.LastLivePoint then
@@ -1605,8 +1369,6 @@ local function liveFloor(arena)
     local function validGround(hit)
         return hit and hit.Normal.Y>=0.86
     end
-    
-    
     local root=character()
     if root and (not track.FloorCheckedAt or now-track.FloorCheckedAt>0.55) then
         track.FloorCheckedAt=now
@@ -1626,17 +1388,11 @@ local function liveFloor(arena)
         end
     end
     if not floorY then
-        
-        
         if root and detectMode() == arena then
             floorY=root.Position.Y-3
         end
     end
     if floorY then track.FloorY=floorY end
-
-    
-    
-    
     local v=Vector3.zero
     local acc=Vector3.zero
     local measured=false
@@ -1675,14 +1431,9 @@ local function liveFloor(arena)
         if typeof(raw.Velocity)=='Vector3' and raw.Velocity.Magnitude>1 then
             v=raw.Velocity
         else
-            
-            
             v=Vector3.zero
         end
     end
-
-    
-    
     if not measured and #q<3 and typeof(raw.Target)~='Vector3' then
         return nil
     end
@@ -1707,8 +1458,6 @@ local function liveFloor(arena)
             t=math.clamp(remaining,0.15,4.0)
         end
     end
-    
-    
     local effectTime=math.min(t,0.65)
     local shift=Vector3.new(v.X*t+acc.X*0.5*effectTime*effectTime,
         0,v.Z*t+acc.Z*0.5*effectTime*effectTime)
@@ -1719,9 +1468,6 @@ local function liveFloor(arena)
             guessed=target
         end
     end
-
-    
-    
     local chosen,minimum=nil,math.huge
     for _,z in ipairs(zones[arena]) do
         if typeof(z)=='Instance' and z:IsA('BasePart') and z.Parent then
@@ -1736,8 +1482,6 @@ local function liveFloor(arena)
         end
     end
     if chosen and minimum>0 then
-        
-        
         if math.sqrt(minimum)>10 then return nil end
         guessed=Vector3.new(chosen.X,guessed.Y,chosen.Z)
     end
@@ -1751,13 +1495,9 @@ local function liveFloor(arena)
         floorY=landing.Position.Y
         track.FloorY=floorY
     elseif floorY and (not chosen or minimum<=9) then
-        
-        
         finalPos=Vector3.new(guessed.X,floorY,guessed.Z)
         finalNormal=Vector3.yAxis
     else
-        -- O Tornado pode cruzar zonas com piso nao-colidivel.
-        -- Usa a altura real ja observada, sem fabricar altura de outra arena.
         if floorY and (not chosen or minimum<=9) then
             finalPos=Vector3.new(guessed.X,floorY,guessed.Z)
             finalNormal=Vector3.yAxis
@@ -1765,7 +1505,6 @@ local function liveFloor(arena)
             return nil
         end
     end
-    
     track.LastLivePoint=finalPos
     track.LastLiveNormal=finalNormal
     track.LastLiveDelay=t
@@ -1775,19 +1514,14 @@ local function liveFloor(arena)
     track.LastGroundRawTime=raw.Time
     return finalPos,finalNormal,t
 end
-
 correctedState=function(arena)
     local s=liveState(arena)
     if not s or (s.Raw and s.Raw.Dead==true) then return nil end
     local track=liveTracks[arena]
     local now=os.clock()
-    -- Magnet nao possui um ponto de impacto estavel: nunca usar
-    -- liveFloor nem o ultimo ponto salvo enquanto estiver ativo.
     if s.Raw and s.Raw.Magnet~=nil then
         return nil
     end
-    -- O Target vem pronto no pacote, antes de qualquer amostra de voo.
-    -- Nao substitui esse destino exato por extrapolacao da espiral.
     if s.Raw and s.Raw.Tornado~=nil and s.NativePrediction
         and s.Point and s.Surface=='floor'
         and type(s.RawEndTime)=='number'
@@ -1804,7 +1538,6 @@ correctedState=function(arena)
                 Zones=s.Zones,Error=2,ImpactSpeed=s.ImpactSpeed,
                 FallSpeed=1,Reliable=false,Live=true}
         end
-        
         if track.LastGroundPoint and track.LastGroundRawTime==s.Raw.Time
             and now-(track.LastGroundAt or -math.huge)<0.16 then
             return {Arena=arena,Time=s.Time,EndTime=W:GetServerTimeNow()+0.08,
@@ -1814,28 +1547,19 @@ correctedState=function(arena)
         end
         return nil
     end
-    
-    
     if s.MotionUncertain or (track.UncertainUntil and
         now<track.UncertainUntil and track.UncertainRawTime==s.Raw.Time) then
         return nil
     end
-    
-    
     if s.BounceEstimated and not s.NativePrediction and type(s.RawEndTime)=='number'
         and W:GetServerTimeNow()>s.RawEndTime+0.07 then
         return nil
     end
     return s
 end
-
-
-
-
 local function shiftLockAtivo()
     return U.MouseBehavior==Enum.MouseBehavior.LockCenter
 end
-
 local function restoreRotation()
     if rotHum and rotHum.Parent and rotOriginal~=nil then
         rotHum.AutoRotate=rotOriginal
@@ -1850,7 +1574,6 @@ local function keepRotation(hum)
     hum.AutoRotate=false
 end
 local function restoreCamera()
-    
     restoreRotation()
 end
 local function face(root,hum,target)
@@ -1859,7 +1582,6 @@ local function face(root,hum,target)
     keepRotation(hum)
     root.CFrame=CFrame.lookAt(root.Position,root.Position+dir)
 end
-
 local function targetLock(root)
     local best,distance=nil,math.huge
     local mode=detectMode()
@@ -1875,13 +1597,6 @@ local function targetLock(root)
     end
     return best
 end
-
-
-
-
-
-
-
 local smartTriggerAt=-math.huge
 local smartInputDebounce=-math.huge
 local smartMovementDir=nil
@@ -1890,14 +1605,11 @@ local smartFacingForward=nil
 local smartFacingRight=nil
 local smartDirectionalRender='VolleyLanding85_DiveDirectional'
 local smartNoShiftFacing=false
--- Estado agrupado para nao aumentar o numero de locais do CORE.
 local smartVisual={
     Root=nil,Arena=nil,Start=nil,Look=nil,
     Until=0,Last=nil,StopLink=nil
 }
 local naturalDiveRng=Random.new()
--- Janelas: >1.15s = E bloqueado com Indicator azul;
--- <=1.15s = Smart Dive somente apos novo E manual.
 local diveHold={
     Active=false,Root=nil,Arena=nil,RawTime=nil,
     ImpactAt=0,QueuedAt=0,Temporary=false
@@ -1911,7 +1623,6 @@ local function clearDiveHold()
     diveHold.QueuedAt=0
     diveHold.Temporary=false
 end
--- Bloqueio sempre nasce de um E fisico. Nunca agenda ou reproduz teclas.
 function diveHold.Block(root,arena,landing,temporary,reason)
     local raw=landing and landing.Raw
     local rawTime=raw and raw.Time or (landing and landing.Time)
@@ -1929,10 +1640,6 @@ function diveHold.Block(root,arena,landing,temporary,reason)
     lastDecision='E antecipado bloqueado: '..tostring(reason or 'aguarde a bola')
     return 'held'
 end
-
--- O assistente escolhe UMA direcao apenas no inicio do E.
--- A fisica continua sendo do jogo, mas o corpo nao deve dar um snap
--- de rotacao no mesmo frame da ativacao sem Shift Lock.
 local function stopSteering(keepFacing)
     steerActive=false
     steerUntil=0
@@ -1942,8 +1649,6 @@ local function stopSteering(keepFacing)
     smartFacingRight=nil
     if keepFacing and smartNoShiftFacing
         and smartVisual.Look and os.clock()<smartVisual.Until then
-        -- A animacao pode comecar antes do periodo de controle da
-        -- direcao terminar. Solta o movimento, nao a orientacao.
         return
     end
     smartNoShiftFacing=false
@@ -1959,10 +1664,6 @@ local function stopSteering(keepFacing)
     end
     restoreRotation()
 end
-
--- Correção visual exclusiva do dive sem Shift Lock:
--- admite uma virada gradual de no maximo 34 graus rumo a bola visivel.
--- Nunca usa a posicao FINAL de queda para girar o corpo.
 local function updateNoShiftDiveFacing(root,hum)
     if not smartNoShiftFacing then return false end
     local now=os.clock()
@@ -1974,7 +1675,6 @@ local function updateNoShiftDiveFacing(root,hum)
     keepRotation(hum)
     local dt=math.clamp(now-(smartVisual.Last or now),0,0.05)
     smartVisual.Last=now
-
     local part=smartVisual.Arena and getTrackedBallPart(smartVisual.Arena)
     if part and part.Parent then
         local towards=part.Position-root.Position
@@ -1994,13 +1694,9 @@ local function updateNoShiftDiveFacing(root,hum)
             smartVisual.Look=changed.Unit
         end
     end
-
-    -- Mantem a posicao e a velocidade originais do dive;
-    -- altera somente a orientacao horizontal do corpo.
     root.CFrame=CFrame.lookAt(root.Position,root.Position+smartVisual.Look)
     return true
 end
-
 local function safeDiveTarget(root)
     local arena=detectMode(true)
     if arena~='Main' and arena~='Practice' then
@@ -2024,10 +1720,7 @@ local function safeDiveTarget(root)
         or type(s.EndTime)~='number' then
         return nil,'impacto nao confirmado no chao'
     end
-
     local timeLeft=s.EndTime-W:GetServerTimeNow()
-    -- Publico/rankeada anuncia quedas futuras de ate ~3.3 segundos.
-    -- Permite calcular a direcao imediatamente ao pressionar E.
     local maxLead=arena=='Main' and 3.5 or 2.1
     if timeLeft < -0.045 or timeLeft>maxLead then
         return nil,string.format('tempo de impacto %.2fs',timeLeft)
@@ -2036,17 +1729,10 @@ local function safeDiveTarget(root)
     if not direction or dist>43 then
         return nil,string.format('distancia %.1f studs',dist or 0)
     end
-
-    -- Publico: quando a bola PASSA RENTE a nossa quadra mas cai fora
-    -- de todas as zonas, um E manual pode ajudar com um dive natural.
-    -- O alvo fica entre 0 e 4 studs da bola, puxado para nossa area.
-    -- Nao age sobre a quadra adversaria nem muda a fisica nativa.
     local nearMissPoint=nil
     if arena=='Main' and type(s.Zones)=='table' and #s.Zones>0 then
         local mine=nearestCourtZone(s.Zones,root.Position,5)
         local other=zoneAt(s.Zones,s.Point,0.2)
-        -- Protecao adicional: zonas do round antigo ou lista parcial
-        -- nao podem classificar uma bola na quadra adversaria como fora.
         if not other and type(zones.Main)=='table' then
             other=zoneAt(zones.Main,s.Point,0.2)
         end
@@ -2056,8 +1742,6 @@ local function safeDiveTarget(root)
             local dx=math.max(0,math.abs(p.X)-hx)
             local dz=math.max(0,math.abs(p.Z)-hz)
             local gap=math.sqrt(dx*dx+dz*dz)
-            -- Bola a no maximo 6 studs FORA da area do jogador.
-            -- Se estiver dentro de outra zona, esta ramificacao nao roda.
             if gap>0.2 and gap<=6 and dist<=40 then
                 local nearest=mine.CFrame:PointToWorldSpace(Vector3.new(
                     math.clamp(p.X,-hx,hx),p.Y,math.clamp(p.Z,-hz,hz)))
@@ -2070,7 +1754,6 @@ local function safeDiveTarget(root)
             end
         end
     end
-    -- A queda habitual DENTRO da nossa quadra permanece intocada.
     if type(s.Zones)=='table' and #s.Zones>0 then
         if not ownSide(s,root) and not nearMissPoint then
             return nil,'queda fora da zona atual'
@@ -2086,9 +1769,6 @@ local function safeDiveTarget(root)
     end
     return s,arena,direction,dist,timeLeft
 end
-
--- Escolhe W, A, S, D ou diagonais a partir da direcao da camera.
--- Nunca gira o avatar na direcao da bola: o dive pode ser lateral ou para tras.
 local function smartCameraAxes(root)
     local camera=W.CurrentCamera
     local look=camera and camera.CFrame.LookVector or root.CFrame.LookVector
@@ -2105,10 +1785,6 @@ end
 local function smartSelectWASD(direction)
     local forward,right=smartFacingForward,smartFacingRight
     if not forward or not right then return direction,'W' end
-
-    -- Projeta o alvo nos eixos horizontais da camera.
-    -- Nao usa mais setores de 22.5 graus, que classificavam
-    -- uma bola na diagonal esquerda como somente W ou A.
     local front=direction:Dot(forward)
     local side=direction:Dot(right)
     local tiny=0.025 -- ignora apenas ruido quase em cima de um eixo
@@ -2123,22 +1799,13 @@ local function smartSelectWASD(direction)
     elseif side < -tiny then
         keys=keys..'A'
     end
-
     if keys=='' then
         keys=math.abs(front)>=math.abs(side)
             and (front>=0 and 'W' or 'S')
             or (side>=0 and 'D' or 'A')
     end
-
-    -- O Humanoid aceita uma direcao analogica em coordenadas do mundo:
-    -- utiliza a direcao EXATA do indicador e nao o vetor discretizado
-    -- de 45 graus. Assim WA/WD/SA/SD sao escolhidos sem desviar do alvo.
     return direction,keys
 end
-
--- Natural Dive: perto das paredes, prioriza um mergulho CONTRA a parede.
--- Longe delas, mantem uma pequena variacao lateral por acionamento do E.
--- A assistencia so escolhe a direcao inicial: a fisica do dive e nativa.
 local function wallDiveVector(landing)
     if typeof(landing.Point)~='Vector3' then return nil end
     local point=landing.Point
@@ -2146,9 +1813,6 @@ local function wallDiveVector(landing)
     local search=5.5
     local p=params()
     local bestNormal,bestDistance=nil,math.huge
-
-    -- Inspeciona superficies verticais proximas ao PONTO DE QUEDA,
-    -- nao obstaculos que estejam entre o jogador e a bola.
     for i=0,11 do
         local angle=(math.pi*2*i)/12
         local direction=Vector3.new(math.cos(angle),0,math.sin(angle))
@@ -2157,7 +1821,6 @@ local function wallDiveVector(landing)
             and math.abs(hit.Normal.Y)<0.28
             and hit.Instance.Size.Y>=4.5 then
             local name=string.lower(hit.Instance.Name)
-            -- Nao confunde a rede, divisorias ou objetos do lobby com paredes.
             if not name:find('net',1,true)
                 and not name:find('lobby',1,true)
                 and not name:find('zone',1,true) then
@@ -2175,9 +1838,6 @@ local function wallDiveVector(landing)
     if not bestNormal then return nil end
     return -bestNormal,bestDistance
 end
-
--- As Zones nao sao necessariamente paredes (podem incluir a linha central).
--- So servem como protecao para impedir variacao aleatoria junto as bordas.
 local function landingNearZoneEdge(landing)
     if type(landing.Zones)~='table' then return false end
     for _,z in ipairs(landing.Zones) do
@@ -2192,10 +1852,6 @@ local function landingNearZoneEdge(landing)
     end
     return false
 end
-
--- Intercept Dive: simula varios encontros com a bola antes da queda.
--- Direcoes validas apontam para posicoes REAIS da trajetoria prevista
--- no instante futuro, nao para offsets aleatorios do destino final.
 local function trajectoryDiveDirection(root,landing,dist,timeLeft,originalDir)
     if not nativeBall or type(nativeBall.At)~='function'
         or not landing.Raw or landing.Live
@@ -2203,9 +1859,7 @@ local function trajectoryDiveDirection(root,landing,dist,timeLeft,originalDir)
         or timeLeft>1.3 or dist<=3.5 or dist>=38 then
         return nil
     end
-
     local state=landing.Raw
-    -- Resolve rebotes previstos usando o mesmo Ball.Bounce do jogo.
     for _=1,7 do
         if type(state)~='table' or type(state.Time)~='number'
             or type(state.EndTime)~='number'
@@ -2220,7 +1874,6 @@ local function trajectoryDiveDirection(root,landing,dist,timeLeft,originalDir)
     end
     if state.Reflect==true or math.abs(state.EndTime-landing.EndTime)>0.12
         or typeof(landing.Point)~='Vector3' then return nil end
-
     local now=W:GetServerTimeNow()
     local landingPos=landing.Point
     local zone=nil
@@ -2232,7 +1885,6 @@ local function trajectoryDiveDirection(root,landing,dist,timeLeft,originalDir)
     local offsets={0,1.15,-1.15}
     local beforeImpact={0.07,0.11,0.16,0.23,0.31,0.43,0.54}
     local candidates={}
-
     for _,back in ipairs(beforeImpact) do
         local moment=state.EndTime-back
         if moment>=math.max(now+0.045,state.Time+0.015) then
@@ -2242,8 +1894,6 @@ local function trajectoryDiveDirection(root,landing,dist,timeLeft,originalDir)
                 local incoming=Vector3.new(ballPos.X-landingPos.X,0,
                     ballPos.Z-landingPos.Z)
                 local fromLanding=incoming.Magnitude
-
-                -- Somente a parte baixa e descendente do voo.
                 local descending=true
                 if type(nativeBall.VelocityAt)=='function' then
                     local okV,vel=pcall(nativeBall.VelocityAt,state,moment)
@@ -2251,7 +1901,6 @@ local function trajectoryDiveDirection(root,landing,dist,timeLeft,originalDir)
                         descending=vel.Y<=1.5
                     end
                 end
-
                 if descending and altitude>=0.75 and altitude<=12
                     and fromLanding>=2 and fromLanding<=17 then
                     local forward=(-incoming).Unit
@@ -2262,11 +1911,9 @@ local function trajectoryDiveDirection(root,landing,dist,timeLeft,originalDir)
                         local diff=candidate-landingPos
                         local separation=Vector3.new(diff.X,0,diff.Z).Magnitude
                         local direction,distance=horizontal(root.Position,candidate)
-
                         if direction and distance>2 and distance<42
                             and separation>=2.4 and separation<=15
                             and (not zone or zoneAt(landing.Zones,candidate,0.5)==zone) then
-                            -- Evita uma rota impossivel ate a interceptacao.
                             local eta=moment-now
                             local plausibleReach=11+eta*105
                             local angleDot=math.clamp(direction:Dot(originalDir),-1,1)
@@ -2293,24 +1940,17 @@ local function trajectoryDiveDirection(root,landing,dist,timeLeft,originalDir)
             end
         end
     end
-
     if #candidates==0 then return nil end
     table.sort(candidates,function(a,b) return a.Score>b.Score end)
-    -- Varia entre bons caminhos viaveis, nao seleciona sempre o otimo.
     local pool=math.min(4,#candidates)
     local pick=candidates[naturalDiveRng:NextInteger(1,pool)]
     return pick.Dir,pick.Offset
 end
-
 local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
     if not root or not landing or not originalDir
         or type(dist)~='number' or type(timeLeft)~='number' then
         return originalDir,0
     end
-
-    -- Regra de prioridade: nunca desvia a jogada PARA LONGE da parede.
-    -- Se a bola cair encostada nela, inclina o alvo ~0.7 a 1 stud
-    -- em direcao a superficie, preservando contato com a bola.
     local wallDir,wallDistance=wallDiveVector(landing)
     if wallDir then
         local bias=math.clamp((5.5-wallDistance)/4.5,0.25,1)
@@ -2320,29 +1960,15 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
         if direction then return direction,offset end
         return originalDir,0
     end
-
-    -- Se nao conseguir ler a parede, evita o desvio imprevisivel
-    -- proximo da borda. Preferir o ponto original a afastar-se dela.
     if landingNearZoneEdge(landing) then return originalDir,0 end
-
-    -- Primeira escolha: interceptar a bola ainda em movimento, numa
-    -- das trajetorias viaveis. So usa o destino final quando necessario.
     if timeLeft>0.17 and naturalDiveRng:NextNumber()<0.86 then
         local interceptDir,interceptOffset=
             trajectoryDiveDirection(root,landing,dist,timeLeft,originalDir)
         if interceptDir then return interceptDir,interceptOffset end
     end
-
-    -- Reactive Dive v2: mira num ponto proximo ao caminho de CHEGADA
-    -- da bola, nao somente no pixel final da marcacao.
-    -- A unica decisao acontece quando o jogador aperta E.
     local function incomingPath()
         local fall=landing.Point
         local raw=landing.Raw
-
-        -- Para uma queda direta, o Ball.At original permite recuperar
-        -- onde a bola estava instantes antes do impacto. Funciona ate
-        -- quando ela ja esta muito perto do chao.
         if nativeBall and raw and type(nativeBall.At)=='function'
             and raw.Reflect~=true and not landing.BounceEstimated
             and type(raw.Time)=='number' and type(raw.EndTime)=='number'
@@ -2361,9 +1987,6 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
                 end
             end
         end
-
-        -- Se houver rebote ou o modulo nativo nao descrever o voo
-        -- atual, usa a propria bola visual.
         local ball=getTrackedBallPart(landing.Arena)
         if ball and ball.Parent then
             local pos=ball.Position
@@ -2374,9 +1997,6 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
                 return inbound
             end
         end
-
-        -- Ultimas posicoes observadas podem mostrar melhor de onde a
-        -- bola vinha, mesmo se ela ja estiver quase tocando o piso.
         local track=liveTracks[landing.Arena]
         if track and track.RawTime==landing.Time and track.Samples then
             local samples=track.Samples
@@ -2394,14 +2014,9 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
         end
         return nil
     end
-
-    -- Jogada normal: o ponto de recepcao pode ficar um pouco antes
-    -- do destino final. O limite aumenta so com folga de distancia
-    -- e tempo; na defesa apertada prevalece o ponto exato.
     if dist>3.2 and dist<37 and timeLeft>0.065 then
         local inbound=incomingPath()
         if inbound and naturalDiveRng:NextNumber()<=0.20 then
-            -- Em parte das jogadas, mantem o direcionamento preciso.
             return originalDir,0
         end
         if inbound then
@@ -2414,14 +2029,11 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
                 *naturalDiveRng:NextNumber(0.68,1.0)
             if amount>0.20 then
                 local candidate=landing.Point+inbound.Unit*amount
-
-                -- Favor leve ao movimento que o jogador ja iniciou.
                 local momentum=root.AssemblyLinearVelocity
                 local planar=Vector3.new(momentum.X,0,momentum.Z)
                 if planar.Magnitude>3 and planar:Dot(originalDir)>0 then
                     candidate=candidate+planar.Unit*math.min(0.45,amount*0.16)
                 end
-
                 local zone=nil
                 if type(landing.Zones)=='table' and #landing.Zones>0 then
                     zone=zoneAt(landing.Zones,landing.Point,0.5)
@@ -2433,9 +2045,6 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
             end
         end
     end
-
-    -- Movimento natural de menor intensidade quando nao ha
-    -- uma bola em voo utilizavel para orientar a reacao.
     if dist<=2.5 or dist>=36 or timeLeft<=0.15 then
         return originalDir,0
     end
@@ -2444,7 +2053,6 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
     local urgencyFactor=math.clamp((timeLeft-0.15)/0.35,0,1)
     local maxOffset=math.min(1,dist*0.065)*nearFactor*farFactor*urgencyFactor
     if maxOffset<0.08 then return originalDir,0 end
-
     local amount=maxOffset*naturalDiveRng:NextNumber(0.55,1)
     local sideVector=Vector3.new(-originalDir.Z,0,originalDir.X)
     local lateralVelocity=root.AssemblyLinearVelocity:Dot(sideVector)
@@ -2454,7 +2062,6 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
     else
         sign=naturalDiveRng:NextInteger(0,1)==0 and -1 or 1
     end
-
     local homeZone=nil
     if type(landing.Zones)=='table' and #landing.Zones>0 then
         homeZone=zoneAt(landing.Zones,landing.Point,0.5)
@@ -2476,14 +2083,7 @@ local function naturalDiveDirection(root,landing,dist,timeLeft,originalDir)
     local direction=horizontal(root.Position,adjusted)
     return direction or originalDir,amount
 end
-
--- A direcao de deslocamento NAO determina a direcao para onde o avatar olha.
--- Conserva a orientacao original durante o E, mesmo que o jogo reoriente
--- o HumanoidRootPart para a trajetoria do mergulho.
-
-
 local function beginSmartDive(origin)
-    -- O E e sempre manual: nenhuma acao fica agendada para depois.
     if origin~='E' then return 'normal' end
     if stopped or not C.SmartDive or U:GetFocusedTextBox() then
         return 'normal'
@@ -2501,7 +2101,6 @@ local function beginSmartDive(origin)
     end
     smartInputDebounce=now
     if steerActive then stopSteering() end
-
     local root,hum=character()
     if not root or not hum or hum.Health<=0 or root.Anchored then
         clearDiveHold()
@@ -2509,9 +2108,6 @@ local function beginSmartDive(origin)
     end
     local target,arena,originalDir,dist,timeLeft,nearMissPoint=safeDiveTarget(root)
     if not target then
-        -- O filtro antigo deixava o E passar quando uma zona ou previsao
-        -- falhava, mesmo se a bola ainda estivesse longe do impacto.
-        -- Separar o bloqueio da capacidade de calcular o Smart Dive.
         local currentArena=detectMode(true)
         if inputBound and (currentArena=='Main' or currentArena=='Practice') then
             syncControllerState(currentArena)
@@ -2525,8 +2121,6 @@ local function beginSmartDive(origin)
                 local endTime=landing and landing.EndTime
                 local remaining=type(endTime)=='number'
                     and endTime-W:GetServerTimeNow() or -1
-                -- Previsao ainda em voo, mas sem alvo seguro: impedir
-                -- um dive nativo acidental. Nenhuma direcao e aplicada.
                 if remaining>0.65 and remaining<8 then
                     return diveHold.Block(root,currentArena,landing,true,
                         string.format('estado incerto (%.2fs)',remaining))
@@ -2537,9 +2131,6 @@ local function beginSmartDive(origin)
         lastDecision='E sem assistencia: '..tostring(arena)
         return 'normal'
     end
-
-    -- Quanto mais perto do ponto, mais tarde precisa ser o mergulho.
-    -- Mantem 1.15s como teto; proximo ao alvo evita passar reto.
     local allowAt=dist<=10 and 0.70
         or (dist<=18 and 0.85
         or (dist<=28 and 1.00 or 1.15))
@@ -2548,22 +2139,11 @@ local function beginSmartDive(origin)
         return diveHold.Block(root,arena,target,false,
             string.format('%.2fs, janela %.2fs',timeLeft,allowAt))
     end
-
     smartFacingForward,smartFacingRight=smartCameraAxes(root)
-    -- So o proximo E FISICO pode iniciar o Smart Dive.
     clearDiveHold()
-
-    -- Dentro da area, mantem o Smart Dive original. Fora da borda,
-    -- usa a direcao com desvio de ate 4 studs, sem correcoes extras.
     local toBall=nearMissPoint and originalDir
         or naturalDiveDirection(root,target,dist,timeLeft,originalDir)
     smartMovementDir,smartMovementKeys=smartSelectWASD(toBall)
-
-    -- Sem Shift Lock, o Humanoid costuma virar o avatar imediatamente
-    -- para o MoveDirection escolhido pelo assistente. Isso deixa a
-    -- defesa com aparencia de snap artificial.
-    -- Conserva o angulo que o jogador ja estava olhando APENAS durante
-    -- a janela inicial do E; libera no inicio da animacao nativa.
     smartNoShiftFacing=not shiftLockAtivo()
     if smartNoShiftFacing then
         local current=root.CFrame.LookVector
@@ -2579,7 +2159,6 @@ local function beginSmartDive(origin)
         smartVisual.Until=now+0.60
         keepRotation(hum)
     end
-
     steerActive=true
     smartTriggerAt=now
     steerUntil=now+0.13 -- so alguns frames para o dive nativo ler o input
@@ -2590,11 +2169,6 @@ local function beginSmartDive(origin)
         ..(smartNoShiftFacing and '; rotacao livre preservada' or '')
     return 'smart'
 end
-
--- O PlayerModule pode atualizar o movimento depois do input E.
--- Aplique a direcao escolhida apenas no comeco e solte o controle
--- assim que a animacao nativa comecar ou apos 0,13 segundo.
--- NUNCA muda CFrame, velocidade, BodyVelocity ou LinearVelocity.
 Run:BindToRenderStep(smartDirectionalRender,
     Enum.RenderPriority.Input.Value+2,function()
         if stopped or not C.SmartDive or not steerActive
@@ -2614,9 +2188,6 @@ Run:BindToRenderStep(smartDirectionalRender,
         end
         hum:Move(smartMovementDir,false)
     end)
-
--- O E intermediario fica bloqueado somente durante a tecla fisica.
--- O script NUNCA reproduz E nem executa dives em segundo plano.
 local function onSmartDive(_,inputState)
     if stopped or not C.SmartDive then return Enum.ContextActionResult.Pass end
     if inputState==Enum.UserInputState.Begin then
@@ -2627,9 +2198,6 @@ local function onSmartDive(_,inputState)
     end
     return Enum.ContextActionResult.Pass
 end
-
--- Apenas observa se o aviso azul ainda corresponde a bola atual.
--- Quando falta <=1.15s, ele CONTINUA esperando o proximo E do jogador.
 local function updateHeldDive()
     if not diveHold.Active then return end
     local now=os.clock()
@@ -2645,8 +2213,6 @@ local function updateHeldDive()
         or s.Surface~='floor' or rawTime~=diveHold.RawTime
         or type(s.EndTime)~='number'
         or math.abs(s.EndTime-diveHold.ImpactAt)>0.35 then
-        -- Se a previsao estiver instavel, mantenha o aviso so por
-        -- alguns frames. Nao faca nada sem outro E do jogador.
         if diveHold.Temporary and now-diveHold.QueuedAt<0.55 then return end
         clearDiveHold()
         return
@@ -2656,7 +2222,6 @@ local function updateHeldDive()
         clearDiveHold()
     end
 end
-
 local function updateEIntercept()
     local bind=not stopped and C.SmartDive
     if bind and not inputBound then
@@ -2680,9 +2245,6 @@ links[#links+1]=U.InputBegan:Connect(function(input)
         or input.KeyCode~=Enum.KeyCode.E then return end
     beginSmartDive('E')
 end)
-
--- A animacao do jogo confirma o dive mesmo quando o impulso muda com ping.
--- Nao inicia uma jogada automaticamente.
 local animationLink
 local function attachAnimator()
     if animationLink then animationLink:Disconnect() animationLink=nil end
@@ -2699,9 +2261,6 @@ local function attachAnimator()
             if not id:find('125582828675515',1,true) then return end
             lastNativeStart=os.clock()
             lastDive=lastNativeStart
-            -- O impulso e 100% nativo ao iniciar a animacao.
-            -- Sem Shift Lock, ainda segura a rotacao visual ate o
-            -- fim da animacao para evitar o snap de AutoRotate.
             if C.SmartDive and smartNoShiftFacing
                 and os.clock()-smartTriggerAt<=0.30 then
                 smartVisual.Until=os.clock()+1.15
@@ -2728,7 +2287,6 @@ links[#links+1]=me.CharacterAdded:Connect(function()
     stopSteering()
     attachAnimator()
 end)
-
 local function cancelSmart()
     clearDiveHold()
     stopSteering()
@@ -2736,9 +2294,6 @@ local function cancelSmart()
     aimTarget=nil
     aimUntil=0
 end
-
--- Le ping uma vez por segundo; a funcao havia sido removida e
--- seu uso no Heartbeat interrompia o Indicator a cada frame.
 local function samplePing()
     local now=os.clock()
     if now-lastPing<1 then return end
@@ -2749,19 +2304,16 @@ local function samplePing()
         ping=value
     end
 end
-
 local lastControllerPoll=0
 links[#links+1]=Run.Heartbeat:Connect(function()
     if stopped then return end
     samplePing()
-    -- Snapshot leve: evita perder o primeiro aviso de um round publico.
     local now=os.clock()
     if now-(lastControllerPoll or 0)>=0.11 then
         lastControllerPoll=now
         syncControllerState('Main')
         syncControllerState('Practice')
     end
-    -- Suspender o Optimizer quando a partida comecar.
     if now>=(liveTracks.Main.NextOptimizerSync or 0) then
         liveTracks.Main.NextOptimizerSync=now+0.35
         optimizer.Sync(detectMode())
@@ -2779,14 +2331,10 @@ links[#links+1]=Run.Heartbeat:Connect(function()
         touchDisplayUpdate()
     end
 end)
-
 Run:BindToRenderStep(renderKey,Enum.RenderPriority.Camera.Value+10,function()
     if stopped then return end
-    -- Animacao leve e independente do calculo pesado do Indicator.
     local drawAt=os.clock()
     for arena,m in pairs(markers) do
-        -- Mesmo com grace visual do circulo, nunca deixar 0.0s preso
-        -- depois do impacto, nem durante troca de round ou de arena.
         local state=states[arena]
         if (m.CounterGui.Enabled or m.CounterText.Visible)
             and (not m.Visible or not C.Indicator
@@ -2811,7 +2359,6 @@ Run:BindToRenderStep(renderKey,Enum.RenderPriority.Camera.Value+10,function()
             m.InnerStroke.Transparency=0.30+0.55*pulse
             m.HoldFlash=true
         elseif m.HoldFlash then
-            -- Restaurar a cor original ao soltar ou cancelar.
             m.Outer.BackgroundColor3=m.Color
             m.Inner.BackgroundColor3=m.Color
             m.OuterStroke.Color=m.Color
@@ -2837,34 +2384,16 @@ Run:BindToRenderStep(renderKey,Enum.RenderPriority.Camera.Value+10,function()
     end
     local root,hum=character()
     if not root then restoreCamera() return end
-
-    
     if smartNoShiftFacing and updateNoShiftDiveFacing(root,hum) then
         return
     end
-
     if steerActive then
-        -- Com Shift Lock, preserva o comportamento antigo.
         return
     end
-
-    
-    -- Lock-on removido: nao gira personagem/camera em direcao a bola.
     if os.clock()>aimUntil then
         restoreRotation()
     end
 end)
-
-
-
-
-
-
-
-
-
--- Menu inteiro em uma funcao isolada. Os registradores locais da
--- interface nao consomem o limite de 200 do CORE principal.
 local holder=me:WaitForChild('PlayerGui')
 if type(gethui)=='function' then
     local ok,p=pcall(gethui)
@@ -2875,9 +2404,6 @@ local gui=make('ScreenGui',{
     ResetOnSpawn=false,DisplayOrder=150,
     ZIndexBehavior=Enum.ZIndexBehavior.Sibling
 },holder)
-
--- Touchs: limite de toques anunciado pelo servidor para a regra vigente.
--- Nao confundir com BallState.Hits, que contabiliza toques ja feitos.
 local touchNumber=make('TextLabel',{
     Name='TouchsCounter',BackgroundTransparency=1,BorderSizePixel=0,
     AnchorPoint=Vector2.new(1,1),
@@ -2890,9 +2416,6 @@ local touchNumber=make('TextLabel',{
     TextYAlignment=Enum.TextYAlignment.Center,
     ZIndex=50,Visible=false
 },gui)
-
--- Sinal discreto de inicio/transicao: pisca sobre o local do Touchs.
--- 5px brancos, sem texto, independente da configuracao do contador.
 local pulseStartedAt=0
 local pulseEndsAt=0
 local pulseWasActive=false
@@ -2905,7 +2428,6 @@ local pulseDot=make('Frame',{
     BackgroundTransparency=0,Visible=false,ZIndex=51
 },gui)
 make('UICorner',{CornerRadius=UDim.new(1,0)},pulseDot)
-
 local function startLoadPulse(duration)
     pulseGeneration=pulseGeneration+1
     local generation=pulseGeneration
@@ -2915,7 +2437,6 @@ local function startLoadPulse(duration)
     pulseWasActive=true
     pulseDot.Visible=true
     touchNumber.Visible=false
-    -- Failsafe: mesmo se um frame falhar, o ponto nao fica preso.
     task.delay(lifetime+0.05,function()
         if stopped or generation~=pulseGeneration or not pulseDot.Parent then
             return
@@ -2927,7 +2448,6 @@ local function startLoadPulse(duration)
     end)
 end
 startLoadPulse(1.5)
-
 loadPulseUpdate=function()
     if stopped or not pulseDot.Parent then return end
     local now=os.clock()
@@ -2941,9 +2461,6 @@ loadPulseUpdate=function()
         if touchDisplayUpdate then touchDisplayUpdate() end
     end
 end
-
--- Antes da troca de servidor, sinaliza a transicao no cliente atual.
--- No servidor novo, o CORE carregado novamente inicia outro pulso.
 links[#links+1]=me.OnTeleport:Connect(function(phase)
     if stopped then return end
     local name=tostring(phase)
@@ -2956,10 +2473,8 @@ links[#links+1]=me.OnTeleport:Connect(function(phase)
         loadPulseUpdate()
     end
 end)
-
 touchDisplayUpdate=function()
     if stopped or not touchNumber.Parent then return end
-    -- Enquanto o ponto pisca, ele substitui visualmente os numeros.
     if os.clock()<pulseEndsAt then
         touchNumber.Visible=false
         return
@@ -2967,8 +2482,6 @@ touchDisplayUpdate=function()
     local assigned=me:GetAttribute('InRound')
     local isMain=assigned=='Main' or
         (assigned==nil and detectMode()=='Main')
-    -- Intervalos curtos entre rounds nao apagam a regra da publica.
-    -- Saiu da partida por 15s: esquece o limite antigo.
     if isMain then
         touchOutOfMatchAt=nil
     else
@@ -2985,10 +2498,6 @@ touchDisplayUpdate=function()
     end
 end
 touchDisplayUpdate()
-
--- Painel unico, sem escurecer o jogo. F8 mostra/oculta.
--- Hub real, baseado no prototipo HTML: preto, 3 abas, RGB circular.
--- Mantem jogo/indicadores intactos e nao sintetiza nenhuma tecla E.
 local stopReloadSpin=function() end
 local cancelTweens=function() end
 local exitButton
@@ -3066,7 +2575,6 @@ do
     local function accentBind(obj,property,activeOnly)
         accents[#accents+1]={Object=obj,Property=property,Active=activeOnly}
     end
-
     local panel=make('CanvasGroup',{
         Name='VolleyBombHub',Size=UDim2.fromOffset(width,height),
         AnchorPoint=Vector2.new(0.5,0.5),
@@ -3087,7 +2595,6 @@ do
         uiScale.Scale=math.clamp(fit,0.42,1)*settings.Scale
     end
     updateScale()
-
     local side=make('Frame',{
         Name='Sidebar',Position=UDim2.fromOffset(0,0),
         Size=UDim2.new(0,163,1,0),
@@ -3098,7 +2605,6 @@ do
         Size=UDim2.new(0,1,1,0),Position=UDim2.new(1,-1,0,0),
         BorderSizePixel=0,BackgroundColor3=border,ZIndex=4
     },side)
-    -- Identidade compacta, sem textos excessivos no corpo.
     txt(side,'VolleyBomb',17,16,120,20,12,textColor,true)
     txt(side,'HUB',17,35,80,14,9,muted)
     make('Frame',{
@@ -3106,7 +2612,6 @@ do
         BackgroundColor3=border,BorderSizePixel=0,ZIndex=4
     },side)
     txt(side,'NAVEGACAO',17,69,120,18,9,muted,true)
-
     local header=make('Frame',{
         Name='Header',BackgroundTransparency=1,Active=true,
         Position=UDim2.fromOffset(163,0),
@@ -3118,7 +2623,6 @@ do
         BorderSizePixel=0,ZIndex=4
     },header)
     local pageTitle=txt(header,'Principal',20,13,175,30,14,textColor,true)
-    -- Letras simples nao dependem de fontes com simbolos especiais.
     local reloadBtn=button(header,'R',421,14,28,27)
     reloadBtn.Name='ReloadScript'
     local closeBtn=button(header,'X',457,14,28,27)
@@ -3154,7 +2658,6 @@ do
             if not stopped then stopReloadSpin() end
         end)
     end)
-
     local function page(id)
         local frame=make('Frame',{
             Name='Page_'..id,BackgroundTransparency=1,
@@ -3203,11 +2706,10 @@ do
     nav('Principal',95)
     nav('Visual',137)
     nav('Extra',179)
-    txt(side,'v9.75',17,436,110,18,9,muted)
+    txt(side,'v9.76',17,436,110,18,9,muted)
     txt(panel,'VOLLEYBOMB',181,448,170,18,9,muted)
     local menuFooter=txt(panel,'F8',626,448,42,18,9,accent,true)
     accentBind(menuFooter,'TextColor3')
-
     local function heading(parent,name,description)
         txt(parent,name,0,0,350,25,17,textColor,true)
     end
@@ -3223,11 +2725,7 @@ do
         stroke(frame,border,0.35)
         return frame
     end
-    -- Locais de icones isolados: menor pressao no limite Luau de 200.
     do
-    -- As 4 funcoes ficam no mesmo bloco, sem icones ou descricoes.
-    -- Quatro pictogramas brancos com alpha: ImageColor3 aplica
-    -- o RGB do menu em tempo real, sem cor fixa na textura.
     local iconAtlas=nil
     do
         local resolver=type(getcustomasset)=='function' and getcustomasset
@@ -3333,8 +2831,6 @@ do
         },allFeatures)
     end
     end -- libera iconAtlas, iconSlots, feature, allFeatures
-
-    -- Seletor RGB em escopo independente para liberar locais do menu.
     do
     heading(visual,'Visual','Personalize a aparencia do menu.')
     local picker=group(visual,36,218)
@@ -3346,8 +2842,6 @@ do
     },picker)
     local circleRadius=96
     local center=Vector2.new(99,99)
-    -- Roda RGB em PNG real, derivada da imagem enviada pelo usuario.
-    -- Ja esta disponivel no GitHub; o Solara baixa e registra sozinho.
     local wheelImage=make('ImageLabel',{
         Name='RGBWheelImage',BackgroundTransparency=1,
         BorderSizePixel=0,Active=false,Visible=false,
@@ -3384,7 +2878,6 @@ do
         end
     end
     if not loaded then
-        -- Fallback do seletor, caso este executor nao suporte custom assets.
         for i=0,143 do
             local a=i*math.pi*2/144
             local h=(i/144+0.25)%1
@@ -3463,7 +2956,6 @@ do
             fromWheel(input.Position)
         end
     end)
-
     local function slider(parent,y,title,min,max,initial,onChange,format,barX,barW)
         local value=math.clamp(initial,min,max)
         txt(parent,title,1,y,270,20,11,textColor,true)
@@ -3512,8 +3004,6 @@ do
         settings.V=value
         updateColors()
     end,function(v) return tostring(math.floor(v*100+0.5))..'%' end,214,214)
-
-    -- Opacidade e tamanho sem os titulos extras.
     slider(visual,279,'Opacidade do painel',0.88,1,settings.Opacity,function(value)
         settings.Opacity=value
         panel.BackgroundTransparency=1-value
@@ -3524,8 +3014,6 @@ do
     end,function(v) return tostring(math.floor(v*100+0.5))..'%' end)
     updateColors()
     end -- libera picker/wheel/slider e demais widgets RGB
-
-    -- Extra unificado: contador, menu e Quick Look.
     heading(extra,'Extra')
     local extraGroup=group(extra,42,231)
     txt(extraGroup,'Contador do Indicator',14,10,280,22,12,textColor,true)
@@ -3569,7 +3057,6 @@ do
         saveSettings()
     end)
     refreshOptimizer()
-    -- Sem legenda inferior: instrucoes aparecem somente ao editar.
     local hint={Text=''}
     local function safeKey(name)
         if type(name)~='string' then return nil end
@@ -3579,7 +3066,6 @@ do
     end
     local function keyAllowed(name)
         if name=='Escape' then return false end
-        -- Evita WASD/E/Q e teclas basicas da partida.
         if name=='W' or name=='A' or name=='S' or name=='D'
             or name=='E' or name=='Q' or name=='Space'
             or name=='LeftShift' or name=='RightShift' then return false end
@@ -3684,8 +3170,6 @@ do
     end)
     renderKeybinds()
     navigate('Principal')
-
-    -- Arraste pela barra do titulo, com mouse ou touch.
     links[#links+1]=header.InputBegan:Connect(function(input)
         if input.UserInputType~=Enum.UserInputType.MouseButton1
             and input.UserInputType~=Enum.UserInputType.Touch then return end
@@ -3738,17 +3222,11 @@ do
             saveSettings()
         end
     end)
-    -- Nunca otimizar sem confirmar lobby estavel.
     optimizer.Sync(detectMode())
-    -- Persistencias compatíveis com recargas; nao reescreve as
-    -- configuracoes continuamente enquanto o mouse arrasta.
     saveSettings()
 end
-
 local function stop(reason)
     if stopped then return end
-    
-    
     if reason~='replace' then
         local active=env.VolleyBombLanding
         if type(active)=='table' and active.Stop==stop
@@ -3756,12 +3234,10 @@ local function stop(reason)
             pcall(active.CancelTeleport)
         end
     end
-    
     saveSettings()
     stopped=true
     optimizer.Set(false)
     clearDiveHold()
-    -- Nao deixar nenhum overlay antigo sobreviver a um Reload.
     pulseGeneration=pulseGeneration+1
     pulseEndsAt=0
     pulseWasActive=false
@@ -3790,20 +3266,19 @@ end
 links[#links+1]=exitButton.MouseButton1Click:Connect(function()
     stop('close')
 end)
-env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.75'}
-print('[VolleyBomb v9.75] Menu carregado. Config: '..saveLocation)
+env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.76'}
+print('[VolleyBomb v9.76] Menu carregado. Config: '..saveLocation)
 ]=]
 
-local RUNNER = [==[
-return function(expectedUniverse, core, runner)
+local RUNNER = [==[return function(expectedUniverse, core, runner)
     if not game:IsLoaded() then game.Loaded:Wait() end
     local universe = game.GameId
     if type(universe) ~= 'number' or universe == 0 then
-        warn('[VolleyBomb v9.75] Nao foi possivel reconhecer o universo do jogo.')
+        warn('[VolleyBomb v9.76] Nao foi possivel reconhecer o universo do jogo.')
         return
     end
     if expectedUniverse and expectedUniverse ~= universe then
-        warn('[VolleyBomb v9.75] Outro jogo detectado. Autoexecucao ignorada.')
+        warn('[VolleyBomb v9.76] Outro jogo detectado. Autoexecucao ignorada.')
         return
     end
     local replicated = game:GetService('ReplicatedStorage')
@@ -3814,16 +3289,14 @@ return function(expectedUniverse, core, runner)
     local ballState = net and (net:FindFirstChild('RE/BallState')
         or net:WaitForChild('RE/BallState', 25))
     if not ballState or not ballState:IsA('RemoteEvent') then
-        warn('[VolleyBomb v9.75] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
+        warn('[VolleyBomb v9.76] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
         return
     end
-
     local environ = _G
     if type(getgenv)=='function' then
         local ok,e=pcall(getgenv)
         if ok and type(e)=='table' then environ=e end
     end
-
     local function getTeleportQueue()
         if type(queue_on_teleport)=='function' then return queue_on_teleport end
         if type(queueonteleport)=='function' then return queueonteleport end
@@ -3860,76 +3333,64 @@ return function(expectedUniverse, core, runner)
         end
         return false,tostring(err)
     end
-
-    
-    
     local compiled,err=loadstring(core)
     if not compiled then
-        warn('[VolleyBomb v9.75] Erro ao ler codigo principal: '..tostring(err))
+        warn('[VolleyBomb v9.76] Erro ao ler codigo principal: '..tostring(err))
         return
     end
     local ok,runtimeErr=pcall(compiled)
     if not ok then
-        warn('[VolleyBomb v9.75] Erro na execucao: '..tostring(runtimeErr))
+        warn('[VolleyBomb v9.76] Erro na execucao: '..tostring(runtimeErr))
         return
     end
-
     local current=environ.VolleyBombLanding
-    if type(current)~='table' or current.Version~='9.75' then return end
-
-    
-    
+    if type(current)~='table' or current.Version~='9.76' then return end
     current.CancelTeleport=function()
         local success,message=clearQueuedTeleports()
         if success then
-            print('[VolleyBomb v9.75] X: Auto-inicio desligado e fila de teleportes limpa.')
+            print('[VolleyBomb v9.76] X: Auto-inicio desligado e fila de teleportes limpa.')
         else
-            warn('[VolleyBomb v9.75] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
+            warn('[VolleyBomb v9.76] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
         end
         return success
     end
-
-    
-    
     local cleared,why=clearQueuedTeleports()
     if not cleared then
-        warn('[VolleyBomb v9.75] Nao deu para limpar copias antigas: '..tostring(why))
+        warn('[VolleyBomb v9.76] Nao deu para limpar copias antigas: '..tostring(why))
     end
-
     local queue=getTeleportQueue()
     if not queue then
-        warn('[VolleyBomb v9.75] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
+        warn('[VolleyBomb v9.76] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
         return
     end
-
     local queuedCode=string.format([=[
 local expectedUniverse = %d
 local core = %q
 local runner = %q
 local compiler, errorMessage = loadstring(runner)
 if not compiler then
-    warn('[VolleyBomb v9.75] Erro no auto-inicio: '..tostring(errorMessage))
+    warn('[VolleyBomb v9.76] Erro no auto-inicio: '..tostring(errorMessage))
 else
     local success, launch = pcall(compiler)
     if success and type(launch)=='function' then
         launch(expectedUniverse, core, runner)
     else
-        warn('[VolleyBomb v9.75] Auto-inicio indisponivel: '..tostring(launch))
+        warn('[VolleyBomb v9.76] Auto-inicio indisponivel: '..tostring(launch))
     end
 end
 ]=], universe, core, runner)
     local registered,queueErr=pcall(queue,queuedCode)
     if registered then
         environ.VolleyBombLandingTeleportQueued=
-            tostring(universe)..'/'..tostring(game.JobId)..'/v9.75'
-        print('[VolleyBomb v9.75] Auto-inicio preparado. X cancela o proximo servidor.')
+            tostring(universe)..'/'..tostring(game.JobId)..'/v9.76'
+        print('[VolleyBomb v9.76] Auto-inicio preparado. X cancela o proximo servidor.')
     else
-        warn('[VolleyBomb v9.75] Falha ao preparar proximo servidor: '..tostring(queueErr))
+        warn('[VolleyBomb v9.76] Falha ao preparar proximo servidor: '..tostring(queueErr))
     end
 end
 ]==]
 
 local compiled,err=loadstring(RUNNER)
-if not compiled then error('[VolleyBomb v9.75] Erro de inicializacao: '..tostring(err)) end
+if not compiled then error('[VolleyBomb v9.76] Erro de inicializacao: '..tostring(err)) end
 local start=compiled()
 start(nil,CORE,RUNNER)
