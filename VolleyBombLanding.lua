@@ -39,7 +39,7 @@ local saveLocation='sessao'
 local hasV65Preferences=false
 local function loadSettings(data)
     if type(data)~='table' then return end
-    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' or data.Version=='9.67' or data.Version=='9.68' or data.Version=='9.69' or data.Version=='9.70' or data.Version=='9.71' or data.Version=='9.72' or data.Version=='9.73' or data.Version=='9.74' or data.Version=='9.75' or data.Version=='9.76' or data.Version=='9.77' or data.Version=='9.78' or data.Version=='9.79' or data.Version=='9.80' or data.Version=='9.81' then hasV65Preferences=true end
+    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' or data.Version=='9.67' or data.Version=='9.68' or data.Version=='9.69' or data.Version=='9.70' or data.Version=='9.71' or data.Version=='9.72' or data.Version=='9.73' or data.Version=='9.74' or data.Version=='9.75' or data.Version=='9.76' or data.Version=='9.77' or data.Version=='9.78' or data.Version=='9.79' or data.Version=='9.80' or data.Version=='9.81' or data.Version=='9.82' then hasV65Preferences=true end
     for _,key in ipairs(savedKeys) do
         local value=data[key]
         if key=='DiveLead' then
@@ -86,7 +86,7 @@ C.Main=true
 C.Practice=true
 C.SteerDive=true
 local function saveSettings()
-    local data={Version='9.81',UI={}}
+    local data={Version='9.82',UI={}}
     for _,key in ipairs(savedKeys) do data[key]=C[key] end
     for _,key in ipairs({'IconX','IconY','PanelX','PanelY','Hue','Saturation','Brightness','Opacity','MenuScale','MenuKey','LookKey'}) do
         data.UI[key]=uiPrefs[key]
@@ -254,6 +254,144 @@ do
             or name:match('^palm%d*$')~=nil
             or name:match('^bush%d*$')~=nil
     end
+
+    -- Water Cleaner: agua visual local, independente da pausa do lobby.
+    -- Cache fraco de candidatos; guarda originais para restauracao.
+    local water={
+        Active=false,Generation=0,
+        Cache=setmetatable({},{__mode='k'}),
+        Changed={},Connections={}
+    }
+    local waterNames={'water','ocean','river','pond','lake','fountain'}
+    local waterProtected={
+        'ball','player','character','arena','court','net','floor',
+        'ground','wall','barrier','hitbox','goal','zone','score',
+        'spawn','projectile','magnet','tornado','spike','indicator',
+        'trigger','attack','weapon'
+    }
+    local function isWaterVisual(inst)
+        if inst:IsA('BasePart') then return inst.Anchored end
+        return inst:IsA('Decal') or inst:IsA('Texture')
+            or inst:IsA('ParticleEmitter') or inst:IsA('Beam')
+            or inst:IsA('Trail')
+    end
+    local function waterCandidate(inst)
+        if not inst or not inst.Parent or not isWaterVisual(inst) then
+            return false
+        end
+        if water.Cache[inst] and inst:IsDescendantOf(W)
+            and not inst:IsDescendantOf(folder) then return true end
+        if not inst:IsDescendantOf(W) or inst:IsDescendantOf(folder)
+            then return false end
+        local marked=false
+        local node=inst
+        while node and node~=W do
+            local low=node.Name:lower()
+            if hasWord(low,waterProtected) then return false end
+            if hasWord(low,waterNames) or low=='sea' or low=='pool'
+                or low=='seawater' then marked=true end
+            if node:IsA('Model') and
+                node:FindFirstChildOfClass('Humanoid') then
+                return false
+            end
+            node=node.Parent
+        end
+        if marked and node==W then
+            water.Cache[inst]=true
+            return true
+        end
+        return false
+    end
+    local function waterProperty(inst,property,value)
+        if not water.Active or not inst or not inst.Parent then return end
+        local ok,previous=pcall(function() return inst[property] end)
+        if not ok or previous==value then return end
+        local props=water.Changed[inst]
+        if not props then
+            props={}
+            water.Changed[inst]=props
+        end
+        if not props[property] then
+            props[property]={Previous=previous,Applied=value}
+        end
+        if not pcall(function() inst[property]=value end) then
+            props[property]=nil
+        end
+    end
+    local function hideWaterVisual(inst)
+        if not water.Active or not waterCandidate(inst) then return end
+        if inst:IsA('BasePart') then
+            waterProperty(inst,'LocalTransparencyModifier',1)
+            waterProperty(inst,'CastShadow',false)
+        elseif inst:IsA('Decal') or inst:IsA('Texture') then
+            waterProperty(inst,'LocalTransparencyModifier',1)
+        elseif inst:IsA('ParticleEmitter') or inst:IsA('Beam')
+            or inst:IsA('Trail') then
+            waterProperty(inst,'Enabled',false)
+        end
+    end
+    local function scanWater(generation)
+        -- Itera uma raiz por vez para evitar uma lista gigante
+        -- de descendentes e cede tempo a cada 48 objetos.
+        local roots=W:GetChildren()
+        local count=0
+        for _,root in ipairs(roots) do
+            if not water.Active or water.Generation~=generation then return end
+            if root~=folder and not root:IsA('Terrain')
+                and root~=me.Character then
+                hideWaterVisual(root)
+                for _,inst in ipairs(root:GetDescendants()) do
+                    if not water.Active or water.Generation~=generation then
+                        return
+                    end
+                    hideWaterVisual(inst)
+                    count=count+1
+                    if count%48==0 then task.wait() end
+                end
+            end
+        end
+    end
+    function water.Set(enabled)
+        enabled=enabled==true
+        if water.Active==enabled then return end
+        water.Generation=water.Generation+1
+        water.Active=enabled
+        optimizer.WaterActive=enabled
+        if not enabled then
+            for _,link in ipairs(water.Connections) do
+                pcall(function() link:Disconnect() end)
+            end
+            table.clear(water.Connections)
+            for inst,props in pairs(water.Changed) do
+                if inst and inst.Parent then
+                    for property,snapshot in pairs(props) do
+                        pcall(function()
+                            if inst[property]==snapshot.Applied then
+                                inst[property]=snapshot.Previous
+                            end
+                        end)
+                    end
+                end
+            end
+            table.clear(water.Changed)
+            return
+        end
+        local terrain=W:FindFirstChildOfClass('Terrain')
+        if terrain then
+            waterProperty(terrain,'WaterTransparency',1)
+            waterProperty(terrain,'WaterWaveSize',0)
+            waterProperty(terrain,'WaterReflectance',0)
+        end
+        local generation=water.Generation
+        water.Connections[#water.Connections+1]=W.DescendantAdded:Connect(function(inst)
+            if water.Active and water.Generation==generation then
+                -- Algumas pecas nascem antes de receberem os filhos.
+                -- DescendantAdded cobre o restante sem revarrer o mapa.
+                hideWaterVisual(inst)
+            end
+        end)
+        task.spawn(function() scanWater(generation) end)
+    end
     function optimizer.Set(enabled)
         enabled=enabled==true
         if optimizer.Active==enabled then return end
@@ -281,11 +419,6 @@ do
         optimizer.Active=true
         local generation=optimizer.Generation
         setIfDifferent(light,'GlobalShadows',false)
-        local terrain=W:FindFirstChildOfClass('Terrain')
-        if terrain then
-            setIfDifferent(terrain,'WaterWaveSize',0)
-            setIfDifferent(terrain,'WaterReflectance',0)
-        end
         local seen={}
         local function watch(root)
             if not root or seen[root] or not allowedRoot(root) then return end
@@ -307,6 +440,8 @@ do
         end)
     end
     function optimizer.Sync(mode)
+        -- Agua continua invisivel nas partidas; o scan pesado nao.
+        water.Set(C.Optimizer)
         local now=os.clock()
         local assigned=me:GetAttribute('InRound')
         local lobby=mode=='Lobby'
@@ -318,6 +453,10 @@ do
             optimizer.Set(enable)
             if optimizer.OnChange then optimizer.OnChange() end
         end
+    end
+    function optimizer.Shutdown()
+        water.Set(false)
+        optimizer.Set(false)
     end
 end
 local function make(class,properties,parent)
@@ -2717,7 +2856,7 @@ do
     nav('Principal',95)
     nav('Visual',137)
     nav('Extra',179)
-    txt(side,'v9.81',17,436,110,18,9,muted)
+    txt(side,'v9.82',17,436,110,18,9,muted)
     txt(panel,'VOLLEYBOMB',181,448,170,18,9,muted)
     local menuFooter=txt(panel,'F8',626,448,42,18,9,accent,true)
     accentBind(menuFooter,'TextColor3')
@@ -3060,7 +3199,8 @@ do
     local optimizerButton=button(extraGroup,'OFF',374,168,84,27)
     local function refreshOptimizer()
         optimizerButton.Text=not C.Optimizer and 'OFF'
-            or (optimizer.Active and 'ON' or 'PAUSA')
+            or (optimizer.Active and 'ON'
+            or (optimizer.WaterActive and 'AGUA' or 'PAUSA'))
         optimizerButton.TextColor3=C.Optimizer and accent or muted
     end
     optimizer.OnChange=refreshOptimizer
@@ -3251,7 +3391,7 @@ local function stop(reason)
     end
     saveSettings()
     stopped=true
-    optimizer.Set(false)
+    optimizer.Shutdown()
     clearDiveHold()
     pulseGeneration=pulseGeneration+1
     pulseEndsAt=0
@@ -3281,19 +3421,19 @@ end
 links[#links+1]=exitButton.MouseButton1Click:Connect(function()
     stop('close')
 end)
-env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.81'}
-print('[VolleyBomb v9.81] Menu carregado. Config: '..saveLocation)
+env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.82'}
+print('[VolleyBomb v9.82] Menu carregado. Config: '..saveLocation)
 ]=]
 
 local RUNNER = [==[return function(expectedUniverse, core, runner)
     if not game:IsLoaded() then game.Loaded:Wait() end
     local universe = game.GameId
     if type(universe) ~= 'number' or universe == 0 then
-        warn('[VolleyBomb v9.81] Nao foi possivel reconhecer o universo do jogo.')
+        warn('[VolleyBomb v9.82] Nao foi possivel reconhecer o universo do jogo.')
         return
     end
     if expectedUniverse and expectedUniverse ~= universe then
-        warn('[VolleyBomb v9.81] Outro jogo detectado. Autoexecucao ignorada.')
+        warn('[VolleyBomb v9.82] Outro jogo detectado. Autoexecucao ignorada.')
         return
     end
     local replicated = game:GetService('ReplicatedStorage')
@@ -3304,7 +3444,7 @@ local RUNNER = [==[return function(expectedUniverse, core, runner)
     local ballState = net and (net:FindFirstChild('RE/BallState')
         or net:WaitForChild('RE/BallState', 25))
     if not ballState or not ballState:IsA('RemoteEvent') then
-        warn('[VolleyBomb v9.81] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
+        warn('[VolleyBomb v9.82] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
         return
     end
     local environ = _G
@@ -3350,32 +3490,32 @@ local RUNNER = [==[return function(expectedUniverse, core, runner)
     end
     local compiled,err=loadstring(core)
     if not compiled then
-        warn('[VolleyBomb v9.81] Erro ao ler codigo principal: '..tostring(err))
+        warn('[VolleyBomb v9.82] Erro ao ler codigo principal: '..tostring(err))
         return
     end
     local ok,runtimeErr=pcall(compiled)
     if not ok then
-        warn('[VolleyBomb v9.81] Erro na execucao: '..tostring(runtimeErr))
+        warn('[VolleyBomb v9.82] Erro na execucao: '..tostring(runtimeErr))
         return
     end
     local current=environ.VolleyBombLanding
-    if type(current)~='table' or current.Version~='9.81' then return end
+    if type(current)~='table' or current.Version~='9.82' then return end
     current.CancelTeleport=function()
         local success,message=clearQueuedTeleports()
         if success then
-            print('[VolleyBomb v9.81] X: Auto-inicio desligado e fila de teleportes limpa.')
+            print('[VolleyBomb v9.82] X: Auto-inicio desligado e fila de teleportes limpa.')
         else
-            warn('[VolleyBomb v9.81] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
+            warn('[VolleyBomb v9.82] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
         end
         return success
     end
     local cleared,why=clearQueuedTeleports()
     if not cleared then
-        warn('[VolleyBomb v9.81] Nao deu para limpar copias antigas: '..tostring(why))
+        warn('[VolleyBomb v9.82] Nao deu para limpar copias antigas: '..tostring(why))
     end
     local queue=getTeleportQueue()
     if not queue then
-        warn('[VolleyBomb v9.81] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
+        warn('[VolleyBomb v9.82] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
         return
     end
     local queuedCode=string.format([=[
@@ -3384,28 +3524,28 @@ local core = %q
 local runner = %q
 local compiler, errorMessage = loadstring(runner)
 if not compiler then
-    warn('[VolleyBomb v9.81] Erro no auto-inicio: '..tostring(errorMessage))
+    warn('[VolleyBomb v9.82] Erro no auto-inicio: '..tostring(errorMessage))
 else
     local success, launch = pcall(compiler)
     if success and type(launch)=='function' then
         launch(expectedUniverse, core, runner)
     else
-        warn('[VolleyBomb v9.81] Auto-inicio indisponivel: '..tostring(launch))
+        warn('[VolleyBomb v9.82] Auto-inicio indisponivel: '..tostring(launch))
     end
 end
 ]=], universe, core, runner)
     local registered,queueErr=pcall(queue,queuedCode)
     if registered then
         environ.VolleyBombLandingTeleportQueued=
-            tostring(universe)..'/'..tostring(game.JobId)..'/v9.81'
-        print('[VolleyBomb v9.81] Auto-inicio preparado. X cancela o proximo servidor.')
+            tostring(universe)..'/'..tostring(game.JobId)..'/v9.82'
+        print('[VolleyBomb v9.82] Auto-inicio preparado. X cancela o proximo servidor.')
     else
-        warn('[VolleyBomb v9.81] Falha ao preparar proximo servidor: '..tostring(queueErr))
+        warn('[VolleyBomb v9.82] Falha ao preparar proximo servidor: '..tostring(queueErr))
     end
 end
 ]==]
 
 local compiled,err=loadstring(RUNNER)
-if not compiled then error('[VolleyBomb v9.81] Erro de inicializacao: '..tostring(err)) end
+if not compiled then error('[VolleyBomb v9.82] Erro de inicializacao: '..tostring(err)) end
 local start=compiled()
 start(nil,CORE,RUNNER)
