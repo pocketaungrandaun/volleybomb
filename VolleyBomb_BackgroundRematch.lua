@@ -1,6 +1,7 @@
--- VolleyBomb Background Rematch v1.0
+-- VolleyBomb Background Rematch v2.0 (Windows bridge)
 -- Apenas a opcao Rematch, sem mouse virtual ou remotes.
 local P=game:GetService("Players")
+-- Detecta o Rematch e avisa o programa leve de Windows pelo clipboard.
 local U=game:GetService("UserInputService")
 local me=P.LocalPlayer
 local pg=me:WaitForChild("PlayerGui")
@@ -38,7 +39,7 @@ local function stop()
         env.VolleyBombBackgroundRematch=nil
     end
 end
-env.VolleyBombBackgroundRematch={Stop=stop,Version="1.0"}
+env.VolleyBombBackgroundRematch={Stop=stop,Version="2.0"}
 
 screen=create("ScreenGui",{Name="VBBackgroundRematch",
     ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=60},pg)
@@ -71,7 +72,7 @@ label("VOLLEYBOMB | REMATCH",12,9,208,24,12)
 local close=btn("X",228,7,26,26)
 toggle=btn("ON",195,51,56,30)
 label("Auto Rematch",12,52,178,24,13)
-status=label("Aguardando tela de resultado...",12,92,237,28,10)
+status=label("Aguardando Rematch...",12,92,237,28,10)
 status.TextWrapped=true
 toggle.BackgroundColor3=Color3.fromRGB(34,154,117)
 connect(close.Activated,stop)
@@ -142,44 +143,28 @@ local function findRematch()
     if candidate and back and requeue then return candidate end
 end
 
--- Eventos locais do botao, sem simular mouse (funciona sem foco se
--- os callbacks do cliente forem acessiveis pelo executor).
-local function fire(signal)
-    local list
-    if type(getconnections)=="function" then
-        local ok,connections=pcall(getconnections,signal)
-        if ok and type(connections)=="table" then list=connections end
+-- Bridge: coordenadas relativas ao cliente do segundo Roblox.
+-- O programa do Windows direciona o clique sem ativar a janela.
+local clipboardWrite=type(setclipboard)=="function" and setclipboard
+    or (type(toclipboard)=="function" and toclipboard)
+local function notifyRematch(button)
+    if not clipboardWrite then
+        return false,"Sem setclipboard/toclipboard no executor"
     end
-    if list and #list==0 then return false,"sem callback" end
-    if type(firesignal)=="function" then
-        local ok=pcall(firesignal,signal)
-        if ok then return true,"firesignal" end
+    local topLeft=button.AbsolutePosition
+    local size=button.AbsoluteSize
+    if size.X<8 or size.Y<8 then
+        return false,"Rematch pequeno/invalido"
     end
-    if list then
-        local invoked=0
-        for _,conn in ipairs(list) do
-            if conn.Enabled~=false then
-                local ok=false
-                if type(conn.Fire)=="function" then
-                    ok=pcall(function() conn:Fire() end)
-                elseif type(conn.Function)=="function" then
-                    ok=pcall(conn.Function)
-                end
-                if ok then invoked=invoked+1 end
-            end
-        end
-        if invoked>0 then return true,"connection" end
+    local x=math.floor(topLeft.X+size.X/2+0.5)
+    local y=math.floor(topLeft.Y+size.Y/2+0.5)
+    if x<0 or y<0 or x>99999 or y>99999 then
+        return false,"Coordenadas invalidas"
     end
-    return false,"executor sem suporte"
-end
-local function attemptRematch(btn,second)
-    local a=second and btn.MouseButton1Click or btn.Activated
-    local b=second and btn.Activated or btn.MouseButton1Click
-    local ok,why=fire(a)
-    if not ok then
-        ok,why=fire(b)
-    end
-    return ok,why
+    local command=string.format("VBREMATCH|%d|%d|%.4f",x,y,os.clock())
+    local ok=pcall(clipboardWrite,command)
+    return ok,ok and ("Sinal enviado ao Windows: "..x..","..y)
+        or "Executor bloqueou o clipboard"
 end
 
 task.spawn(function()
@@ -195,16 +180,12 @@ task.spawn(function()
             if found and attempts<2 and os.clock()-lastAttempt>5 then
                 attempts=attempts+1
                 lastAttempt=os.clock()
-                local success,method=attemptRematch(found,attempts==2)
-                report(success and
-                    ("Sinal Rematch enviado ("..method.."); nao confirmado")
-                    or ("Rematch detectado, mas nao ativado: "..method))
-                if not success and method=="executor sem suporte" then
-                    attempts=2
-                end
+                local success,message=notifyRematch(found)
+                report(message)
+                if not success then attempts=2 end
             end
         end
         task.wait(0.8)
     end
 end)
-print("[VB Background Rematch v1.0] ON. F7 menu / X desligar.")
+print("[VB Background Rematch v2.0] ON. Inicie VolleyBomb_Rematch_Window.ahk no Windows.")
