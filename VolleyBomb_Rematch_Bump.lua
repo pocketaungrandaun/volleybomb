@@ -1,285 +1,260 @@
--- VolleyBomb Mini Tools v1.1
--- Script independente; nao altera o VolleyBombLanding.lua.
--- F7 abre/fecha o menu. X desliga tudo.
+-- VolleyBomb Mini Tools v1.2
+-- Script separado, sem VirtualInputManager, CoreGui ou remotes.
+-- F7 mostra/esconde. X encerra.
 
 local Players=game:GetService("Players")
 local UIS=game:GetService("UserInputService")
-local CoreGui=game:GetService("CoreGui")
-local VIM=game:GetService("VirtualInputManager")
-local localPlayer=Players.LocalPlayer
-local playerGui=localPlayer:WaitForChild("PlayerGui")
+local player=Players.LocalPlayer
+local playerGui=player:WaitForChild("PlayerGui")
 local env=(type(getgenv)=="function" and getgenv()) or _G
 
-if type(env.VolleyBombMiniTools)=="table" and type(env.VolleyBombMiniTools.Stop)=="function" then
+if type(env.VolleyBombMiniTools)=="table"
+    and type(env.VolleyBombMiniTools.Stop)=="function" then
     pcall(env.VolleyBombMiniTools.Stop)
 end
 
 local closed=false
-local autoRematch=false
-local bumpSpam=false
+local rematchOn=false
+local bumpOn=false
 local links={}
-local lastRematchClick=-math.huge
-local bumpErrorShown=false
-local main,screen
-local refreshButtons
+local attemptedButton=nil
+local screen,main
 local function connect(signal,callback)
     local link=signal:Connect(callback)
     links[#links+1]=link
     return link
 end
-local function new(class,properties,parent)
-    local inst=Instance.new(class)
-    for k,v in pairs(properties or {}) do inst[k]=v end
-    if parent then inst.Parent=parent end
-    return inst
+local function make(class,props,parent)
+    local obj=Instance.new(class)
+    for key,value in pairs(props) do obj[key]=value end
+    if parent then obj.Parent=parent end
+    return obj
 end
-local function rounded(obj,radius)
-    new("UICorner",{CornerRadius=UDim.new(0,radius or 8)},obj)
+local function round(gui)
+    make("UICorner",{CornerRadius=UDim.new(0,8)},gui)
 end
-local function text(parent,value,size,color,position,dimensions,bold)
-    return new("TextLabel",{
-        BackgroundTransparency=1,BorderSizePixel=0,Text=value,
-        Font=bold and Enum.Font.GothamBold or Enum.Font.Gotham,
-        TextSize=size,TextColor3=color,
-        Position=position,Size=dimensions,
-        TextXAlignment=Enum.TextXAlignment.Left
+local function label(parent,value,x,y,w,h,size,color)
+    return make("TextLabel",{
+        Text=value,TextColor3=color,
+        BackgroundTransparency=1,
+        Font=Enum.Font.Gotham,TextSize=size,
+        TextXAlignment=Enum.TextXAlignment.Left,
+        Position=UDim2.fromOffset(x,y),
+        Size=UDim2.fromOffset(w,h)
     },parent)
 end
-local function hitButton(parent,value,position,dimensions)
-    local btn=new("TextButton",{
-        BackgroundColor3=Color3.fromRGB(35,39,48),BorderSizePixel=0,
-        AutoButtonColor=false,Text=value,
-        Font=Enum.Font.GothamSemibold,TextSize=12,
-        TextColor3=Color3.fromRGB(226,231,239),
-        Position=position,Size=dimensions
+local function button(parent,value,x,y,w,h)
+    local obj=make("TextButton",{
+        Text=value,TextSize=12,Font=Enum.Font.GothamBold,
+        TextColor3=Color3.fromRGB(245,246,250),
+        BackgroundColor3=Color3.fromRGB(62,67,78),
+        BorderSizePixel=0,AutoButtonColor=false,
+        Position=UDim2.fromOffset(x,y),
+        Size=UDim2.fromOffset(w,h)
     },parent)
-    rounded(btn,7)
-    return btn
+    round(obj)
+    return obj
 end
 local function stop()
     if closed then return end
     closed=true
-    autoRematch=false
-    bumpSpam=false
-    for _,c in ipairs(links) do pcall(function() c:Disconnect() end) end
+    rematchOn=false
+    bumpOn=false
+    for _,link in ipairs(links) do
+        pcall(function() link:Disconnect() end)
+    end
     table.clear(links)
     if screen then screen:Destroy() end
-    if env.VolleyBombMiniTools and env.VolleyBombMiniTools.Stop==stop then
+    if type(env.VolleyBombMiniTools)=="table"
+        and env.VolleyBombMiniTools.Stop==stop then
         env.VolleyBombMiniTools=nil
     end
 end
-env.VolleyBombMiniTools={Stop=stop,Version="1.1"}
-
-screen=new("ScreenGui",{
-    Name="VolleyBombMiniTools",ResetOnSpawn=false,
-    ZIndexBehavior=Enum.ZIndexBehavior.Sibling,
-    DisplayOrder=800,IgnoreGuiInset=true
-})
-local ok=pcall(function() screen.Parent=(type(gethui)=="function" and gethui()) or CoreGui end)
-if not ok or not screen.Parent then screen.Parent=playerGui end
-
-local white=Color3.fromRGB(235,238,243)
-local muted=Color3.fromRGB(142,150,164)
-local on=Color3.fromRGB(55,185,132)
-local off=Color3.fromRGB(62,69,81)
-
-main=new("Frame",{
-    Name="Menu",Size=UDim2.fromOffset(290,216),
-    Position=UDim2.fromOffset(28,135),
-    BackgroundColor3=Color3.fromRGB(18,21,29),
+env.VolleyBombMiniTools={Stop=stop,Version="1.2"}
+local previous=playerGui:FindFirstChild("VolleyBombMiniTools")
+if previous then previous:Destroy() end
+screen=make("ScreenGui",{
+    Name="VolleyBombMiniTools",
+    ResetOnSpawn=false,IgnoreGuiInset=true,
+    DisplayOrder=60
+},playerGui)
+main=make("Frame",{
+    Size=UDim2.fromOffset(286,201),
+    Position=UDim2.fromOffset(20,116),
+    BackgroundColor3=Color3.fromRGB(19,22,28),
     BorderSizePixel=0,Active=true
 },screen)
-rounded(main,11)
-new("UIStroke",{Color=Color3.fromRGB(55,62,74),Thickness=1,Transparency=0.25},main)
-
-local header=new("Frame",{
-    BackgroundTransparency=1,Size=UDim2.new(1,0,0,42),
-    Active=true
+round(main)
+make("UIStroke",{
+    Color=Color3.fromRGB(63,69,80),Transparency=0.25
 },main)
-text(header,"VOLLEYBOMB  |  MINI TOOLS",12,white,
-    UDim2.fromOffset(14,11),UDim2.fromOffset(238,23),true)
-local close=hitButton(header,"X",UDim2.new(1,-35,0,7),UDim2.fromOffset(27,27))
-connect(close.Activated,stop)
-
-local line=new("Frame",{
-    Position=UDim2.fromOffset(12,42),Size=UDim2.new(1,-24,0,1),
-    BorderSizePixel=0,BackgroundColor3=Color3.fromRGB(53,58,71)
-},main)
-
-text(main,"Auto Rematch (ranked)",13,white,
-    UDim2.fromOffset(14,59),UDim2.fromOffset(197,24),true)
-text(main,"Busca o botao de revanche no fim",10,muted,
-    UDim2.fromOffset(14,81),UDim2.fromOffset(195,20),false)
-local rematchButton=hitButton(main,"OFF",
-    UDim2.new(1,-81,0,61),UDim2.fromOffset(65,32))
-
-text(main,"Bump Spam",13,white,
-    UDim2.fromOffset(14,114),UDim2.fromOffset(190,24),true)
-text(main,"Clique esquerdo repetido na partida",10,muted,
-    UDim2.fromOffset(14,136),UDim2.fromOffset(205,20),false)
-local bumpButton=hitButton(main,"OFF",
-    UDim2.new(1,-81,0,116),UDim2.fromOffset(65,32))
-
-local status=text(main,"Pronto. Ative uma funcao.",10,muted,
-    UDim2.fromOffset(14,174),UDim2.fromOffset(261,18),false)
-text(main,"F7 = ocultar/mostrar  |  X = encerrar",10,muted,
-    UDim2.fromOffset(14,195),UDim2.fromOffset(266,16),false)
-
-local function setStatus(message)
-    if not closed and status and status.Parent then status.Text=message end
+local white=Color3.fromRGB(233,237,246)
+local gray=Color3.fromRGB(145,155,169)
+local green=Color3.fromRGB(38,157,116)
+local off=Color3.fromRGB(62,67,78)
+label(main,"VOLLEYBOMB | MINI TOOLS",14,10,239,24,12,white)
+local xButton=button(main,"X",250,7,28,28)
+connect(xButton.Activated,stop)
+label(main,"Auto Rematch",14,51,177,23,13,white)
+label(main,"So no fim da partida",14,72,183,15,10,gray)
+local rematchBtn=button(main,"OFF",211,51,61,30)
+label(main,"Bump Spam",14,101,177,23,13,white)
+label(main,"Apenas durante a partida",14,122,183,15,10,gray)
+local bumpBtn=button(main,"OFF",211,101,61,30)
+local status=label(main,"Desligado",14,148,260,17,11,gray)
+label(main,"F7: mostrar/ocultar | X: encerrar",14,177,267,16,10,gray)
+local function statusText(t)
+    if not closed then status.Text=t end
 end
-refreshButtons=function()
-    rematchButton.Text=autoRematch and "ON" or "OFF"
-    bumpButton.Text=bumpSpam and "ON" or "OFF"
-    rematchButton.BackgroundColor3=autoRematch and on or off
-    bumpButton.BackgroundColor3=bumpSpam and on or off
+local function refresh()
+    rematchBtn.Text=rematchOn and "ON" or "OFF"
+    bumpBtn.Text=bumpOn and "ON" or "OFF"
+    rematchBtn.BackgroundColor3=rematchOn and green or off
+    bumpBtn.BackgroundColor3=bumpOn and green or off
 end
-connect(rematchButton.Activated,function()
-    autoRematch=not autoRematch
-    lastRematchClick=-math.huge
-    refreshButtons()
-    setStatus(autoRematch and "Rematch: aguardando botao..." or "Auto Rematch desativado.")
+connect(rematchBtn.Activated,function()
+    rematchOn=not rematchOn
+    attemptedButton=nil
+    refresh()
+    statusText(rematchOn and "Rematch: aguardando resultado..." or "Rematch desligado")
 end)
-connect(bumpButton.Activated,function()
-    bumpSpam=not bumpSpam
-    bumpErrorShown=false
-    refreshButtons()
-    setStatus(bumpSpam and "Bump Spam ativado." or "Bump Spam desativado.")
-end)
-refreshButtons()
-
--- Arrasta pelo titulo; nao arrasta ao clicar nos botoes.
-local dragging=false
-local offset=Vector2.zero
-connect(header.InputBegan,function(input)
-    if input.UserInputType==Enum.UserInputType.MouseButton1
-        or input.UserInputType==Enum.UserInputType.Touch then
-        local p=input.Position
-        local corner=main.AbsolutePosition
-        if p.X>=close.AbsolutePosition.X and p.Y<=close.AbsolutePosition.Y+close.AbsoluteSize.Y then return end
-        dragging=true
-        offset=Vector2.new(p.X-corner.X,p.Y-corner.Y)
+connect(bumpBtn.Activated,function()
+    if not bumpOn and type(mouse1click)~="function" then
+        bumpOn=false
+        statusText("Bump: mouse1click indisponivel")
+    else
+        bumpOn=not bumpOn
+        statusText(bumpOn and "Bump: ligado" or "Bump: desligado")
     end
+    refresh()
+end)
+refresh()
+
+local dragging=false
+local dragStart,dragAt=nil,nil
+connect(main.InputBegan,function(input)
+    if input.UserInputType~=Enum.UserInputType.MouseButton1
+        and input.UserInputType~=Enum.UserInputType.Touch then return end
+    if input.Position.Y>main.AbsolutePosition.Y+43 then return end
+    if input.Position.X>=xButton.AbsolutePosition.X then return end
+    dragging=true
+    dragStart=input.Position
+    dragAt=main.Position
 end)
 connect(UIS.InputChanged,function(input)
-    if not dragging then return end
+    if not dragging or not dragStart then return end
     if input.UserInputType~=Enum.UserInputType.MouseMovement
         and input.UserInputType~=Enum.UserInputType.Touch then return end
-    local p=input.Position
-    main.Position=UDim2.fromOffset(
-        math.max(0,math.floor(p.X-offset.X)),
-        math.max(0,math.floor(p.Y-offset.Y)))
+    local delta=input.Position-dragStart
+    main.Position=UDim2.new(
+        dragAt.X.Scale,dragAt.X.Offset+delta.X,
+        dragAt.Y.Scale,dragAt.Y.Offset+delta.Y
+    )
 end)
 connect(UIS.InputEnded,function(input)
     if input.UserInputType==Enum.UserInputType.MouseButton1
-        or input.UserInputType==Enum.UserInputType.Touch then dragging=false end
+        or input.UserInputType==Enum.UserInputType.Touch then
+        dragging=false
+    end
 end)
 connect(UIS.InputBegan,function(input,processed)
-    if not processed and input.KeyCode==Enum.KeyCode.F7 and not closed then
+    if not processed and input.KeyCode==Enum.KeyCode.F7 then
         main.Visible=not main.Visible
     end
 end)
 
--- Bump e clique esquerdo segundo os controles oficiais do jogo.
-local function sendClick(x,y)
-    local px,py=math.floor(x),math.floor(y)
-    local sent=pcall(function()
-        VIM:SendMouseButtonEvent(px,py,0,true,game,0)
-        task.wait(0.025)
-        VIM:SendMouseButtonEvent(px,py,0,false,game,0)
-    end)
-    return sent
+local function clean(s)
+    return tostring(s or ""):lower():gsub("[%s%p_]","")
 end
-local function bump()
-    local camera=workspace.CurrentCamera
-    local viewport=camera and camera.ViewportSize
-    if not viewport then return false end
-    -- Centro da tela: evita clicar nos controles do mini-menu.
-    if sendClick(viewport.X/2,viewport.Y/2) then return true end
-    if type(mouse1click)=="function" then
-        return pcall(mouse1click)
+local function readable(button)
+    if button:IsA("TextButton") and button.Text~="" then
+        return clean(button.Text)
     end
-    if type(mouse1press)=="function" and type(mouse1release)=="function" then
-        return pcall(function()
-            mouse1press()
-            task.wait(0.025)
-            mouse1release()
-        end)
+    for _,v in ipairs(button:GetChildren()) do
+        if v:IsA("TextLabel") and v.Text~="" then
+            return clean(v.Text)
+        end
     end
-    return false
+    return clean(button.Name)
 end
-
--- Clica SOMENTE no botao REMATCH ao fim da rankeada.
--- Nao clica Back to Main, Requeue nem outras opcoes.
-local function normalized(value)
-    return string.lower(tostring(value or "")):gsub("[%s%p_]","")
-end
-local function isRematchText(value)
-    -- Correspondencia exata. Nunca acionar Back to Main ou Requeue.
-    return normalized(value)=="rematch"
-end
-local function visible(item)
-    if item.AbsoluteSize.X<8 or item.AbsoluteSize.Y<8 then return false end
-    local node=item
+local function visible(button)
+    if not button.Parent or button.AbsoluteSize.X<6
+        or button.AbsoluteSize.Y<6 then return false end
+    local node=button
     while node and node~=playerGui do
         if node:IsA("GuiObject") and not node.Visible then return false end
         if node:IsA("ScreenGui") and not node.Enabled then return false end
         node=node.Parent
     end
-    return item.Parent~=nil
+    return node==playerGui
 end
-local function isRematchButton(b)
-    if isRematchText(b.Name) then return true end
-    if b:IsA("TextButton") and isRematchText(b.Text) then return true end
-    for _,child in ipairs(b:GetChildren()) do
-        if child:IsA("TextLabel") and isRematchText(child.Text) then
-            return true
+local function resultRematch()
+    local rematch,back,requeue=nil,false,false
+    for _,v in ipairs(playerGui:GetDescendants()) do
+        if v:IsA("GuiButton") and visible(v) then
+            local name=readable(v)
+            if name=="rematch" then rematch=v
+            elseif name=="backtomain" then back=true
+            elseif name=="requeue" then requeue=true end
         end
     end
-    return false
-end
-local function findRematchButton()
-    for _,descendant in ipairs(playerGui:GetDescendants()) do
-        if descendant:IsA("GuiButton") and descendant.Active
-            and visible(descendant) and isRematchButton(descendant) then
-            return descendant
-        end
-    end
+    -- Os tres botoes juntos sinalizam a tela de fim de partida.
+    if rematch and back and requeue then return rematch end
     return nil
 end
 
-task.spawn(function()
-    while not closed do
-        if bumpSpam and not UIS:GetFocusedTextBox() then
-            if not bump() and not bumpErrorShown then
-                bumpErrorShown=true
-                bumpSpam=false
-                refreshButtons()
-                setStatus("Bump: executor nao permite clique.")
-            end
-        end
-        task.wait(0.14) -- ~7 cliques por segundo; sem usar RenderStepped
+-- Nao ha cliques em coordenadas nem simulacao de input da engine.
+-- Dependendo do executor, firesignal pode nao estar disponivel.
+local function clickRematch(btn)
+    if type(firesignal)~="function" then
+        return false,"Sem firesignal: clique Rematch manualmente"
     end
-end)
+    local ok=pcall(function()
+        firesignal(btn.MouseButton1Click)
+    end)
+    return ok,ok and "Rematch: evento acionado" or "Rematch: evento bloqueado"
+end
 
 task.spawn(function()
     while not closed do
-        if autoRematch and os.clock()-lastRematchClick>=6 then
-            local button=findRematchButton()
-            if button then
-                lastRematchClick=os.clock()
-                local p=button.AbsolutePosition
-                local size=button.AbsoluteSize
-                local sent=sendClick(p.X+size.X/2,p.Y+size.Y/2)
-                if not sent and type(firesignal)=="function" then
-                    sent=pcall(function() firesignal(button.MouseButton1Click) end)
+        if rematchOn then
+            local buttonFound=resultRematch()
+            if not buttonFound then
+                attemptedButton=nil
+            elseif attemptedButton~=buttonFound then
+                attemptedButton=buttonFound
+                local ok,msg=clickRematch(buttonFound)
+                statusText(msg)
+                if not ok then rematchOn=false refresh() end
+            end
+        end
+        task.wait(1)
+    end
+end)
+task.spawn(function()
+    while not closed do
+        if bumpOn then
+            local attr=player:GetAttribute("InRound")
+            local matching=attr=="Main" or attr=="Practice"
+            if matching and not resultRematch()
+                and not UIS:GetFocusedTextBox() then
+                -- Nunca clicar nas coordenadas do menu quando aberto.
+                local m=UIS:GetMouseLocation()
+                local p=main.AbsolutePosition
+                local size=main.AbsoluteSize
+                local overMenu=main.Visible and m.X>=p.X and m.X<=p.X+size.X
+                    and m.Y>=p.Y and m.Y<=p.Y+size.Y
+                if not overMenu then
+                    local ok=pcall(mouse1click)
+                    if not ok then
+                        bumpOn=false
+                        refresh()
+                        statusText("Bump: clique nao permitido")
+                    end
                 end
-                setStatus(sent and "Rematch: clique enviado."
-                    or "Rematch encontrado; clique indisponivel.")
             end
         end
-        task.wait(0.8) -- nao varre a interface a cada frame
+        task.wait(0.18) -- ~5.5 cliques/s quando ativo e na partida
     end
 end)
-
-print("[VolleyBomb Mini Tools] Menu independente carregado. F7: mostrar/ocultar.")
+print("[VolleyBomb Mini Tools v1.2] Sem VIM, sem CoreGui, sem remotes. F7 abre/esconde.")
