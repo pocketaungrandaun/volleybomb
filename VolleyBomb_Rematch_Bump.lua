@@ -1,4 +1,4 @@
--- VolleyBomb Mini Tools v1.2
+-- VolleyBomb Mini Tools v1.3
 -- Script separado, sem VirtualInputManager, CoreGui ou remotes.
 -- F7 mostra/esconde. X encerra.
 
@@ -18,6 +18,8 @@ local rematchOn=false
 local bumpOn=false
 local links={}
 local attemptedButton=nil
+local rematchAttempts=0
+local nextRematchAttempt=0
 local screen,main
 local function connect(signal,callback)
     local link=signal:Connect(callback)
@@ -70,7 +72,7 @@ local function stop()
         env.VolleyBombMiniTools=nil
     end
 end
-env.VolleyBombMiniTools={Stop=stop,Version="1.2"}
+env.VolleyBombMiniTools={Stop=stop,Version="1.3"}
 local previous=playerGui:FindFirstChild("VolleyBombMiniTools")
 if previous then previous:Destroy() end
 screen=make("ScreenGui",{
@@ -115,6 +117,8 @@ end
 connect(rematchBtn.Activated,function()
     rematchOn=not rematchOn
     attemptedButton=nil
+    rematchAttempts=0
+    nextRematchAttempt=0
     refresh()
     statusText(rematchOn and "Rematch: aguardando resultado..." or "Rematch desligado")
 end)
@@ -166,21 +170,16 @@ end)
 local function clean(s)
     return tostring(s or ""):lower():gsub("[%s%p_]","")
 end
-local function readable(button)
-    if button:IsA("TextButton") and button.Text~="" then
-        return clean(button.Text)
-    end
-    for _,v in ipairs(button:GetChildren()) do
-        if v:IsA("TextLabel") and v.Text~="" then
-            return clean(v.Text)
-        end
-    end
-    return clean(button.Name)
+local function isNamed(value,expected)
+    local result=clean(value)
+    return result==expected or result==expected.."button"
 end
-local function visible(button)
-    if not button.Parent or button.AbsoluteSize.X<6
-        or button.AbsoluteSize.Y<6 then return false end
-    local node=button
+local function visible(item)
+    if not item.Parent or not item:IsA("GuiObject")
+        or item.AbsoluteSize.X<6 or item.AbsoluteSize.Y<6 then
+        return false
+    end
+    local node=item
     while node and node~=playerGui do
         if node:IsA("GuiObject") and not node.Visible then return false end
         if node:IsA("ScreenGui") and not node.Enabled then return false end
@@ -188,47 +187,113 @@ local function visible(button)
     end
     return node==playerGui
 end
-local function resultRematch()
-    local rematch,back,requeue=nil,false,false
-    for _,v in ipairs(playerGui:GetDescendants()) do
-        if v:IsA("GuiButton") and visible(v) then
-            local name=readable(v)
-            if name=="rematch" then rematch=v
-            elseif name=="backtomain" then back=true
-            elseif name=="requeue" then requeue=true end
+local function textOfButton(btn)
+    if btn:IsA("TextButton") and btn.Text~="" then
+        local own=clean(btn.Text)
+        if own=="rematch" or own=="backtomain" or own=="requeue" then
+            return own
         end
     end
-    -- Os tres botoes juntos sinalizam a tela de fim de partida.
+    for _,desc in ipairs(btn:GetDescendants()) do
+        if (desc:IsA("TextLabel") or desc:IsA("TextButton"))
+            and desc.Text~="" and visible(desc) then
+            local value=clean(desc.Text)
+            if value=="rematch" or value=="backtomain"
+                or value=="requeue" then return value end
+        end
+    end
+    return clean(btn.Name)
+end
+local function resultRematch()
+    local rematch,back,requeue=nil,false,false
+    -- Identifica os tres botoes mesmo se seus textos estiverem
+    -- dentro de Frames ou Labels; nunca usa a posicao na tela.
+    for _,desc in ipairs(playerGui:GetDescendants()) do
+        if desc:IsA("GuiButton") and visible(desc) then
+            local value=textOfButton(desc)
+            if value=="rematch" or isNamed(desc.Name,"rematch") then
+                rematch=desc
+            elseif value=="backtomain" or isNamed(desc.Name,"backtomain") then
+                back=true
+            elseif value=="requeue" or isNamed(desc.Name,"requeue") then
+                requeue=true
+            end
+        end
+    end
     if rematch and back and requeue then return rematch end
     return nil
 end
-
--- Nao ha cliques em coordenadas nem simulacao de input da engine.
--- Dependendo do executor, firesignal pode nao estar disponivel.
-local function clickRematch(btn)
-    if type(firesignal)~="function" then
-        return false,"Sem firesignal: clique Rematch manualmente"
+local function listenerCount(signal)
+    if type(getconnections)~="function" then return nil end
+    local ok,list=pcall(getconnections,signal)
+    if not ok or type(list)~="table" then return nil end
+    return #list
+end
+local function emit(signal)
+    if type(firesignal)=="function" then
+        local ok=pcall(firesignal,signal)
+        if ok then return true,"firesignal" end
     end
-    local ok=pcall(function()
-        firesignal(btn.MouseButton1Click)
-    end)
-    return ok,ok and "Rematch: evento acionado" or "Rematch: evento bloqueado"
+    if type(getconnections)=="function" then
+        local ok,list=pcall(getconnections,signal)
+        if ok and type(list)=="table" then
+            local sent=0
+            for _,connection in ipairs(list) do
+                if connection.Enabled~=false then
+                    local fired=false
+                    if type(connection.Fire)=="function" then
+                        fired=pcall(function() connection:Fire() end)
+                    elseif type(connection.Function)=="function" then
+                        fired=pcall(connection.Function)
+                    end
+                    if fired then sent=sent+1 end
+                end
+            end
+            if sent>0 then return true,"getconnections" end
+        end
+    end
+    return false,nil
+end
+local function clickRematch(btn,secondary)
+    local first=secondary and btn.MouseButton1Click or btn.Activated
+    local other=secondary and btn.Activated or btn.MouseButton1Click
+    local chosen=listenerCount(first)==0 and other or first
+    local ok,method=emit(chosen)
+    if not ok then
+        return false,"Rematch: executor nao aciona o botao"
+    end
+    return true,"Rematch: tentativa "..(secondary and "2" or "1")
+        .." ("..method..")"
 end
 
 task.spawn(function()
     while not closed do
         if rematchOn then
-            local buttonFound=resultRematch()
-            if not buttonFound then
+            local found=resultRematch()
+            if not found then
                 attemptedButton=nil
-            elseif attemptedButton~=buttonFound then
-                attemptedButton=buttonFound
-                local ok,msg=clickRematch(buttonFound)
-                statusText(msg)
-                if not ok then rematchOn=false refresh() end
+                rematchAttempts=0
+                nextRematchAttempt=0
+            else
+                if attemptedButton~=found then
+                    attemptedButton=found
+                    rematchAttempts=0
+                    nextRematchAttempt=0
+                end
+                if rematchAttempts<2 and os.clock()>=nextRematchAttempt then
+                    rematchAttempts=rematchAttempts+1
+                    nextRematchAttempt=os.clock()+4
+                    local ok,msg=clickRematch(found,rematchAttempts==2)
+                    statusText(msg)
+                    if not ok then
+                        -- Mantem ON mesmo se o executor nao suportar eventos.
+                        rematchAttempts=2
+                        warn("[VolleyBomb Mini Tools] "..msg)
+                    end
+                end
             end
         end
-        task.wait(1)
+        task.wait(0.75)
     end
 end)
 task.spawn(function()
@@ -257,4 +322,4 @@ task.spawn(function()
         task.wait(0.18) -- ~5.5 cliques/s quando ativo e na partida
     end
 end)
-print("[VolleyBomb Mini Tools v1.2] Sem VIM, sem CoreGui, sem remotes. F7 abre/esconde.")
+print("[VolleyBomb Mini Tools v1.3] Auto Rematch persistente; F7 abre/esconde.")
