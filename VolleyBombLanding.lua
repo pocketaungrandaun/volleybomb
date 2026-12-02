@@ -39,7 +39,7 @@ local saveLocation='sessao'
 local hasV65Preferences=false
 local function loadSettings(data)
     if type(data)~='table' then return end
-    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' or data.Version=='9.67' or data.Version=='9.68' or data.Version=='9.69' or data.Version=='9.70' or data.Version=='9.71' or data.Version=='9.72' or data.Version=='9.73' or data.Version=='9.74' or data.Version=='9.75' or data.Version=='9.76' or data.Version=='9.77' or data.Version=='9.78' or data.Version=='9.79' or data.Version=='9.80' or data.Version=='9.81' or data.Version=='9.82' or data.Version=='9.83' then hasV65Preferences=true end
+    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' or data.Version=='9.67' or data.Version=='9.68' or data.Version=='9.69' or data.Version=='9.70' or data.Version=='9.71' or data.Version=='9.72' or data.Version=='9.73' or data.Version=='9.74' or data.Version=='9.75' or data.Version=='9.76' or data.Version=='9.77' or data.Version=='9.78' or data.Version=='9.79' or data.Version=='9.80' or data.Version=='9.81' or data.Version=='9.82' or data.Version=='9.83' or data.Version=='9.84' then hasV65Preferences=true end
     for _,key in ipairs(savedKeys) do
         local value=data[key]
         if key=='DiveLead' then
@@ -86,7 +86,7 @@ C.Main=true
 C.Practice=true
 C.SteerDive=true
 local function saveSettings()
-    local data={Version='9.83',UI={}}
+    local data={Version='9.84',UI={}}
     for _,key in ipairs(savedKeys) do data[key]=C[key] end
     for _,key in ipairs({'IconX','IconY','PanelX','PanelY','Hue','Saturation','Brightness','Opacity','MenuScale','MenuKey','LookKey'}) do
         data.UI[key]=uiPrefs[key]
@@ -399,6 +399,225 @@ do
         task.spawn(function() scanWater(generation) end)
     end
 
+
+    -- Decor Cleaner: identificacoes do inventario VolleyBomb_FPS_Objetos
+    -- e do antigo FPS Turbo v9.7, com restauracao integral.
+    -- Nunca destroi, desparenta ou altera propriedades de colisao.
+    local decoration={
+        Active=false,Generation=0,
+        Roots=setmetatable({},{__mode='k'}),
+        Scanned=setmetatable({},{__mode='k'}),
+        Originals={},Connections={},HiddenCount=0
+    }
+    local decorPatterns={
+        'leaderboard','leader board','topwins','topplayers','topdonat',
+        'rankboard','rankings','statboard','trophy',
+        'spinwheel','luckywheel','prizewheel','roulette','roleta',
+        'eventnpc','shopnpc','questgiver','merchant','vendor',
+        'shopstand','packstand','skillpack','packstand',
+        'palmtree','pinetree','foliage','vegetation','shrub',
+        'decorative','decoration','grassdecor','flowerbed',
+        'hay bay','haybay','statue','furniture'
+    }
+    local decorExact={
+        ['bountynpc']=true,['hay bay']=true,['haybay']=true,
+        ['tree']=true,['trees']=true,['bush']=true,['bushes']=true,
+        ['plant']=true,['plants']=true,['palm']=true,
+        ['leaves']=true,['branch']=true,['branches']=true,
+        ['flower']=true,['flowers']=true,['bench']=true,
+        ['crate']=true,['crates']=true,['vegetation']=true,
+        ['deco']=true,['decor']=true,['props']=true
+    }
+    local decorCritical={
+        'arena','court','practice','ranked','match','queue',
+        'teleport','portal','spawn','trigger','collider','hitbox',
+        'collision','floor','ground','platform','bridge','stairs',
+        'net','wall','fence','ball','volley','serve','goal','score',
+        'indicator','projectile','magnet','tornado','skill',
+        'ability','effect','vfx','camera','checkpoint'
+    }
+    local function decorName(inst)
+        local name=inst.Name:lower()
+        if decorExact[name] then return true end
+        for _,word in ipairs(decorPatterns) do
+            if name:find(word,1,true) then return true end
+        end
+        return name:match('^tree%d+$')~=nil
+            or name:match('^bush%d+$')~=nil
+            or name:match('^palm%d+$')~=nil
+    end
+    local function decorRootEligible(inst)
+        if not inst or not inst.Parent
+            or not (inst:IsA('Model') or inst:IsA('Folder')
+                or inst:IsA('BasePart'))
+            or inst:IsDescendantOf(folder)
+            or not inst:IsDescendantOf(W)
+            or not decorName(inst) then return false end
+        if inst:IsA('BasePart') and not inst.Anchored then
+            return false
+        end
+        if inst:IsA('Model') and P:GetPlayerFromCharacter(inst) then
+            return false
+        end
+        local parent=inst.Parent
+        local context=parent==W
+        local current=parent
+        while current and current~=W do
+            local name=current.Name:lower()
+            if hasWord(name,decorCritical) then return false end
+            if name=='map' or name=='gameobjects' or name=='lobby'
+                or name=='hub' or name=='scenery' or name=='decorations'
+                or name=='trees' or name=='island' or name=='props' then
+                context=true
+            end
+            if current:IsA('Model')
+                and P:GetPlayerFromCharacter(current) then return false end
+            current=current.Parent
+        end
+        return context
+    end
+    local function decorFindRoot(inst)
+        local node=inst
+        while node and node~=W do
+            if decoration.Roots[node] then return node end
+            if decorRootEligible(node) then
+                decoration.Roots[node]=true
+                return node
+            end
+            node=node.Parent
+        end
+        return nil
+    end
+    local function decorChange(inst,property,value)
+        if not inst or not inst.Parent then return end
+        local ok,previous=pcall(function() return inst[property] end)
+        if not ok or previous==value then return end
+        if pcall(function() inst[property]=value end) then
+            local props=decoration.Originals[inst]
+            if not props then
+                props={}
+                decoration.Originals[inst]=props
+            end
+            if not props[property] then
+                props[property]={Previous=previous,Applied=value}
+            end
+        end
+    end
+    local function decorHideVisual(inst)
+        if not decoration.Active or not inst or not inst.Parent then return end
+        if inst:IsA('BasePart') then
+            decorChange(inst,'LocalTransparencyModifier',1)
+            decorChange(inst,'CastShadow',false)
+        elseif inst:IsA('Decal') or inst:IsA('Texture') then
+            decorChange(inst,'Transparency',1)
+        elseif inst:IsA('ParticleEmitter') or inst:IsA('Beam')
+            or inst:IsA('Trail') or inst:IsA('PointLight')
+            or inst:IsA('SpotLight') or inst:IsA('SurfaceLight')
+            or inst:IsA('Highlight') or inst:IsA('Fire')
+            or inst:IsA('Smoke') or inst:IsA('Sparkles')
+            or inst:IsA('SurfaceGui') or inst:IsA('BillboardGui') then
+            decorChange(inst,'Enabled',false)
+        end
+    end
+    local function decorHideGroup(root,generation)
+        if not decoration.Active or decoration.Generation~=generation then
+            return
+        end
+        if decoration.Scanned[root]==generation then return end
+        decoration.Scanned[root]=generation
+        local stack={root}
+        local processed=0
+        while #stack>0 do
+            if not decoration.Active
+                or decoration.Generation~=generation then return end
+            local inst=table.remove(stack)
+            if inst and inst.Parent then
+                decorHideVisual(inst)
+                for _,child in ipairs(inst:GetChildren()) do
+                    stack[#stack+1]=child
+                end
+            end
+            processed=processed+1
+            if processed%48==0 then task.wait() end
+        end
+    end
+    local function decorScan(generation)
+        local stack=W:GetChildren()
+        local count=0
+        while #stack>0 do
+            if not decoration.Active
+                or decoration.Generation~=generation then return end
+            local inst=table.remove(stack)
+            if inst and inst.Parent and inst~=folder
+                and not inst:IsA('Terrain')
+                and not (inst:IsA('Model')
+                and P:GetPlayerFromCharacter(inst)) then
+                if decorRootEligible(inst) then
+                    decoration.Roots[inst]=true
+                    decorHideGroup(inst,generation)
+                else
+                    -- Nunca explorar modelos com Humanoid desconhecidos:
+                    -- apenas BountyNpc e NPCs explicitamente decorativos.
+                    local npc=inst:IsA('Model')
+                        and inst:FindFirstChildOfClass('Humanoid')
+                    if not npc then
+                        for _,child in ipairs(inst:GetChildren()) do
+                            stack[#stack+1]=child
+                        end
+                    end
+                end
+            end
+            count=count+1
+            if count%48==0 then task.wait() end
+        end
+    end
+    function decoration.Set(enabled)
+        enabled=enabled==true
+        if decoration.Active==enabled then return end
+        decoration.Generation=decoration.Generation+1
+        decoration.Active=enabled
+        optimizer.DecorActive=enabled
+        if not enabled then
+            for _,link in ipairs(decoration.Connections) do
+                pcall(function() link:Disconnect() end)
+            end
+            table.clear(decoration.Connections)
+            for inst,props in pairs(decoration.Originals) do
+                if inst and inst.Parent then
+                    for prop,record in pairs(props) do
+                        pcall(function()
+                            if inst[prop]==record.Applied then
+                                inst[prop]=record.Previous
+                            end
+                        end)
+                    end
+                end
+            end
+            table.clear(decoration.Originals)
+            return
+        end
+        local generation=decoration.Generation
+        -- Aplica imediatamente nos modelos ja classificados.
+        for root in pairs(decoration.Roots) do
+            if root and root.Parent then
+                task.spawn(function() decorHideGroup(root,generation) end)
+            end
+        end
+        decoration.Connections[#decoration.Connections+1]=
+            W.DescendantAdded:Connect(function(inst)
+                if not decoration.Active or decoration.Generation~=generation then
+                    return
+                end
+                local root=decorFindRoot(inst)
+                if not root then return end
+                if root==inst then
+                    task.spawn(function() decorHideGroup(root,generation) end)
+                else
+                    decorHideVisual(inst)
+                end
+            end)
+        task.spawn(function() decorScan(generation) end)
+    end
     -- Render Cull v1: reduz o que e desenhado, sem alterar streaming real.
     -- 70 studs; atualizacao em lotes. Protege objetos de gameplay.
     local render={
@@ -420,6 +639,8 @@ do
         if not inst or not inst.Parent or not inst:IsA('BasePart')
             or not inst.Anchored or inst:IsDescendantOf(folder)
             or not inst:IsDescendantOf(W) then return false end
+        -- Evita que o culler restaure uma decoracao escondida.
+        if decorFindRoot(inst) then return false end
         local node=inst
         while node and node~=W do
             if hasWord(node.Name:lower(),renderProtected) then return false end
@@ -601,8 +822,9 @@ do
         end)
     end
     function optimizer.Sync(mode)
-        -- Agua e Render Cull permanecem ligados em todas as arenas.
-        -- A simplificacao pesada e exclusiva do lobby.
+        -- Decor, agua e renderizacao continuam em todas as arenas.
+        -- Materiais/sombras gerais so sao simplificados no lobby.
+        decoration.Set(C.Optimizer)
         water.Set(C.Optimizer)
         render.Set(C.Optimizer)
         local now=os.clock()
@@ -620,6 +842,7 @@ do
     function optimizer.Shutdown()
         render.Set(false)
         water.Set(false)
+        decoration.Set(false)
         optimizer.Set(false)
     end
 end
@@ -3020,7 +3243,7 @@ do
     nav('Principal',95)
     nav('Visual',137)
     nav('Extra',179)
-    txt(side,'v9.83',17,436,110,18,9,muted)
+    txt(side,'v9.84',17,436,110,18,9,muted)
     txt(panel,'VOLLEYBOMB',181,448,170,18,9,muted)
     local menuFooter=txt(panel,'F8',626,448,42,18,9,accent,true)
     accentBind(menuFooter,'TextColor3')
@@ -3364,7 +3587,7 @@ do
     local function refreshOptimizer()
         optimizerButton.Text=not C.Optimizer and 'OFF'
             or (optimizer.Active and 'ON'
-            or (optimizer.RenderActive and 'R+AGUA' or 'PAUSA'))
+            or (optimizer.DecorActive and 'R+DEC' or 'PAUSA'))
         optimizerButton.TextColor3=C.Optimizer and accent or muted
     end
     optimizer.OnChange=refreshOptimizer
@@ -3585,19 +3808,19 @@ end
 links[#links+1]=exitButton.MouseButton1Click:Connect(function()
     stop('close')
 end)
-env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.83'}
-print('[VolleyBomb v9.83] Menu carregado. Config: '..saveLocation)
+env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.84'}
+print('[VolleyBomb v9.84] Menu carregado. Config: '..saveLocation)
 ]=]
 
 local RUNNER = [==[return function(expectedUniverse, core, runner)
     if not game:IsLoaded() then game.Loaded:Wait() end
     local universe = game.GameId
     if type(universe) ~= 'number' or universe == 0 then
-        warn('[VolleyBomb v9.83] Nao foi possivel reconhecer o universo do jogo.')
+        warn('[VolleyBomb v9.84] Nao foi possivel reconhecer o universo do jogo.')
         return
     end
     if expectedUniverse and expectedUniverse ~= universe then
-        warn('[VolleyBomb v9.83] Outro jogo detectado. Autoexecucao ignorada.')
+        warn('[VolleyBomb v9.84] Outro jogo detectado. Autoexecucao ignorada.')
         return
     end
     local replicated = game:GetService('ReplicatedStorage')
@@ -3608,7 +3831,7 @@ local RUNNER = [==[return function(expectedUniverse, core, runner)
     local ballState = net and (net:FindFirstChild('RE/BallState')
         or net:WaitForChild('RE/BallState', 25))
     if not ballState or not ballState:IsA('RemoteEvent') then
-        warn('[VolleyBomb v9.83] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
+        warn('[VolleyBomb v9.84] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
         return
     end
     local environ = _G
@@ -3654,32 +3877,32 @@ local RUNNER = [==[return function(expectedUniverse, core, runner)
     end
     local compiled,err=loadstring(core)
     if not compiled then
-        warn('[VolleyBomb v9.83] Erro ao ler codigo principal: '..tostring(err))
+        warn('[VolleyBomb v9.84] Erro ao ler codigo principal: '..tostring(err))
         return
     end
     local ok,runtimeErr=pcall(compiled)
     if not ok then
-        warn('[VolleyBomb v9.83] Erro na execucao: '..tostring(runtimeErr))
+        warn('[VolleyBomb v9.84] Erro na execucao: '..tostring(runtimeErr))
         return
     end
     local current=environ.VolleyBombLanding
-    if type(current)~='table' or current.Version~='9.83' then return end
+    if type(current)~='table' or current.Version~='9.84' then return end
     current.CancelTeleport=function()
         local success,message=clearQueuedTeleports()
         if success then
-            print('[VolleyBomb v9.83] X: Auto-inicio desligado e fila de teleportes limpa.')
+            print('[VolleyBomb v9.84] X: Auto-inicio desligado e fila de teleportes limpa.')
         else
-            warn('[VolleyBomb v9.83] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
+            warn('[VolleyBomb v9.84] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
         end
         return success
     end
     local cleared,why=clearQueuedTeleports()
     if not cleared then
-        warn('[VolleyBomb v9.83] Nao deu para limpar copias antigas: '..tostring(why))
+        warn('[VolleyBomb v9.84] Nao deu para limpar copias antigas: '..tostring(why))
     end
     local queue=getTeleportQueue()
     if not queue then
-        warn('[VolleyBomb v9.83] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
+        warn('[VolleyBomb v9.84] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
         return
     end
     local queuedCode=string.format([=[
@@ -3688,28 +3911,28 @@ local core = %q
 local runner = %q
 local compiler, errorMessage = loadstring(runner)
 if not compiler then
-    warn('[VolleyBomb v9.83] Erro no auto-inicio: '..tostring(errorMessage))
+    warn('[VolleyBomb v9.84] Erro no auto-inicio: '..tostring(errorMessage))
 else
     local success, launch = pcall(compiler)
     if success and type(launch)=='function' then
         launch(expectedUniverse, core, runner)
     else
-        warn('[VolleyBomb v9.83] Auto-inicio indisponivel: '..tostring(launch))
+        warn('[VolleyBomb v9.84] Auto-inicio indisponivel: '..tostring(launch))
     end
 end
 ]=], universe, core, runner)
     local registered,queueErr=pcall(queue,queuedCode)
     if registered then
         environ.VolleyBombLandingTeleportQueued=
-            tostring(universe)..'/'..tostring(game.JobId)..'/v9.83'
-        print('[VolleyBomb v9.83] Auto-inicio preparado. X cancela o proximo servidor.')
+            tostring(universe)..'/'..tostring(game.JobId)..'/v9.84'
+        print('[VolleyBomb v9.84] Auto-inicio preparado. X cancela o proximo servidor.')
     else
-        warn('[VolleyBomb v9.83] Falha ao preparar proximo servidor: '..tostring(queueErr))
+        warn('[VolleyBomb v9.84] Falha ao preparar proximo servidor: '..tostring(queueErr))
     end
 end
 ]==]
 
 local compiled,err=loadstring(RUNNER)
-if not compiled then error('[VolleyBomb v9.83] Erro de inicializacao: '..tostring(err)) end
+if not compiled then error('[VolleyBomb v9.84] Erro de inicializacao: '..tostring(err)) end
 local start=compiled()
 start(nil,CORE,RUNNER)
