@@ -2191,13 +2191,14 @@ do
         record.startedMs=math.floor((now-current.Start)*1000+0.5)
         local animation=track.Animation
         record.animationId=animation and animation.AnimationId or nil
+        local startAt=current.Start
         pcall(function()
             track.Stopped:Once(function()
                 if current and current.animation then
                     current.animation.stoppedMs=
                         math.floor((os.clock()-now)*1000+0.5)
                     current.animation.elapsedFromE=
-                        math.floor((os.clock()-current.Start)*1000+0.5)
+                        math.floor((os.clock()-startAt)*1000+0.5)
                 end
             end)
         end)
@@ -2216,15 +2217,18 @@ do
         if #analyzer.Pre>8 then table.remove(analyzer.Pre,1) end
         local current=analyzer.Current
         if not current then return end
-        sample.t=math.floor((now-current.Start)*1000+0.5)
-        current.samples[#current.samples+1]=sample
-        if sample.d3 then
-            current.closest3D=math.min(current.closest3D or math.huge,sample.d3)
-            current.closest2D=math.min(current.closest2D or math.huge,sample.d2)
+        -- A amostra do historico precisa continuar com tempo absoluto.
+        -- Somente a copia do dive usa milissegundos relativos ao E.
+        local relative=table.clone(sample)
+        relative.t=math.floor((now-current.Start)*1000+0.5)
+        current.samples[#current.samples+1]=relative
+        if relative.d3 then
+            current.closest3D=math.min(current.closest3D or math.huge,relative.d3)
+            current.closest2D=math.min(current.closest2D or math.huge,relative.d2)
         end
         local count=#current.samples
         if count>=2 then
-            local a,b=current.samples[count-1],sample
+            local a,b=current.samples[count-1],relative
             if a.p and b.p then
                 local dx,dy,dz=b.p[1]-a.p[1],b.p[2]-a.p[2],b.p[3]-a.p[3]
                 current.travel=(current.travel or 0)+math.sqrt(dx*dx+dy*dy+dz*dz)
