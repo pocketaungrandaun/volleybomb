@@ -1,4 +1,4 @@
--- VolleyBomb Mini Tools v1.0
+-- VolleyBomb Mini Tools v1.1
 -- Script independente; nao altera o VolleyBombLanding.lua.
 -- F7 abre/fecha o menu. X desliga tudo.
 
@@ -68,7 +68,7 @@ local function stop()
         env.VolleyBombMiniTools=nil
     end
 end
-env.VolleyBombMiniTools={Stop=stop,Version="1.0"}
+env.VolleyBombMiniTools={Stop=stop,Version="1.1"}
 
 screen=new("ScreenGui",{
     Name="VolleyBombMiniTools",ResetOnSpawn=false,
@@ -209,20 +209,14 @@ local function bump()
     return false
 end
 
--- O rematch so clica em botoes de REVANCHE/JOGAR NOVAMENTE.
--- Nao inventa RemoteEvents e nao aperta Play ou Ranked no lobby.
+-- Clica SOMENTE no botao REMATCH ao fim da rankeada.
+-- Nao clica Back to Main, Requeue nem outras opcoes.
 local function normalized(value)
     return string.lower(tostring(value or "")):gsub("[%s%p_]","")
 end
 local function isRematchText(value)
-    local s=normalized(value)
-    return s:find("rematch",1,true)~=nil
-        or s:find("revanche",1,true)~=nil
-        or s:find("playagain",1,true)~=nil
-        or s:find("jogarnovamente",1,true)~=nil
-        or s:find("jogardenovo",1,true)~=nil
-        or s:find("requeue",1,true)~=nil
-        or s:find("queueagain",1,true)~=nil
+    -- Correspondencia exata. Nunca acionar Back to Main ou Requeue.
+    return normalized(value)=="rematch"
 end
 local function visible(item)
     if item.AbsoluteSize.X<8 or item.AbsoluteSize.Y<8 then return false end
