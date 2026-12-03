@@ -2775,6 +2775,24 @@ local nextMotionPoll=0
 local nextDivePoll=0
 local nextHoldPoll=0
 local nextPulsePoll=0
+local function indicatorHasBall()
+    if not C.Indicator then return false end
+    local serverNow=W:GetServerTimeNow()
+    for _,arena in ipairs({'Main','Practice'}) do
+        local state=states[arena]
+        if state and state.Raw and not state.Raw.Dead then
+            local finish=state.EndTime
+            local rawEnd=state.RawEndTime
+            if (type(finish)=='number' and finish~=math.huge
+                and finish>=serverNow-0.12)
+                or (state.AbilitySpecial and type(rawEnd)=='number'
+                    and rawEnd~=math.huge and rawEnd>=serverNow-0.4) then
+                return true
+            end
+        end
+    end
+    return false
+end
 links[#links+1]=Run.Heartbeat:Connect(function()
     if stopped then return end
     local now=os.clock()
@@ -2805,8 +2823,10 @@ links[#links+1]=Run.Heartbeat:Connect(function()
     if now>=(liveTracks.Main.NextMarkerUpdate or 0) then
         local visibleMarker=markers.Main.Visible or markers.Practice.Visible
         local watchIndicator=C.Indicator or visibleMarker
+        local markerHot=visibleMarker or indicatorHasBall()
+        -- ~28 Hz com bola em jogo; ~3 Hz no lobby sem bola.
         liveTracks.Main.NextMarkerUpdate=now+
-            (watchIndicator and 0.035 or 0.18)
+            (markerHot and 0.035 or 0.30)
         if watchIndicator then updateMarkers() end
     end
     if now>=nextDivePoll then
