@@ -1,268 +1,311 @@
--- Mog Optimizer V1 - reversible cosmetic-only settings.
-local Workspace = game:GetService("Workspace")
-local Lighting = game:GetService("Lighting")
-local RunService = game:GetService("RunService")
+-- Mog Optimizer V2 | Minimal map (client visuals only)
+local W = game:GetService("Workspace")
+local L = game:GetService("Lighting")
 local UIS = game:GetService("UserInputService")
+local RS = game:GetService("RunService")
 local Stats = game:GetService("Stats")
-local Players = game:GetService("Players")
+local Http = game:GetService("HttpService")
 if game.PlaceId ~= 114734437066467 then
-    warn("[Mog Optimizer] Unsupported place; no changes made.")
+    warn("[Mog] Unsupported place")
     return
 end
-
 local env = type(getgenv) == "function" and getgenv() or _G
 local old = env.MogOptimizer
-if type(old) == "table" and type(old.Stop) == "function" then
-    old.Stop()
-end
+if type(old) == "table" and type(old.Stop) == "function" then old.Stop() end
 
 local config = {
-    HideDecorativeTreeParts = true,
-    DisableCityStreetLights = true,
-    DisableSubwayLights = false,
-    DisableCityBloomAndRays = true,
-    SimplifyWater = true,
+    HideCityBuildings = true,
+    HideCityProps = true,
+    HideTrees = true,
+    HideDecorativeCliffs = true,
+    DisableStreetLights = true,
+    ProtectInteractionRadius = 24,
+    KeepVisibleCollision = true,
     ToggleKey = Enum.KeyCode.F8,
 }
 local state = {Config = config}
 env.MogOptimizer = state
-local active, stopped, busy, initialized = true, false, false, false
+local active, stopped, running, dirty = false, false, false, false
 local generation = 0
+local original = setmetatable({}, {__mode = "k"})
 local connections = {}
-local originals = setmetatable({}, {__mode = "k"})
 local counts = {}
-local pending = {}
-local queued = setmetatable({}, {__mode = "k"})
-local worker = false
-
+local before, after
 local function change(obj, prop, value, category)
-    if not active or stopped then return end
     local ok, current = pcall(function() return obj[prop] end)
     if not ok or current == value then return end
-    local record = originals[obj]
-    if record and record[prop] then return end
-    local success = pcall(function() obj[prop] = value end)
-    if success then
-        if not record then record = {}; originals[obj] = record end
-        record[prop] = {before = current, applied = value}
+    local saved = original[obj]
+    if not saved then saved = {}; original[obj] = saved end
+    if not saved[prop] then saved[prop] = {old = current, new = value} end
+    if pcall(function() obj[prop] = value end) then
         counts[category] = (counts[category] or 0) + 1
     end
 end
-
-local function mapRegion(obj)
-    local a = obj
-    while a and a.Parent and a.Parent ~= Workspace do
-        local parent = a.Parent
-        local city = parent.Parent
-        if city and city.Name == "USJP_City" and city.Parent == Workspace
-            and (parent.Name == "UnitedStates" or parent.Name == "Japan") then
-            return a.Name
-        end
-        a = parent
+local function restoreOne(obj)
+    local saved = original[obj]
+    if not saved then return end
+    for prop, v in pairs(saved) do
+        pcall(function() if obj[prop] == v.new then obj[prop] = v.old end end)
     end
-    return nil
+    original[obj] = nil
 end
-
-local function treeDecoration(obj)
-    if obj.ClassName ~= "Part" and obj.ClassName ~= "MeshPart" then return false end
-    if not obj.Anchored or obj.CanCollide or obj.CanQuery or obj.CanTouch then return false end
-    if obj.Transparency >= 1 then return false end
-    -- Only completely isolated geometry, never prompts, emitters or attachments.
-    if #obj:GetChildren() ~= 0 then return false end
-    local a = obj.Parent
-    while a and a ~= Workspace do
-        if a.Name:match("^StreetTree_%d+$") and a:IsA("Model") then
-            return true
-        end
-        a = a.Parent
+local function restore()
+    for obj in pairs(original) do restoreOne(obj) end
+    counts = {}
+end
+local function isInteractive(o)
+    return o:IsA("ProximityPrompt") or o:IsA("ClickDetector") or
+        o:IsA("TouchTransmitter") or o:IsA("Humanoid") or
+        o:IsA("Seat") or o:IsA("VehicleSeat") or o:IsA("SpawnLocation") or
+        o:IsA("Tool") or o:IsA("DragDetector")
+end
+local useful = {"gym", "milk", "store", "shop", "quest", "npc", "vendor", "vending",
+    "station", "portal", "teleport", "arena", "dungeon", "raid", "altar",
+    "thrift", "gacha", "hammer", "training", "interact", "door", "seat",
+    "checkpoint", "spawn", "kiosk", "marker", "waypoint", "entrance", "stair",
+    "ladder", "floor", "ground", "sidewalk", "road", "asphalt", "curb", "walkway"}
+local function namedUseful(s)
+    s = string.lower(s)
+    -- Imported generic city materials can contain 'GlassShop' etc.; only protect
+    -- meaningful container names, not material labels of imported meshes.
+    if s:match("^[bfptg]_%-?%d") then return false end
+    for _, word in ipairs(useful) do
+        if string.find(s, word, 1, true) then return true end
     end
     return false
 end
-
-local function inspect(obj)
-    if not active or stopped or not obj.Parent then return end
-    if obj.Parent == Lighting then
-        if config.DisableCityBloomAndRays and
-            ((obj.Name == "CityBloom" and obj:IsA("BloomEffect")) or
-            (obj.Name == "CitySunRays" and obj:IsA("SunRaysEffect"))) then
-            change(obj, "Enabled", false, "postEffects")
-        end
-        return
-    end
-    if obj:IsA("Terrain") and obj.Parent == Workspace then
-        if config.SimplifyWater then
-            change(obj, "WaterWaveSize", 0, "waterSettings")
-            change(obj, "WaterWaveSpeed", 0, "waterSettings")
-            change(obj, "WaterReflectance", 0, "waterSettings")
-            change(obj, "Decoration", false, "terrainSettings")
-        end
-        return
-    end
-    if not (obj:IsA("BasePart") or obj:IsA("Light")) then return end
-    local region = mapRegion(obj)
-    if not region then return end
-    if region == "Trees" and config.HideDecorativeTreeParts and treeDecoration(obj) then
-        change(obj, "LocalTransparencyModifier", 1, "treeDecorations")
-    elseif obj:IsA("Light") and ((region == "Lights_v20" and config.DisableCityStreetLights)
-        or (region == "Subway34th" and config.DisableSubwayLights)) then
-        change(obj, "Enabled", false, "cityLights")
+local function position(o)
+    if o:IsA("Attachment") then return o.WorldPosition end
+    if o:IsA("BasePart") then return o.Position end
+    if o:IsA("Model") then
+        local p = o.PrimaryPart or o:FindFirstChildWhichIsA("BasePart", true)
+        return p and p.Position
     end
 end
-
-local function enqueue(obj)
-    if not active or stopped or queued[obj] then return end
-    queued[obj] = true
-    pending[#pending + 1] = obj
-    if worker then return end
-    worker = true
-    task.defer(function()
-        while active and not stopped and #pending > 0 do
-            local deadline = os.clock() + 0.002
-            repeat
-                local item = table.remove(pending)
-                if item then
-                    queued[item] = nil
-                    pcall(inspect, item)
+local function roots()
+    local out = {}
+    local city = W:FindFirstChild("USJP_City")
+    if city then
+        for _, name in ipairs({"UnitedStates","Japan"}) do
+            local country = city:FindFirstChild(name)
+            if country then
+                for _, o in ipairs(country:GetChildren()) do
+                    local kind
+                    if o.Name:match("^City_%d+$") then kind = "city"
+                    elseif o.Name == "Trees" then kind = "tree"
+                    elseif o.Name == "Cliffs" then kind = "cliff"
+                    elseif o.Name == "Lights_v20" then kind = "light" end
+                    if kind then out[#out+1] = {obj=o,kind=kind} end
                 end
-            until #pending == 0 or os.clock() >= deadline
-            if #pending > 0 then task.wait() end
+            end
         end
-        worker = false
+    end
+    for _, o in ipairs(W:GetChildren()) do
+        if o.Name:match("^StreetTree_%d+$") then out[#out+1] = {obj=o,kind="tree"} end
+    end
+    -- v2 map/Arena/Systems, QuestWorld, MogHallwayMap, NPCs and unknown
+    -- map sections are intentionally left untouched.
+    return out
+end
+
+local function sweep(token)
+    local function valid() return active and not stopped and token == generation end
+    local deadline = os.clock() + 0.003
+    local function yieldIfNeeded()
+        if os.clock() >= deadline then task.wait(); deadline = os.clock() + 0.003 end
+        return valid()
+    end
+    local targets = roots()
+    local points, protected = {}, {}
+    local function protectPoint(p)
+        if p then points[#points+1] = p end
+    end
+    local quest = W:FindFirstChild("QuestWorld")
+    if quest then
+        for _, n in ipairs({"GymDoorSpot","MilkBarSpot","KevinKiosk","GarySpot","MorphSpot","TrendSpot","UVGangSpot"}) do
+            local o = quest:FindFirstChild(n)
+            if o then protectPoint(position(o)) end
+        end
+        local waypoints = quest:FindFirstChild("Waypoints")
+        if waypoints then
+            for _, o in ipairs(waypoints:GetChildren()) do protectPoint(position(o)) end
+        end
+    end
+    local function gather(root)
+        local stack = {root}
+        while #stack > 0 do
+            if not yieldIfNeeded() then return false end
+            local o = table.remove(stack)
+            if o.Parent then
+                if isInteractive(o) or (o ~= root and namedUseful(o.Name) and (o:IsA("Model") or o:IsA("Folder"))) then
+                    local a = o
+                    local p
+                    while a and a ~= root do
+                        protected[a] = true
+                        p = p or position(a)
+                        if a:IsA("Model") then break end
+                        a = a.Parent
+                    end
+                    protectPoint(p)
+                end
+                for _, c in ipairs(o:GetChildren()) do stack[#stack+1] = c end
+            end
+        end
+        return true
+    end
+    for _, t in ipairs(targets) do if not gather(t.obj) then return end end
+    local function nearInteraction(o)
+        local radius = config.ProtectInteractionRadius
+        local half = o.Size * 0.5
+        for _, p in ipairs(points) do
+            local v = o.CFrame:PointToObjectSpace(p)
+            local dx = math.max(math.abs(v.X) - half.X, 0)
+            local dy = math.max(math.abs(v.Y) - half.Y, 0)
+            local dz = math.max(math.abs(v.Z) - half.Z, 0)
+            if dx*dx + dy*dy + dz*dz <= radius*radius then return true end
+        end
+        return false
+    end
+    local function hasProtectedAncestor(o, root)
+        local a = o
+        while a and a ~= root do
+            if protected[a] or namedUseful(a.Name) or a:IsA("Tool") then return true end
+            a = a.Parent
+        end
+        return false
+    end
+    local hiddenNow = 0
+    local seen = {}
+    for _, t in ipairs(targets) do
+        local stack = {t.obj}
+        while #stack > 0 do
+            if not yieldIfNeeded() then return end
+            local o = table.remove(stack)
+            if o.Parent then
+                local hide = false
+                local cat = t.kind
+                if o:IsA("BasePart") and not o:IsA("Terrain") and o.Anchored and
+                    not o:IsA("Seat") and not o:IsA("VehicleSeat") and not o:IsA("SpawnLocation") and
+                    not hasProtectedAncestor(o,t.obj) then
+                    local n = o.Name
+                    if cat == "city" then
+                        if config.HideCityBuildings and (n:match("^B_") or n:match("^F_")) then hide = true
+                        elseif config.HideCityProps and (n:match("^P_") or n:match("^T_")) then hide = true end
+                    elseif cat == "tree" then hide = config.HideTrees
+                    elseif cat == "cliff" then hide = config.HideDecorativeCliffs end
+                    if o.Transparency >= 1 or (config.KeepVisibleCollision and o.CanCollide) or nearInteraction(o) then hide = false end
+                    if hide then
+                        change(o,"LocalTransparencyModifier",1,cat)
+                        if o.LocalTransparencyModifier == 1 then
+                            seen[o] = true
+                            hiddenNow += 1
+                            for _, child in ipairs(o:GetChildren()) do
+                                if child:IsA("Decal") or child:IsA("Texture") then
+                                    change(child,"Transparency",1,"textures")
+                                    seen[child] = true
+                                end
+                            end
+                        end
+                    end
+                elseif o:IsA("Light") and cat == "light" and config.DisableStreetLights and not hasProtectedAncestor(o,t.obj) then
+                    change(o,"Enabled",false,"lights")
+                    seen[o] = true
+                end
+                for _, c in ipairs(o:GetChildren()) do stack[#stack+1] = c end
+            end
+        end
+    end
+    if not valid() then return end
+    for _, o in ipairs(L:GetChildren()) do
+        if (o.Name == "CityBloom" and o:IsA("BloomEffect")) or (o.Name == "CitySunRays" and o:IsA("SunRaysEffect")) then
+            change(o,"Enabled",false,"post")
+            seen[o] = true
+        end
+    end
+    -- If a new interaction was streamed in, restore newly protected geometry.
+    for o in pairs(original) do
+        if not seen[o] then restoreOne(o) end
+        if not yieldIfNeeded() then return end
+    end
+    state.HiddenParts = hiddenNow
+    print(("[Mog V2] Hidden map parts: %d | protected points: %d"):format(hiddenNow,#points))
+end
+
+local function schedule()
+    dirty = true
+    if running or not active or stopped then return end
+    running = true
+    local token = generation
+    task.spawn(function()
+        repeat
+            dirty = false
+            sweep(token)
+            if dirty and active and token == generation then task.wait(1) end
+        until not dirty or not active or stopped or token ~= generation
+        running = false
+        if dirty and active and not stopped then schedule() end
     end)
 end
-
-local function scan(token)
-    local roots = {}
-    local city = Workspace:FindFirstChild("USJP_City")
-    if city then
-        for _, countryName in ipairs({"UnitedStates", "Japan"}) do
-            local country = city:FindFirstChild(countryName)
-            if country then
-                for _, name in ipairs({"Trees", "Lights_v20", "Subway34th"}) do
-                    if name ~= "Subway34th" or config.DisableSubwayLights then
-                        local root = country:FindFirstChild(name)
-                        if root then roots[#roots + 1] = root end
-                    end
-                end
-            end
-        end
-    end
-    for _, obj in ipairs(Lighting:GetChildren()) do inspect(obj) end
-    local terrain = Workspace:FindFirstChildOfClass("Terrain")
-    if terrain then inspect(terrain) end
-    local deadline = os.clock() + 0.002
-    while #roots > 0 and active and not stopped and generation == token do
-        local obj = table.remove(roots)
-        pcall(inspect, obj)
-        for _, child in ipairs(obj:GetChildren()) do roots[#roots + 1] = child end
-        if os.clock() >= deadline then task.wait(); deadline = os.clock() + 0.002 end
-    end
-end
-
-local function restore()
-    for obj, props in pairs(originals) do
-        if obj.Parent then
-            for prop, record in pairs(props) do
-                pcall(function()
-                    if obj[prop] == record.applied then obj[prop] = record.before end
-                end)
-            end
-        end
-    end
-    originals = setmetatable({}, {__mode = "k"})
-    counts = {}
-    pending = {}
-    queued = setmetatable({}, {__mode = "k"})
-end
-
-local function sample(seconds, token)
+local function sample(token)
     local start = os.clock()
-    local frames, sum, worst = 0, 0, 0
-    while os.clock() - start < seconds and not stopped and generation == token do
-        local dt = RunService.RenderStepped:Wait()
+    local frames, total = 0, 0
+    while os.clock()-start < 5 and not stopped and token == generation do
+        total += RS.RenderStepped:Wait()
         frames += 1
-        sum += dt
-        worst = math.max(worst, dt)
     end
-    if stopped or generation ~= token then return nil end
+    if stopped or token ~= generation then return end
     local mem = 0
     pcall(function() mem = Stats:GetTotalMemoryUsageMb() end)
-    return {fps = frames / math.max(sum, 0.001), worstMs = worst * 1000, memoryMB = mem}
+    return {fps=frames/math.max(total,0.001),memoryMB=mem}
 end
-
-local function showCounts()
-    print(string.format("[Mog Optimizer] ON | tree pieces: %d | city lights: %d | post effects: %d | terrain/water: %d",
-        counts.treeDecorations or 0, counts.cityLights or 0, counts.postEffects or 0,
-        (counts.waterSettings or 0) + (counts.terrainSettings or 0)))
-end
-
-function state.SetEnabled(enabled)
+function state.SetEnabled(on)
     if stopped then return end
     generation += 1
-    local token = generation
-    active = enabled == true
-    if not active then
-        restore()
-        busy = false
-        print("[Mog Optimizer] OFF - original visual settings restored.")
-        return
-    end
-    busy = true
-    task.spawn(function()
-        scan(token)
-        if generation == token and not stopped then
-            busy = false
-            showCounts()
-        end
-    end)
+    active = on == true
+    if active then schedule() else dirty=false; restore(); state.HiddenParts=0; print("[Mog V2] OFF") end
 end
-
 function state.Stop()
     if stopped then return end
-    stopped = true
-    active = false
-    generation += 1
-    for _, connection in ipairs(connections) do connection:Disconnect() end
+    stopped=true; active=false; generation+=1; dirty=false
+    for _, c in ipairs(connections) do c:Disconnect() end
     restore()
-    if env.MogOptimizer == state then env.MogOptimizer = nil end
+    if env.MogOptimizer == state then env.MogOptimizer=nil end
 end
-
-connections[#connections + 1] = Workspace.DescendantAdded:Connect(function(obj)
-    if active and initialized and (obj:IsA("BasePart") or obj:IsA("Light")) then
-        local region = mapRegion(obj)
-        if region == "Trees" or region == "Lights_v20" or
-            (region == "Subway34th" and config.DisableSubwayLights) then enqueue(obj) end
-    end
+local function relevant(o)
+    local a=o
+    while a and a.Parent ~= W do a=a.Parent end
+    return a and (a.Name == "USJP_City" or a.Name:match("^StreetTree_%d+$") or a.Name=="QuestWorld")
+end
+local delayed=false
+local function refresh(o)
+    if not active or stopped or delayed then return end
+    if not (o:IsA("BasePart") or o:IsA("Model") or o:IsA("Folder") or isInteractive(o)) then return end
+    if not relevant(o) then return end
+    delayed=true
+    task.delay(2,function()
+        delayed=false
+        if active and not stopped then schedule() end
+    end)
+end
+connections[#connections+1]=W.DescendantAdded:Connect(refresh)
+connections[#connections+1]=W.DescendantRemoving:Connect(refresh)
+connections[#connections+1]=UIS.InputBegan:Connect(function(input, processed)
+    if not processed and input.KeyCode==config.ToggleKey then state.SetEnabled(not active) end
 end)
-connections[#connections + 1] = Lighting.ChildAdded:Connect(function(obj)
-    if initialized then enqueue(obj) end
-end)
-connections[#connections + 1] = UIS.InputBegan:Connect(function(input, processed)
-    if not processed and initialized and input.KeyCode == config.ToggleKey then
-        state.SetEnabled(not active)
-    end
-end)
-
 task.spawn(function()
-    print("[Mog Optimizer] Sampling baseline for 5 seconds. Stay in the same spot.")
-    local token = generation
-    local before = sample(5, token)
+    print("[Mog V2] Measuring original FPS. Stay still for 5 seconds.")
+    local token=generation
+    before=sample(token)
     if not before then return end
-    initialized = true
-    busy = true
-    scan(token)
-    if stopped or generation ~= token then return end
-    busy = false
-    showCounts()
+    state.SetEnabled(true)
+    token=generation
+    while running and not stopped and token==generation do task.wait(0.25) end
+    if stopped or token~=generation then return end
     task.wait(2)
-    local after = sample(5, token)
+    after=sample(token)
     if not after then return end
-    local result = {version = "1.0", before = before, after = after, changed = counts}
-    print(string.format("[Mog Optimizer] FPS %.1f -> %.1f | RAM %.0f -> %.0f MB | worst frame %.1f -> %.1f ms | F8 toggles",
-        before.fps, after.fps, before.memoryMB, after.memoryMB, before.worstMs, after.worstMs))
-    if type(writefile) == "function" then
-        pcall(function()
-            writefile("Mog_Optimizer_Test.json", game:GetService("HttpService"):JSONEncode(result))
-        end)
+    print(("[Mog V2] FPS %.1f -> %.1f | RAM %.0f -> %.0f MB | F8 toggle"):format(before.fps,after.fps,before.memoryMB,after.memoryMB))
+    if type(writefile)=="function" then
+        pcall(function() writefile("Mog_Optimizer_Test.json",Http:JSONEncode({version="2.0",before=before,after=after,hiddenParts=state.HiddenParts,changed=counts})) end)
     end
 end)
