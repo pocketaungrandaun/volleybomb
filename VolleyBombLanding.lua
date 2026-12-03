@@ -1533,6 +1533,9 @@ local function ingestBallState(raw)
         return
     end
     if raw.Dead==true then
+        liveTracks[arena].DivePoint=nil
+        liveTracks[arena].DivePointEnd=nil
+        liveTracks[arena].DiveJumpUntil=nil
         states[arena]={
             Arena=arena,Raw=raw,
             Time=type(raw.Time)=='number' and raw.Time
@@ -1557,6 +1560,9 @@ local function ingestBallState(raw)
         local hasMagnet=raw.Magnet~=nil
         magnetTrack.MagnetActive=hasMagnet
         if hasMagnet or hadMagnet then
+            magnetTrack.DivePoint=nil
+            magnetTrack.DivePointEnd=nil
+            magnetTrack.DiveJumpUntil=nil
             magnetTrack.LastLivePoint=nil
             magnetTrack.LastLiveNormal=nil
             magnetTrack.LastGroundPoint=nil
@@ -1663,6 +1669,38 @@ local function ingestBallState(raw)
         ImpactSpeed=velocity and velocity.Magnitude or 0,
         FallSpeed=velocity and -velocity.Y or 0,Zones=zoneList,
         HadMagnet=raw.Magnet~=nil}
+    -- Uma troca brusca de previsao nao deve redirecionar o E
+    -- durante a reacao do jogador. Registra apenas impactos validos.
+    do
+        local track=liveTracks[arena]
+        local nextState=states[arena]
+        local serverNow=W:GetServerTimeNow()
+        if nextState.Reliable and not nextState.MotionUncertain
+            and nextState.Surface=='floor' and typeof(nextState.Point)=='Vector3'
+            and type(nextState.EndTime)=='number' and nextState.EndTime>=serverNow-0.045 then
+            local previous=track.DivePoint
+            if previous and track.DivePointEnd and track.DivePointEnd>=serverNow-0.10 then
+                local delta=nextState.Point-previous
+                local jump=Vector3.new(delta.X,0,delta.Z).Magnitude
+                local unstable=jump>=5
+                if not unstable and jump>=1.5 then
+                    local root=character()
+                    if root then
+                        local before,beforeDist=horizontal(root.Position,previous)
+                        local after,afterDist=horizontal(root.Position,nextState.Point)
+                        unstable=before~=nil and after~=nil
+                            and math.min(beforeDist,afterDist)<=12
+                            and before:Dot(after)<0.5
+                    end
+                end
+                if unstable then track.DiveJumpUntil=os.clock()+0.14 end
+            else
+                track.DiveJumpUntil=nil
+            end
+            track.DivePoint=nextState.Point
+            track.DivePointEnd=nextState.EndTime
+        end
+    end
     detectMode(true)
     updateMarkers()
 end
@@ -2133,6 +2171,9 @@ local function safeDiveTarget(root)
         return nil,'arena nao reconhecida'
     end
     syncControllerState(arena)
+    if os.clock()<(liveTracks[arena].DiveJumpUntil or -math.huge) then
+        return nil,'previsao instavel',true
+    end
     local s=correctedState and correctedState(arena)
     if not s then return nil,'BallState sem alvo valido em '..arena end
     local entry=ballController and ballController._balls
@@ -2184,8 +2225,9 @@ local function safeDiveTarget(root)
                 local bestDist=math.huge
                 for _,offset in ipairs(offsets) do
                     local candidate=s.Point+offset
-                    local _,candidateDist=horizontal(root.Position,candidate)
-                    if candidateDist and candidateDist>0.01
+                    local candidateDir,candidateDist=horizontal(root.Position,candidate)
+                    if candidateDir and candidateDist>0.01
+                        and candidateDir:Dot(direction)>=0.70
                         and candidateDist<bestDist then
                         bestDist=candidateDist
                         nearMissPoint=candidate
@@ -2224,7 +2266,8 @@ local function safeDiveTarget(root)
     end
     if nearMissPoint then
         local adjustedDir,adjustedDist=horizontal(root.Position,nearMissPoint)
-        if adjustedDir and adjustedDist<=(opponentLanding and 65 or 43) then
+        if adjustedDir and adjustedDir:Dot(direction)>=0.70
+            and adjustedDist<=(opponentLanding and 65 or 43) then
             return s,arena,adjustedDir,adjustedDist,timeLeft,
                 nearMissPoint,opponentLanding
         end
@@ -2584,6 +2627,11 @@ local function beginSmartDive(origin)
     end
     local target,arena,originalDir,dist,timeLeft,nearMissPoint,opponentLanding=safeDiveTarget(root)
     if not target then
+        if originalDir==true then
+            clearDiveHold()
+            lastDecision='E original: previsao instavel'
+            return 'normal'
+        end
         local currentArena=detectMode(true)
         if inputBound and (currentArena=='Main' or currentArena=='Practice') then
             syncControllerState(currentArena)
@@ -3261,7 +3309,7 @@ do
     nav('Principal',95)
     nav('Visual',137)
     nav('Extra',179)
-    txt(side,'v9.90',17,436,110,18,9,muted)
+    txt(side,'v9.91',17,436,110,18,9,muted)
     txt(panel,'VOLLEYBOMB',181,448,170,18,9,muted)
     local menuFooter=txt(panel,'F8',626,448,42,18,9,accent,true)
     accentBind(menuFooter,'TextColor3')
@@ -3830,18 +3878,18 @@ links[#links+1]=exitButton.MouseButton1Click:Connect(function()
     stop('close')
 end)
 env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.90'}
-print('[VolleyBomb v9.90] Menu carregado. Config: '..saveLocation)
+print('[VolleyBomb v9.91] Menu carregado. Config: '..saveLocation)
 ]=]
 
 local RUNNER = [==[return function(expectedUniverse, core, runner)
     if not game:IsLoaded() then game.Loaded:Wait() end
     local universe = game.GameId
     if type(universe) ~= 'number' or universe == 0 then
-        warn('[VolleyBomb v9.90] Nao foi possivel reconhecer o universo do jogo.')
+        warn('[VolleyBomb v9.91] Nao foi possivel reconhecer o universo do jogo.')
         return
     end
     if expectedUniverse and expectedUniverse ~= universe then
-        warn('[VolleyBomb v9.90] Outro jogo detectado. Autoexecucao ignorada.')
+        warn('[VolleyBomb v9.91] Outro jogo detectado. Autoexecucao ignorada.')
         return
     end
     local replicated = game:GetService('ReplicatedStorage')
@@ -3852,7 +3900,7 @@ local RUNNER = [==[return function(expectedUniverse, core, runner)
     local ballState = net and (net:FindFirstChild('RE/BallState')
         or net:WaitForChild('RE/BallState', 25))
     if not ballState or not ballState:IsA('RemoteEvent') then
-        warn('[VolleyBomb v9.90] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
+        warn('[VolleyBomb v9.91] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
         return
     end
     local environ = _G
@@ -3898,12 +3946,12 @@ local RUNNER = [==[return function(expectedUniverse, core, runner)
     end
     local compiled,err=loadstring(core)
     if not compiled then
-        warn('[VolleyBomb v9.90] Erro ao ler codigo principal: '..tostring(err))
+        warn('[VolleyBomb v9.91] Erro ao ler codigo principal: '..tostring(err))
         return
     end
     local ok,runtimeErr=pcall(compiled)
     if not ok then
-        warn('[VolleyBomb v9.90] Erro na execucao: '..tostring(runtimeErr))
+        warn('[VolleyBomb v9.91] Erro na execucao: '..tostring(runtimeErr))
         return
     end
     local current=environ.VolleyBombLanding
@@ -3911,19 +3959,19 @@ local RUNNER = [==[return function(expectedUniverse, core, runner)
     current.CancelTeleport=function()
         local success,message=clearQueuedTeleports()
         if success then
-            print('[VolleyBomb v9.90] X: Auto-inicio desligado e fila de teleportes limpa.')
+            print('[VolleyBomb v9.91] X: Auto-inicio desligado e fila de teleportes limpa.')
         else
-            warn('[VolleyBomb v9.90] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
+            warn('[VolleyBomb v9.91] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
         end
         return success
     end
     local cleared,why=clearQueuedTeleports()
     if not cleared then
-        warn('[VolleyBomb v9.90] Nao deu para limpar copias antigas: '..tostring(why))
+        warn('[VolleyBomb v9.91] Nao deu para limpar copias antigas: '..tostring(why))
     end
     local queue=getTeleportQueue()
     if not queue then
-        warn('[VolleyBomb v9.90] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
+        warn('[VolleyBomb v9.91] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
         return
     end
     local queuedCode=string.format([=[
@@ -3932,28 +3980,28 @@ local core = %q
 local runner = %q
 local compiler, errorMessage = loadstring(runner)
 if not compiler then
-    warn('[VolleyBomb v9.90] Erro no auto-inicio: '..tostring(errorMessage))
+    warn('[VolleyBomb v9.91] Erro no auto-inicio: '..tostring(errorMessage))
 else
     local success, launch = pcall(compiler)
     if success and type(launch)=='function' then
         launch(expectedUniverse, core, runner)
     else
-        warn('[VolleyBomb v9.90] Auto-inicio indisponivel: '..tostring(launch))
+        warn('[VolleyBomb v9.91] Auto-inicio indisponivel: '..tostring(launch))
     end
 end
 ]=], universe, core, runner)
     local registered,queueErr=pcall(queue,queuedCode)
     if registered then
         environ.VolleyBombLandingTeleportQueued=
-            tostring(universe)..'/'..tostring(game.JobId)..'/v9.90'
-        print('[VolleyBomb v9.90] Auto-inicio preparado. X cancela o proximo servidor.')
+            tostring(universe)..'/'..tostring(game.JobId)..'/v9.91'
+        print('[VolleyBomb v9.91] Auto-inicio preparado. X cancela o proximo servidor.')
     else
-        warn('[VolleyBomb v9.90] Falha ao preparar proximo servidor: '..tostring(queueErr))
+        warn('[VolleyBomb v9.91] Falha ao preparar proximo servidor: '..tostring(queueErr))
     end
 end
 ]==]
 
 local compiled,err=loadstring(RUNNER)
-if not compiled then error('[VolleyBomb v9.90] Erro de inicializacao: '..tostring(err)) end
+if not compiled then error('[VolleyBomb v9.91] Erro de inicializacao: '..tostring(err)) end
 local start=compiled()
 start(nil,CORE,RUNNER)
