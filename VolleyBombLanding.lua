@@ -39,7 +39,7 @@ local saveLocation='sessao'
 local hasV65Preferences=false
 local function loadSettings(data)
     if type(data)~='table' then return end
-    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' or data.Version=='9.67' or data.Version=='9.68' or data.Version=='9.69' or data.Version=='9.70' or data.Version=='9.71' or data.Version=='9.72' or data.Version=='9.73' or data.Version=='9.74' or data.Version=='9.75' or data.Version=='9.76' or data.Version=='9.77' or data.Version=='9.78' or data.Version=='9.79' or data.Version=='9.80' or data.Version=='9.81' or data.Version=='9.82' or data.Version=='9.83' or data.Version=='9.84' or data.Version=='9.85' or data.Version=='9.86' or data.Version=='9.87' or data.Version=='9.88' or data.Version=='9.89' then hasV65Preferences=true end
+    if data.Version=='6.5' or data.Version=='6.6' or data.Version=='6.7' or data.Version=='6.8' or data.Version=='6.9' or data.Version=='7.0' or data.Version=='7.1' or data.Version=='7.2' or data.Version=='7.3' or data.Version=='7.4' or data.Version=='7.5' or data.Version=='7.6' or data.Version=='7.7' or data.Version=='7.8' or data.Version=='7.9' or data.Version=='8.0' or data.Version=='8.1' or data.Version=='8.2' or data.Version=='8.3' or data.Version=='8.4' or data.Version=='8.5' or data.Version=='8.6' or data.Version=='8.8' or data.Version=='8.9' or data.Version=='9.0' or data.Version=='9.1' or data.Version=='9.2' or data.Version=='9.3' or data.Version=='9.4' or data.Version=='9.5' or data.Version=='9.6' or data.Version=='9.7' or data.Version=='9.8' or data.Version=='9.9' or data.Version=='9.10' or data.Version=='9.11' or data.Version=='9.12' or data.Version=='9.13' or data.Version=='9.14' or data.Version=='9.15' or data.Version=='9.16' or data.Version=='9.17' or data.Version=='9.18' or data.Version=='9.19' or data.Version=='9.20' or data.Version=='9.21' or data.Version=='9.22' or data.Version=='9.23' or data.Version=='9.24' or data.Version=='9.25' or data.Version=='9.26' or data.Version=='9.27' or data.Version=='9.28' or data.Version=='9.29' or data.Version=='9.30' or data.Version=='9.31' or data.Version=='9.32' or data.Version=='9.33' or data.Version=='9.34' or data.Version=='9.35' or data.Version=='9.36' or data.Version=='9.37' or data.Version=='9.38' or data.Version=='9.39' or data.Version=='9.40' or data.Version=='9.41' or data.Version=='9.42' or data.Version=='9.43' or data.Version=='9.44' or data.Version=='9.45' or data.Version=='9.46' or data.Version=='9.47' or data.Version=='9.48' or data.Version=='9.49' or data.Version=='9.50' or data.Version=='9.51' or data.Version=='9.52' or data.Version=='9.53' or data.Version=='9.54' or data.Version=='9.55' or data.Version=='9.56' or data.Version=='9.57' or data.Version=='9.59' or data.Version=='9.60' or data.Version=='9.61' or data.Version=='9.62' or data.Version=='9.63' or data.Version=='9.64' or data.Version=='9.65' or data.Version=='9.66' or data.Version=='9.67' or data.Version=='9.68' or data.Version=='9.69' or data.Version=='9.70' or data.Version=='9.71' or data.Version=='9.72' or data.Version=='9.73' or data.Version=='9.74' or data.Version=='9.75' or data.Version=='9.76' or data.Version=='9.77' or data.Version=='9.78' or data.Version=='9.79' or data.Version=='9.80' or data.Version=='9.81' or data.Version=='9.82' or data.Version=='9.83' or data.Version=='9.84' or data.Version=='9.85' or data.Version=='9.86' or data.Version=='9.87' or data.Version=='9.88' or data.Version=='9.89' or data.Version=='9.90' then hasV65Preferences=true end
     for _,key in ipairs(savedKeys) do
         local value=data[key]
         if key=='DiveLead' then
@@ -86,7 +86,7 @@ C.Main=true
 C.Practice=true
 C.SteerDive=true
 local function saveSettings()
-    local data={Version='9.89',UI={}}
+    local data={Version='9.90',UI={}}
     for _,key in ipairs(savedKeys) do data[key]=C[key] end
     for _,key in ipairs({'IconX','IconY','PanelX','PanelY','Hue','Saturation','Brightness','Opacity','MenuScale','MenuKey','LookKey'}) do
         data.UI[key]=uiPrefs[key]
@@ -2156,30 +2156,61 @@ local function safeDiveTarget(root)
         return nil,string.format('tempo de impacto %.2fs',timeLeft)
     end
     local direction,dist=horizontal(root.Position,s.Point)
-    if not direction or dist>43 then
+    if not direction or dist>65 then
         return nil,string.format('distancia %.1f studs',dist or 0)
     end
     local nearMissPoint=nil
-    if arena=='Main' and type(s.Zones)=='table' and #s.Zones>0 then
-        local mine=nearestCourtZone(s.Zones,root.Position,5)
-        local other=zoneAt(s.Zones,s.Point,0.2)
-        if not other and type(zones.Main)=='table' then
-            other=zoneAt(zones.Main,s.Point,0.2)
-        end
-        if mine and not other then
-            local p=mine.CFrame:PointToObjectSpace(s.Point)
-            local hx,hz=mine.Size.X*0.5,mine.Size.Z*0.5
-            local dx=math.max(0,math.abs(p.X)-hx)
-            local dz=math.max(0,math.abs(p.Z)-hz)
-            local gap=math.sqrt(dx*dx+dz*dz)
-            if gap>0.2 and gap<=6 and dist<=40 then
-                local nearest=mine.CFrame:PointToWorldSpace(Vector3.new(
-                    math.clamp(p.X,-hx,hx),p.Y,math.clamp(p.Z,-hz,hz)))
-                local toward=Vector3.new(nearest.X-s.Point.X,0,
-                    nearest.Z-s.Point.Z)
-                if toward.Magnitude>0.15 then
-                    local offset=naturalDiveRng:NextNumber(0.4,4)
-                    nearMissPoint=s.Point+toward.Unit*offset
+    local opponentLanding=false
+    if arena=='Main' then
+        local list=type(s.Zones)=='table' and #s.Zones>0
+            and s.Zones or zones.Main
+        if type(list)=='table' and #list>0 then
+            local mine=nearestCourtZone(list,root.Position,12)
+            local other=zoneAt(list,s.Point,0.2)
+            if mine and other and other~=mine then
+                -- Quadra adversaria: tentar o ponto previsto OU um
+                -- ponto ate 4 studs para direita/esquerda/frente/tras.
+                -- Usa os eixos da quadra, sem teleporte nem boost.
+                opponentLanding=true
+                local right=mine.CFrame.RightVector
+                local forward=mine.CFrame.LookVector
+                local offsets={
+                    Vector3.zero,
+                    Vector3.new(right.X,0,right.Z)*4,
+                    Vector3.new(-right.X,0,-right.Z)*4,
+                    Vector3.new(forward.X,0,forward.Z)*4,
+                    Vector3.new(-forward.X,0,-forward.Z)*4
+                }
+                local bestDist=math.huge
+                for _,offset in ipairs(offsets) do
+                    local candidate=s.Point+offset
+                    local _,candidateDist=horizontal(root.Position,candidate)
+                    if candidateDist and candidateDist>0.01
+                        and candidateDist<bestDist then
+                        bestDist=candidateDist
+                        nearMissPoint=candidate
+                    end
+                end
+                if bestDist>65 then
+                    return nil,string.format(
+                        'queda adversaria distante %.1f studs',bestDist)
+                end
+            elseif mine and not other then
+                -- Caso antigo: bola fora da quadra, perto da borda.
+                local p=mine.CFrame:PointToObjectSpace(s.Point)
+                local hx,hz=mine.Size.X*0.5,mine.Size.Z*0.5
+                local dx=math.max(0,math.abs(p.X)-hx)
+                local dz=math.max(0,math.abs(p.Z)-hz)
+                local gap=math.sqrt(dx*dx+dz*dz)
+                if gap>0.2 and gap<=6 and dist<=40 then
+                    local nearest=mine.CFrame:PointToWorldSpace(Vector3.new(
+                        math.clamp(p.X,-hx,hx),p.Y,math.clamp(p.Z,-hz,hz)))
+                    local toward=Vector3.new(nearest.X-s.Point.X,0,
+                        nearest.Z-s.Point.Z)
+                    if toward.Magnitude>0.15 then
+                        local offset=naturalDiveRng:NextNumber(0.4,4)
+                        nearMissPoint=s.Point+toward.Unit*offset
+                    end
                 end
             end
         end
@@ -2188,14 +2219,18 @@ local function safeDiveTarget(root)
         if not ownSide(s,root) and not nearMissPoint then
             return nil,'queda fora da zona atual'
         end
-    elseif dist>25 then
+    elseif dist>25 and not nearMissPoint then
         return nil,'sem zona e alvo distante'
     end
     if nearMissPoint then
         local adjustedDir,adjustedDist=horizontal(root.Position,nearMissPoint)
-        if adjustedDir and adjustedDist<=43 then
-            return s,arena,adjustedDir,adjustedDist,timeLeft,nearMissPoint
+        if adjustedDir and adjustedDist<=(opponentLanding and 65 or 43) then
+            return s,arena,adjustedDir,adjustedDist,timeLeft,
+                nearMissPoint,opponentLanding
         end
+    end
+    if dist>43 then
+        return nil,string.format('distancia %.1f studs',dist)
     end
     return s,arena,direction,dist,timeLeft
 end
@@ -2547,7 +2582,7 @@ local function beginSmartDive(origin)
         clearDiveHold()
         return 'normal'
     end
-    local target,arena,originalDir,dist,timeLeft,nearMissPoint=safeDiveTarget(root)
+    local target,arena,originalDir,dist,timeLeft,nearMissPoint,opponentLanding=safeDiveTarget(root)
     if not target then
         local currentArena=detectMode(true)
         if inputBound and (currentArena=='Main' or currentArena=='Practice') then
@@ -2582,7 +2617,7 @@ local function beginSmartDive(origin)
     -- Nao altera fisica, cooldown ou duracao do dive nativo.
     local advance=pingDiveLead()
     allowAt=math.min(1.40,allowAt+advance)
-    if timeLeft>allowAt and inputBound then
+    if timeLeft>allowAt and inputBound and not opponentLanding then
         return diveHold.Block(root,arena,target,false,
             string.format('%.2fs, janela %.2fs',timeLeft,allowAt))
     end
@@ -2614,7 +2649,8 @@ local function beginSmartDive(origin)
         ..' ('..arena..'); ping '..math.floor(ping*1000+0.5)
         ..'ms, antecipacao '..math.floor(advance*1000+0.5)
         ..'ms; fisica original'
-        ..(nearMissPoint and '; bola rente a quadra (desvio <=4 studs)' or '')
+        ..(opponentLanding and '; quadra adversaria (alvo ate 4 studs)'
+            or (nearMissPoint and '; bola rente a quadra (desvio <=4 studs)' or ''))
         ..(smartNoShiftFacing and '; rotacao livre preservada' or '')
     return 'smart'
 end
@@ -3225,7 +3261,7 @@ do
     nav('Principal',95)
     nav('Visual',137)
     nav('Extra',179)
-    txt(side,'v9.89',17,436,110,18,9,muted)
+    txt(side,'v9.90',17,436,110,18,9,muted)
     txt(panel,'VOLLEYBOMB',181,448,170,18,9,muted)
     local menuFooter=txt(panel,'F8',626,448,42,18,9,accent,true)
     accentBind(menuFooter,'TextColor3')
@@ -3793,19 +3829,19 @@ end
 links[#links+1]=exitButton.MouseButton1Click:Connect(function()
     stop('close')
 end)
-env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.89'}
-print('[VolleyBomb v9.89] Menu carregado. Config: '..saveLocation)
+env.VolleyBombLanding={Stop=stop,Config=C,UI=uiPrefs,Version='9.90'}
+print('[VolleyBomb v9.90] Menu carregado. Config: '..saveLocation)
 ]=]
 
 local RUNNER = [==[return function(expectedUniverse, core, runner)
     if not game:IsLoaded() then game.Loaded:Wait() end
     local universe = game.GameId
     if type(universe) ~= 'number' or universe == 0 then
-        warn('[VolleyBomb v9.89] Nao foi possivel reconhecer o universo do jogo.')
+        warn('[VolleyBomb v9.90] Nao foi possivel reconhecer o universo do jogo.')
         return
     end
     if expectedUniverse and expectedUniverse ~= universe then
-        warn('[VolleyBomb v9.89] Outro jogo detectado. Autoexecucao ignorada.')
+        warn('[VolleyBomb v9.90] Outro jogo detectado. Autoexecucao ignorada.')
         return
     end
     local replicated = game:GetService('ReplicatedStorage')
@@ -3816,7 +3852,7 @@ local RUNNER = [==[return function(expectedUniverse, core, runner)
     local ballState = net and (net:FindFirstChild('RE/BallState')
         or net:WaitForChild('RE/BallState', 25))
     if not ballState or not ballState:IsA('RemoteEvent') then
-        warn('[VolleyBomb v9.89] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
+        warn('[VolleyBomb v9.90] Estrutura do VolleyBomb nao encontrada; nada sera carregado.')
         return
     end
     local environ = _G
@@ -3862,32 +3898,32 @@ local RUNNER = [==[return function(expectedUniverse, core, runner)
     end
     local compiled,err=loadstring(core)
     if not compiled then
-        warn('[VolleyBomb v9.89] Erro ao ler codigo principal: '..tostring(err))
+        warn('[VolleyBomb v9.90] Erro ao ler codigo principal: '..tostring(err))
         return
     end
     local ok,runtimeErr=pcall(compiled)
     if not ok then
-        warn('[VolleyBomb v9.89] Erro na execucao: '..tostring(runtimeErr))
+        warn('[VolleyBomb v9.90] Erro na execucao: '..tostring(runtimeErr))
         return
     end
     local current=environ.VolleyBombLanding
-    if type(current)~='table' or current.Version~='9.89' then return end
+    if type(current)~='table' or current.Version~='9.90' then return end
     current.CancelTeleport=function()
         local success,message=clearQueuedTeleports()
         if success then
-            print('[VolleyBomb v9.89] X: Auto-inicio desligado e fila de teleportes limpa.')
+            print('[VolleyBomb v9.90] X: Auto-inicio desligado e fila de teleportes limpa.')
         else
-            warn('[VolleyBomb v9.89] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
+            warn('[VolleyBomb v9.90] Nao foi possivel cancelar o auto-inicio: '..tostring(message))
         end
         return success
     end
     local cleared,why=clearQueuedTeleports()
     if not cleared then
-        warn('[VolleyBomb v9.89] Nao deu para limpar copias antigas: '..tostring(why))
+        warn('[VolleyBomb v9.90] Nao deu para limpar copias antigas: '..tostring(why))
     end
     local queue=getTeleportQueue()
     if not queue then
-        warn('[VolleyBomb v9.89] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
+        warn('[VolleyBomb v9.90] Executor nao tem queue_on_teleport. Auto-inicio indisponivel.')
         return
     end
     local queuedCode=string.format([=[
@@ -3896,28 +3932,28 @@ local core = %q
 local runner = %q
 local compiler, errorMessage = loadstring(runner)
 if not compiler then
-    warn('[VolleyBomb v9.89] Erro no auto-inicio: '..tostring(errorMessage))
+    warn('[VolleyBomb v9.90] Erro no auto-inicio: '..tostring(errorMessage))
 else
     local success, launch = pcall(compiler)
     if success and type(launch)=='function' then
         launch(expectedUniverse, core, runner)
     else
-        warn('[VolleyBomb v9.89] Auto-inicio indisponivel: '..tostring(launch))
+        warn('[VolleyBomb v9.90] Auto-inicio indisponivel: '..tostring(launch))
     end
 end
 ]=], universe, core, runner)
     local registered,queueErr=pcall(queue,queuedCode)
     if registered then
         environ.VolleyBombLandingTeleportQueued=
-            tostring(universe)..'/'..tostring(game.JobId)..'/v9.89'
-        print('[VolleyBomb v9.89] Auto-inicio preparado. X cancela o proximo servidor.')
+            tostring(universe)..'/'..tostring(game.JobId)..'/v9.90'
+        print('[VolleyBomb v9.90] Auto-inicio preparado. X cancela o proximo servidor.')
     else
-        warn('[VolleyBomb v9.89] Falha ao preparar proximo servidor: '..tostring(queueErr))
+        warn('[VolleyBomb v9.90] Falha ao preparar proximo servidor: '..tostring(queueErr))
     end
 end
 ]==]
 
 local compiled,err=loadstring(RUNNER)
-if not compiled then error('[VolleyBomb v9.89] Erro de inicializacao: '..tostring(err)) end
+if not compiled then error('[VolleyBomb v9.90] Erro de inicializacao: '..tostring(err)) end
 local start=compiled()
 start(nil,CORE,RUNNER)
