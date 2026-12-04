@@ -1,0 +1,1188 @@
+
+(() => {
+    window.chessAutoStop?.();
+    window.chessIndicatorStop?.();
+    window.chessEndStop?.();
+    window.chessAssistStop?.();
+
+    document.getElementById("assist-hide-badge")?.remove();
+
+    const names = {
+        p: "Peão",
+        n: "Cavalo",
+        b: "Bispo",
+        r: "Torre",
+        q: "Dama",
+        k: "Rei"
+    };
+
+    const assetBase =
+        "https://images.chesscomfiles.com/uploads/v1/images_users/tiny_mce/PedroPinhata/";
+
+    const labels = {
+        Best: [assetBase+"phpKAZWos.png", "#81b64c"],
+        Excellent: [assetBase+"phpOnfDmd.png", "#94bd58"],
+        Good: [assetBase+"phplIugqj.png", "#96af8b"],
+        Inaccuracy: [assetBase+"phppqqBrb.png", "#e4b540"],
+        Mistake: [assetBase+"phpEgRwsV.png", "#e58a35"],
+        Blunder: [assetBase+"phpGZ1eLb.png", "#ca3431"]
+    };
+
+    const levels = {
+        "15": "Máximo",
+        "14": "Mestre",
+        "12": "Profissional",
+        "8": "Intermediário",
+        "5": "Normal",
+        "1": "Iniciante"
+    };
+    let depth = "12";
+    let analysisVersion = 0;
+    try {
+        const saved = localStorage.getItem("chessAssistDepth");
+        if (Object.prototype.hasOwnProperty.call(levels,saved)) depth = saved;
+    } catch {}
+
+    let indicator = true;
+
+    try {
+        indicator = localStorage.getItem(
+            "chessIndicatorEnabled"
+        ) !== "false";
+    } catch {}
+
+    const panel = document.createElement("div");
+
+    panel.style.cssText = `
+        position:fixed;
+        bottom:20px;
+        right:20px;
+        width:202px;
+        background:#151515;
+        color:white;
+        border:1px solid #383838;
+        border-radius:10px;
+        z-index:2147483647;
+        font:14px Arial;
+        overflow:hidden;
+        box-shadow:0 5px 20px #0005;
+        user-select:none;
+    `;
+
+    panel.innerHTML = `
+        <div data-header style="
+            display:flex;
+            align-items:center;
+            gap:8px;
+            padding:8px 12px;
+            background:#202020;
+            cursor:grab;
+            touch-action:none;
+        ">
+            <span style="color:#888">⠿</span>
+            <span style="font-size:11px;color:#aaa">
+                STOCKFISH
+            </span>
+
+            <button data-close style="
+                margin-left:auto;
+                background:none;
+                border:0;
+                color:#aaa;
+                cursor:pointer;
+                font-size:18px;
+            ">×</button>
+        </div>
+
+        <div style="padding:10px">
+
+            <div data-hint>
+                Aguardando tabuleiro...
+            </div>
+
+            <div data-review style="
+                border-top:1px solid #333;
+                margin-top:10px;
+                padding-top:8px;
+                color:#aaa;
+                font-size:12px;
+            ">
+                Último lance: aguardando
+            </div>
+
+            <div style="
+                border-top:1px solid #333;
+                margin-top:10px;
+                padding-top:8px;
+                font-size:12px;
+                line-height:1.4;
+            ">
+                <div style="color:#aaa;margin-bottom:4px">Lance do oponente</div>
+                <div data-comment style="color:#ddd;overflow-wrap:anywhere">Aguardando lance...</div>
+            </div>
+
+            <div style="
+                display:flex;
+                flex-direction:column;
+                gap:6px;
+                border-top:1px solid #333;
+                margin-top:10px;
+                padding-top:10px;
+                font-size:13px;
+            ">
+                <label for="chess-assist-depth">Dificuldade</label>
+                <select id="chess-assist-depth" data-depth style="
+                    width:100%;
+                    background:#252525;
+                    color:white;
+                    border:1px solid #444;
+                    border-radius:6px;
+                    padding:6px 8px;
+                    font:13px Arial;
+                    cursor:pointer;
+                    color-scheme:dark;
+                ">
+                    <option value="15">Máximo</option>
+                    <option value="14">Mestre</option>
+                    <option value="12">Profissional</option>
+                    <option value="8">Intermediário</option>
+                    <option value="5">Normal</option>
+                    <option value="1">Iniciante</option>
+                </select>
+            </div>
+
+            <div style="
+                display:flex;
+                align-items:center;
+                justify-content:space-between;
+                border-top:1px solid #333;
+                margin-top:10px;
+                padding-top:10px;
+                font-size:13px;
+            ">
+                <span>Indicator</span>
+
+                <button data-switch style="
+                    width:36px;
+                    height:20px;
+                    background:#444;
+                    border:0;
+                    border-radius:20px;
+                    padding:3px;
+                    cursor:pointer;
+                    transition:background .15s;
+                ">
+                    <div style="
+                        width:14px;
+                        height:14px;
+                        background:white;
+                        border-radius:50%;
+                        transition:transform .15s;
+                    "></div>
+                </button>
+            </div>
+
+        </div>
+    `;
+
+    document.body.append(panel);
+
+    const header = panel.querySelector("[data-header]");
+    const close = panel.querySelector("[data-close]");
+    const hint = panel.querySelector("[data-hint]");
+    const review = panel.querySelector("[data-review]");
+    const comment = panel.querySelector("[data-comment]");
+    const button = panel.querySelector("[data-switch]");
+    const knob = button.firstElementChild;
+    const difficulty = panel.querySelector("[data-depth]");
+    difficulty.value = depth;
+
+    function movePanel(x,y) {
+        Object.assign(panel.style,{
+            bottom:"auto",
+            right:"auto",
+
+            left:Math.max(
+                0,
+                Math.min(x,innerWidth-panel.offsetWidth)
+            )+"px",
+
+            top:Math.max(
+                0,
+                Math.min(y,innerHeight-panel.offsetHeight)
+            )+"px"
+        });
+    }
+
+    try {
+        const p = JSON.parse(
+            localStorage.getItem("chessAssistPosition")
+        );
+
+        if (
+            p &&
+            Number.isFinite(p.x) &&
+            Number.isFinite(p.y)
+        ) {
+            movePanel(p.x,p.y);
+        }
+    } catch {}
+
+    let drag = null;
+
+    header.onpointerdown = e => {
+        if (
+            close.contains(e.target) ||
+            e.button !== 0
+        ) return;
+
+        const r = panel.getBoundingClientRect();
+
+        drag = [
+            e.clientX-r.left,
+            e.clientY-r.top
+        ];
+
+        header.setPointerCapture(e.pointerId);
+        header.style.cursor = "grabbing";
+        e.preventDefault();
+    };
+
+    header.onpointermove = e => {
+        if (!drag) return;
+
+        movePanel(
+            e.clientX-drag[0],
+            e.clientY-drag[1]
+        );
+    };
+
+    function endDrag() {
+        if (!drag) return;
+
+        drag = null;
+        header.style.cursor = "grab";
+
+        const r = panel.getBoundingClientRect();
+
+        try {
+            localStorage.setItem(
+                "chessAssistPosition",
+                JSON.stringify({
+                    x:r.left,
+                    y:r.top
+                })
+            );
+        } catch {}
+    }
+
+    header.onpointerup = endDrag;
+    header.onpointercancel = endDrag;
+    header.onlostpointercapture = endDrag;
+
+    function resize() {
+        const r = panel.getBoundingClientRect();
+        movePanel(r.left,r.top);
+    }
+
+    window.addEventListener("resize",resize);
+
+    function overlay(css) {
+        const el = document.createElement("div");
+
+        el.style.cssText = `
+            position:fixed;
+            pointer-events:none;
+            display:none;
+            box-sizing:border-box;
+            z-index:2147483644;
+            ${css}
+        `;
+
+        document.body.append(el);
+
+        return el;
+    }
+
+    const origin = overlay(`
+        background:#6d28d980;
+        border:2px solid #a855f7;
+    `);
+
+    const dest = overlay(`
+        background:#c084fc80;
+        border:2px solid #c084fc;
+    `);
+
+    function hideMarkers() {
+        origin.style.display = "none";
+        dest.style.display = "none";
+    }
+
+    function updateSwitch() {
+        button.style.background =
+            indicator ? "#9333ea" : "#444";
+
+        knob.style.transform =
+            indicator ? "translateX(16px)" : "none";
+
+        button.setAttribute(
+            "aria-pressed",
+            String(indicator)
+        );
+
+        if (!indicator) hideMarkers();
+
+        try {
+            localStorage.setItem(
+                "chessIndicatorEnabled",
+                String(indicator)
+            );
+        } catch {}
+    }
+
+    button.onclick = () => {
+        indicator = !indicator;
+        updateSwitch();
+    };
+
+    updateSwitch();
+
+    const getBoard = () => document.querySelector(
+        "wc-chess-board, chess-board"
+    );
+
+    function getFen(board) {
+        try {
+            const f = board?.game?.getFEN?.();
+
+            return typeof f === "string" &&
+                f.split(/\s+/).length >= 6
+                    ? f : null;
+        } catch {
+            return null;
+        }
+    }
+
+    const squares = Array.from(
+        {length:64},
+        (_,i) => "abcdefgh"[i%8]+
+            (8-Math.floor(i/8))
+    );
+
+    function parse(fen) {
+        const [placement,turn,,,half,full] =
+            fen.split(/\s+/);
+
+        const cells = placement
+            .replace(/\//g,"")
+            .replace(/[1-8]/g,n=>".".repeat(+n));
+
+        return {
+            cells,
+            turn,
+            ply:(+full-1)*2+(turn==="b"?1:0),
+            half:+half
+        };
+    }
+
+    const index = s => squares.indexOf(s);
+
+    const color = p => !p || p==="."
+        ? null
+        : p===p.toUpperCase() ? "w" : "b";
+
+    const pieceAt = (fen,s) =>
+        parse(fen).cells[index(s)];
+
+    function actualMove(before,after) {
+        const a = parse(before);
+        const b = parse(after);
+
+        if (
+            b.ply !== a.ply+1 ||
+            a.turn === b.turn
+        ) return null;
+
+        const from = [];
+        const to = [];
+
+        for (let i=0;i<64;i++) {
+            if (
+                color(a.cells[i])===a.turn &&
+                b.cells[i]==="."
+            ) from.push(i);
+
+            if (
+                color(b.cells[i])===a.turn &&
+                a.cells[i]!==b.cells[i]
+            ) to.push(i);
+        }
+
+        const king = from.find(
+            i=>a.cells[i].toLowerCase()==="k"
+        );
+
+        const f = king ??
+            (from.length===1 ? from[0] : null);
+
+        if (f==null) return null;
+
+        const t = king!=null
+            ? to.find(
+                i=>b.cells[i].toLowerCase()==="k"
+            )
+            : to.length===1 ? to[0] : null;
+
+        if (t==null) return null;
+
+        const promo =
+            a.cells[f].toLowerCase()==="p" &&
+            b.cells[t].toLowerCase()!=="p"
+                ? b.cells[t].toLowerCase()
+                : "";
+
+        return squares[f]+squares[t]+promo;
+    }
+
+    function expected(data,fen,side) {
+        let w;
+
+        if (
+            data.mate!=null &&
+            Number.isFinite(Number(data.mate))
+        ) {
+            const m = Number(data.mate);
+
+            w = m===0
+                ? (parse(fen).turn==="w"?0:1)
+                : m>0?1:0;
+
+        } else if (
+            data.evaluation!=null &&
+            Number.isFinite(Number(data.evaluation))
+        ) {
+            w = 1/(1+Math.exp(
+                -0.8*Number(data.evaluation)
+            ));
+
+        } else {
+            return null;
+        }
+
+        return side==="w" ? w : 1-w;
+    }
+
+    function classify(before,after,a,b) {
+        const move = actualMove(before,after);
+
+        if (!move) return null;
+
+        const side = parse(before).turn;
+
+        const x = expected(a,before,side);
+        const y = expected(b,after,side);
+
+        if (x===null || y===null) return null;
+
+        const loss = Math.max(0,x-y);
+
+        const label =
+            move===a.move ? "Best" :
+            loss<.02 ? "Excellent" :
+            loss<.05 ? "Good" :
+            loss<.10 ? "Inaccuracy" :
+            loss<.20 ? "Mistake" :
+            "Blunder";
+
+        return {move,side,loss,label};
+    }
+
+    function copyImage(board,s,p,target) {
+        const cls =
+            (color(p)||"w")+p.toLowerCase();
+
+        const sq =
+            (s.charCodeAt(0)-96)+s[1];
+
+        for (const root of [
+            board,
+            board?.shadowRoot
+        ].filter(Boolean)) {
+
+            const el =
+                root.querySelector(
+                    `.piece.${cls}.square-${sq}`
+                ) ||
+                root.querySelector(
+                    `.piece.${cls}`
+                );
+
+            if (!el) continue;
+
+            const bg =
+                getComputedStyle(el).backgroundImage;
+
+            const img = el.matches("img")
+                ? el
+                : el.querySelector("img");
+
+            if (bg && bg!=="none") {
+                Object.assign(target.style,{
+                    backgroundImage:bg,
+                    backgroundSize:"contain",
+                    backgroundPosition:"center",
+                    backgroundRepeat:"no-repeat"
+                });
+
+                return;
+            }
+
+            if (img?.src) {
+                const copy =
+                    document.createElement("img");
+
+                copy.src = img.currentSrc || img.src;
+
+                copy.style.cssText = `
+                    width:100%;
+                    height:100%;
+                    object-fit:contain;
+                `;
+
+                target.append(copy);
+
+                return;
+            }
+        }
+    }
+
+    function playerSide(board) {
+        return board.classList.contains("flipped") ||
+            board.getAttribute("orientation")==="black" ? "b" : "w";
+    }
+
+    function squareRect(board,s) {
+        const r = board.getBoundingClientRect();
+
+        const flip = playerSide(board)==="b";
+
+        let x = s.charCodeAt(0)-97;
+        let y = 8-Number(s[1]);
+
+        if (flip) {
+            x = 7-x;
+            y = 7-y;
+        }
+
+        const w = r.width/8;
+        const h = r.height/8;
+
+        return {
+            x:r.left+x*w,
+            y:r.top+y*h,
+            w,
+            h
+        };
+    }
+
+    function mark(board,s,el) {
+        if (!indicator || finished) {
+            el.style.display = "none";
+            return;
+        }
+
+        const r = squareRect(board,s);
+
+        Object.assign(el.style,{
+            left:r.x+"px",
+            top:r.y+"px",
+            width:r.w+"px",
+            height:r.h+"px",
+            display:"block"
+        });
+    }
+
+    let active = true;
+    let finished = false;
+    let current = null;
+    let previous = null;
+    let busy = false;
+    let retryAt = 0;
+    let lastPath = location.pathname;
+    let lastGame = null;
+    let lastPly = null;
+    let renderedKey = null;
+    let inFlight = null;
+    let opponentMove = null;
+    let ownSide = null;
+    let commentKey = null;
+
+    const cache = new Map();
+    const queue = [];
+    const controller = new AbortController();
+
+    difficulty.onchange = () => {
+        const next = difficulty.value;
+        if (!Object.prototype.hasOwnProperty.call(levels,next) || next===depth) return;
+        depth = next;
+        analysisVersion++;
+        try { localStorage.setItem("chessAssistDepth",depth); } catch {}
+
+        cache.clear();
+        commentKey = null;
+        if (opponentMove) comment.textContent = "Analisando lance...";
+        queue.length = 0;
+        inFlight = null;
+        renderedKey = null;
+        retryAt = 0;
+        hideMarkers();
+        if (current) {
+            if (!finished) hint.textContent = "Calculando...";
+            if (previous) {
+                review.textContent = "Último lance: analisando...";
+                add(previous);
+            }
+            add(current);
+        }
+        if (opponentMove) {
+            add(opponentMove.before);
+            add(opponentMove.after);
+        }
+        resize();
+        process();
+    };
+
+    function add(fen) {
+        if (
+            !fen ||
+            cache.has(fen) ||
+            queue.includes(fen) ||
+            fen===inFlight
+        ) return;
+
+        queue.push(fen);
+
+        while (queue.length>6) queue.shift();
+    }
+
+    function gameEnded(board) {
+        const game = board?.game;
+
+        try {
+            if (game?.isGameOver?.()===true) {
+                return true;
+            }
+
+            if (game?.game_over?.()===true) {
+                return true;
+            }
+        } catch {}
+
+        const result = [
+            ...document.querySelectorAll(`
+                .game-over-modal-content,
+                .game-over-message-component,
+                .game-result-component,
+                .game-over-modal-shell-content,
+                .daily-game-footer-game-over,
+                .game-over-dialog
+            `)
+        ].some(
+            el=>el.getClientRects().length>0
+        );
+
+        return result;
+    }
+
+    function clearComment() {
+        opponentMove = null;
+        commentKey = null;
+        comment.textContent = "Aguardando lance...";
+    }
+
+    function resetGame() {
+        clearComment();
+        ownSide = null;
+        finished = false;
+        current = null;
+        previous = null;
+        renderedKey = null;
+        queue.length = 0;
+
+        hideMarkers();
+
+        review.textContent =
+            "Último lance: aguardando";
+    }
+
+    function describeOpponentMove(before,after,move) {
+        const from = move.slice(0,2), to = move.slice(2,4);
+        const piece = pieceAt(before,from)?.toLowerCase();
+        const target = pieceAt(before,to)?.toLowerCase();
+        const name = names[piece] || "Peça";
+        if (piece==="k" && Math.abs(from.charCodeAt(0)-to.charCodeAt(0))===2) {
+            return to[0]==="g" ? "Fez o roque pequeno." : "Fez o roque grande.";
+        }
+        let description = name+" de "+from+" para "+to+".";
+        if (target && target!==".") description = name+" capturou "+names[target].toLowerCase()+" em "+to+".";
+        else if (piece==="p" && from[0]!==to[0]) description = "Capturou um peão en passant em "+to+".";
+        if (move[4]) description += " Promoveu a "+names[move[4]].toLowerCase()+".";
+        return description;
+    }
+
+    function drawOpponentComment() {
+        if (!opponentMove) return;
+        const {before,after,move} = opponentMove;
+        const a = cache.get(before), b = cache.get(after);
+        const key = before+"|"+after+"|"+depth+"|"+Boolean(a)+Boolean(b);
+        if (key===commentKey) return;
+        commentKey = key;
+        const action = describeOpponentMove(before,after,move);
+        const result = a && b ? classify(before,after,a,b) : null;
+        const verdicts = {
+            Best: "Melhor lance encontrado pelo motor.",
+            Excellent: "Excelente lance. Praticamente não perdeu vantagem.",
+            Good: "Bom lance. A avaliação mudou pouco.",
+            Inaccuracy: "Imprecisão. O motor encontrou alternativas melhores.",
+            Mistake: "Erro. A posição do adversário piorou.",
+            Blunder: "Erro grave. O adversário perdeu uma parte importante da vantagem ou agravou sua posição."
+        };
+        comment.replaceChildren();
+        const actionEl = document.createElement("div");
+        actionEl.textContent = action;
+        const verdict = document.createElement("div");
+        verdict.style.marginTop = "4px";
+        verdict.style.color = result ? labels[result.label][1] : "#aaa";
+        verdict.textContent = result ? verdicts[result.label] : a && b ? "Sem avaliação disponível." : "Analisando...";
+        comment.append(actionEl,verdict);
+        if (result && b.mate!=null && Number.isFinite(Number(b.mate)) && Number(b.mate)!==0) {
+            const mate = Number(b.mate);
+            const favored = mate>0 ? "w" : "b";
+            const note = document.createElement("div");
+            note.style.marginTop = "4px";
+            note.textContent = favored===result.side ? "O motor prevê mate a favor do adversário." : "O motor prevê mate contra o adversário.";
+            comment.append(note);
+        }
+    }
+
+    function drawReview() {
+        if (
+            !previous ||
+            !current ||
+            !actualMove(previous,current)
+        ) return;
+
+        const a = cache.get(previous);
+        const b = cache.get(current);
+
+        if (!a || !b) {
+            review.textContent =
+                "Último lance: analisando...";
+            return;
+        }
+
+        const result =
+            classify(previous,current,a,b);
+
+        if (!result) {
+            review.textContent =
+                "Último lance: sem avaliação";
+
+            return;
+        }
+
+        const [url,c] = labels[result.label];
+
+        review.replaceChildren();
+
+        const row =
+            document.createElement("div");
+
+        row.style.cssText = `
+            display:flex;
+            align-items:center;
+            gap:7px;
+        `;
+
+        const circle =
+            document.createElement("img");
+
+        circle.src = url;
+        circle.alt = result.label;
+
+        circle.style.cssText = `
+            width:25px;
+            height:25px;
+            object-fit:contain;
+            flex-shrink:0;
+        `;
+
+        const text =
+            document.createElement("div");
+
+        const title =
+            document.createElement("b");
+
+        title.style.color = c;
+        title.textContent = result.label;
+
+        const detail =
+            document.createElement("div");
+
+        detail.style.fontSize = "11px";
+
+        detail.textContent =
+            (result.side==="w"?"Brancas":"Pretas")+
+            " · "+result.move.slice(0,2)+
+            " → "+result.move.slice(2,4);
+
+        text.append(title,detail);
+        row.append(circle,text);
+        review.append(row);
+    }
+
+    function drawHint(board,data) {
+        if (finished) {
+            hint.innerHTML = `
+                <div style="
+                    color:#aaa;
+                    text-align:center;
+                    padding:8px 0;
+                ">
+                    Partida encerrada
+                </div>
+            `;
+
+            return;
+        }
+
+        if (!data) {
+            hint.textContent = "Calculando...";
+            return;
+        }
+
+        if (!data.move) {
+            hint.textContent =
+                "Sem jogadas disponíveis";
+
+            return;
+        }
+
+        const p = pieceAt(
+            current,data.move.slice(0,2)
+        );
+
+        if (!p || !names[p.toLowerCase()]) {
+            hint.textContent =
+                "Peça indisponível";
+
+            return;
+        }
+
+        hint.replaceChildren();
+
+        const row =
+            document.createElement("div");
+
+        row.style.cssText = `
+            display:flex;
+            align-items:center;
+            gap:10px;
+        `;
+
+        const img =
+            document.createElement("div");
+
+        img.style.cssText = `
+            width:46px;
+            height:46px;
+            flex-shrink:0;
+        `;
+
+        const text =
+            document.createElement("div");
+
+        const title =
+            document.createElement("b");
+
+        title.textContent =
+            names[p.toLowerCase()];
+
+        const coords =
+            document.createElement("div");
+
+        coords.style.cssText =
+            "color:#c084fc;margin-top:4px";
+
+        coords.textContent =
+            data.move.slice(0,2)+" → "+
+            data.move.slice(2,4);
+
+        text.append(title,coords);
+        row.append(img,text);
+        hint.append(row);
+
+        copyImage(
+            board,
+            data.move.slice(0,2),
+            p,
+            img
+        );
+
+        const info =
+            document.createElement("div");
+
+        info.style.cssText = `
+            font-size:12px;
+            color:#aaa;
+            margin-top:6px;
+        `;
+
+        info.textContent =
+            data.mate!=null
+                ? "Mate em "+data.mate
+                : "Avaliação: "+
+                    (data.evaluation??"—");
+
+        hint.append(info);
+
+        if (data.move[4]) {
+            const promo =
+                document.createElement("div");
+
+            promo.textContent =
+                "Promover: "+names[data.move[4]];
+
+            hint.append(promo);
+        }
+    }
+
+    async function process() {
+        if (
+            !active ||
+            busy ||
+            !queue.length ||
+            Date.now()<retryAt
+        ) return;
+
+        const fen = queue.shift();
+
+        if (cache.has(fen)) return;
+
+        busy = true;
+        inFlight = fen;
+        const version = analysisVersion;
+        const requestedDepth = depth;
+
+        try {
+            const response = await fetch(
+                "https://stockfish.online/api/s/v2.php"+
+                "?depth="+requestedDepth+"&fen="+
+                encodeURIComponent(fen),
+                {signal:controller.signal}
+            );
+
+            if (!response.ok) {
+                throw Error(
+                    "HTTP "+response.status
+                );
+            }
+
+            const data = await response.json();
+
+            if (!data.success) throw Error("API");
+            if (!active || version!==analysisVersion) return;
+
+            const m =
+                data.bestmove?.split(/\s+/)[1];
+
+            data.move =
+                /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(
+                    m||""
+                ) ? m : null;
+
+            cache.set(fen,data);
+
+            if (cache.size>64) {
+                cache.delete(
+                    cache.keys().next().value
+                );
+            }
+
+            retryAt = Date.now()+500;
+
+        } catch {
+            if (!active || version!==analysisVersion) return;
+
+            retryAt = Date.now()+2000;
+
+            inFlight = null;
+
+            if (
+                ((!finished && (fen===current || fen===previous)) ||
+                    (opponentMove && (fen===opponentMove.before || fen===opponentMove.after)))
+            ) {
+                add(fen);
+                hint.textContent = "Reconectando...";
+            }
+
+        } finally {
+            if (active && version!==analysisVersion) {
+                retryAt = Math.max(retryAt,Date.now()+500);
+            }
+            busy = false;
+            inFlight = null;
+            renderedKey = null;
+        }
+    }
+
+    function tick() {
+        if (!active) return;
+
+        const board = getBoard();
+        const fen = getFen(board);
+
+        if (!board || !fen) {
+            hideMarkers();
+
+            current = null;
+            previous = null;
+            lastGame = null;
+            lastPly = null;
+            ownSide = null;
+            clearComment();
+            queue.length = 0;
+            renderedKey = null;
+
+            hint.textContent =
+                "Aguardando tabuleiro...";
+
+            return;
+        }
+
+        const ply = parse(fen).ply;
+
+        const newGame =
+            location.pathname!==lastPath ||
+            (
+                lastGame &&
+                board.game!==lastGame
+            ) ||
+            (
+                finished &&
+                lastPly!==null &&
+                lastPly>1 &&
+                ply<=1 &&
+                !gameEnded(board)
+            );
+
+        if (newGame) resetGame();
+
+        lastPath = location.pathname;
+        lastGame = board.game;
+        lastPly = ply;
+
+        const side = playerSide(board);
+        if (ownSide!==null && ownSide!==side) clearComment();
+        ownSide = side;
+
+        if (fen!==current) {
+            previous =
+                current &&
+                actualMove(current,fen)
+                    ? current
+                    : null;
+
+            current = fen;
+            renderedKey = null;
+
+            hideMarkers();
+
+            if (previous) {
+                add(previous);
+                const move = actualMove(previous,current);
+                if (move && parse(previous).turn!==ownSide) {
+                    opponentMove = {before:previous,after:current,move};
+                    commentKey = null;
+                }
+            }
+
+            add(current);
+        }
+
+        const data = cache.get(current);
+
+        if (
+            gameEnded(board) ||
+            (data && Number(data.mate)===0 &&
+                data.mate!=null)
+        ) {
+            if (!finished) {
+                finished = true;
+                renderedKey = null;
+            }
+        }
+
+        const renderKey =
+            current+"|"+
+            Boolean(data)+"|"+
+            Boolean(previous&&cache.has(previous))+
+            "|"+finished;
+
+        if (renderKey!==renderedKey) {
+            renderedKey = renderKey;
+
+            drawHint(board,data);
+            drawReview();
+        }
+
+        if (
+            !finished &&
+            indicator &&
+            data?.move
+        ) {
+            mark(
+                board,
+                data.move.slice(0,2),
+                origin
+            );
+
+            mark(
+                board,
+                data.move.slice(2,4),
+                dest
+            );
+        } else {
+            hideMarkers();
+        }
+
+        if (opponentMove) {
+            add(opponentMove.before);
+            add(opponentMove.after);
+            drawOpponentComment();
+        }
+        process();
+    }
+
+    const timer = setInterval(tick,250);
+
+    window.chessAssistStop = () => {
+        active = false;
+
+        controller.abort();
+        clearInterval(timer);
+
+        window.removeEventListener(
+            "resize",resize
+        );
+
+        [panel,origin,dest].forEach(
+            e=>e.remove()
+        );
+    };
+
+    close.onclick = window.chessAssistStop;
+
+    tick();
+})();
