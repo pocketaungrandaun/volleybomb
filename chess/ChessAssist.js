@@ -94,6 +94,16 @@
             #chess-assist-panel [data-palette] button {transition:transform .12s;}
             #chess-assist-panel [data-palette] button:hover {transform:scale(1.15);}
             #chess-assist-panel [data-bullet-toggle]:hover {filter:brightness(1.15);}
+            #chess-assist-panel [data-level-trigger] {width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(180deg,#191919,#141414);border:1px solid #353535;color:#f5f5f5;border-radius:8px;padding:9px 10px;box-sizing:border-box;font-size:12px;text-align:left;cursor:pointer;transition:border-color .15s,background .15s;}
+            #chess-assist-panel [data-level-trigger]:hover,#chess-assist-panel [data-level-trigger][aria-expanded="true"] {border-color:#626262;background:#1c1c1c;}
+            #chess-assist-panel [data-level-chevron] {transition:transform .15s;color:#aaa;flex-shrink:0;}
+            #chess-assist-panel [data-level-trigger][aria-expanded="true"] [data-level-chevron] {transform:rotate(180deg);}
+            #chess-assist-panel [data-level-list] {padding:4px;background:#0b0b0b;border:1px solid #303030;border-radius:8px;box-shadow:0 5px 16px #0006;}
+            #chess-assist-panel [data-level-option] {display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;background:transparent;border:1px solid transparent;border-radius:5px;padding:7px 8px;text-align:left;color:#bdbdbd;cursor:pointer;font:12px system-ui,sans-serif;box-sizing:border-box;}
+            #chess-assist-panel [data-level-option]:hover,#chess-assist-panel [data-level-option]:focus-visible {background:#202020;color:#fff;}
+            #chess-assist-panel [data-level-option][aria-selected="true"] {background:#242424;border-color:#383838;color:#fff;}
+            #chess-assist-panel [data-level-option] svg {visibility:hidden;}
+            #chess-assist-panel [data-level-option][aria-selected="true"] svg {visibility:visible;}
         </style>
         <div data-header style="
             display:flex;
@@ -197,18 +207,8 @@
                 padding:10px;
                 font-size:13px;
             ">
-                <label for="chess-assist-depth" style="color:#bbb;font-size:12px;">Nível</label>
-                <select id="chess-assist-depth" data-depth style="
-                    width:100%;
-                    background:#171717;
-                    color:white;
-                    border:1px solid #303030;
-                    border-radius:6px;
-                    padding:6px 8px;
-                    font:13px Arial;
-                    cursor:pointer;
-                    color-scheme:dark;
-                ">
+                <label id="chess-assist-level-label" for="chess-assist-level-trigger" style="color:#bbb;font-size:12px;">Nível</label>
+                <select id="chess-assist-depth" data-depth hidden aria-hidden="true" tabindex="-1" style="display:none;">
                     <option value="15">Máximo</option>
                     <option value="14">Mestre</option>
                     <option value="12">Profissional</option>
@@ -216,6 +216,20 @@
                     <option value="5">Normal</option>
                     <option value="1">Iniciante</option>
                 </select>
+                <div data-level-wrap style="display:flex;flex-direction:column;gap:5px;">
+                    <button type="button" id="chess-assist-level-trigger" data-level-trigger aria-haspopup="listbox" aria-expanded="false" aria-controls="chess-assist-level-list" aria-labelledby="chess-assist-level-label chess-assist-level-value">
+                        <span id="chess-assist-level-value" data-level-value>Profissional</span>
+                        <svg data-level-chevron width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div id="chess-assist-level-list" data-level-list role="listbox" aria-labelledby="chess-assist-level-label" hidden style="display:none;">
+                    <button type="button" role="option" data-level-option="15" aria-selected="false" tabindex="-1"><span>Máximo</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
+                    <button type="button" role="option" data-level-option="14" aria-selected="false" tabindex="-1"><span>Mestre</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
+                    <button type="button" role="option" data-level-option="12" aria-selected="false" tabindex="-1"><span>Profissional</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
+                    <button type="button" role="option" data-level-option="8" aria-selected="false" tabindex="-1"><span>Intermediário</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
+                    <button type="button" role="option" data-level-option="5" aria-selected="false" tabindex="-1"><span>Normal</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
+                    <button type="button" role="option" data-level-option="1" aria-selected="false" tabindex="-1"><span>Iniciante</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
+                    </div>
+                </div>
             </div>
 
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#101010;border:1px solid #242424;border-radius:10px;margin-top:8px;padding:10px;">
@@ -328,6 +342,57 @@
     const knob = button.firstElementChild;
     const difficulty = panel.querySelector("[data-depth]");
     difficulty.value = depth;
+    const levelWrap = panel.querySelector("[data-level-wrap]");
+    const levelTrigger = panel.querySelector("[data-level-trigger]");
+    const levelList = panel.querySelector("[data-level-list]");
+    const levelValue = panel.querySelector("[data-level-value]");
+    const levelOptions = [...panel.querySelectorAll("[data-level-option]")];
+    function syncLevelDropdown() {
+        levelValue.textContent = levels[difficulty.value] || levels[depth];
+        for (const el of levelOptions) el.setAttribute("aria-selected",String(el.dataset.levelOption===difficulty.value));
+    }
+    function setLevelOpen(open, focus = false, reposition = true) {
+        const r = panel.getBoundingClientRect();
+        levelTrigger.setAttribute("aria-expanded",String(open));
+        levelList.hidden = !open;
+        levelList.style.display = open ? "block" : "none";
+        if (open && focus) (levelOptions.find(el=>el.dataset.levelOption===difficulty.value)||levelOptions[0]).focus();
+        if (!open && focus) levelTrigger.focus();
+        if (reposition) movePanel(r.left,r.top);
+    }
+    function chooseLevel(el) {
+        difficulty.value = el.dataset.levelOption;
+        syncLevelDropdown();
+        setLevelOpen(false,true);
+        difficulty.dispatchEvent(new Event("change"));
+    }
+    levelTrigger.onclick = () => setLevelOpen(levelList.hidden);
+    levelTrigger.onkeydown = e => {
+        if (!["ArrowDown","ArrowUp"].includes(e.key)) return;
+        e.preventDefault();
+        setLevelOpen(true,true);
+    };
+    for (const el of levelOptions) {
+        el.onclick = () => chooseLevel(el);
+        el.onkeydown = e => {
+            if (e.key==="Escape") {e.preventDefault();setLevelOpen(false,true);return;}
+            if (e.key==="Tab") {setLevelOpen(false);return;}
+            if (!["ArrowDown","ArrowUp","Home","End"].includes(e.key)) return;
+            e.preventDefault();
+            const i = levelOptions.indexOf(el);
+            const next = e.key==="Home" ? 0 : e.key==="End" ? levelOptions.length-1 : (i+(e.key==="ArrowDown"?1:-1)+levelOptions.length)%levelOptions.length;
+            levelOptions[next].focus();
+        };
+    }
+    function dismissLevelDropdown(e) {
+        if (!levelList.hidden && !levelWrap.contains(e.target)) setLevelOpen(false,false,false);
+    }
+    function escapeLevelDropdown(e) {
+        if (e.key==="Escape" && !levelList.hidden) setLevelOpen(false,levelWrap.contains(document.activeElement));
+    }
+    document.addEventListener("pointerdown",dismissLevelDropdown,true);
+    panel.addEventListener("keydown",escapeLevelDropdown);
+    syncLevelDropdown();
 
     function movePanel(x,y) {
         Object.assign(panel.style,{
@@ -361,6 +426,7 @@
     } catch {}
 
     function selectTab(name, reposition = true) {
+        if (name !== "settings") setLevelOpen(false,false,false);
         if (!tabs.some(el => el.dataset.tab === name)) name = "analysis";
         const r = panel.getBoundingClientRect();
         for (const el of tabs) {
@@ -451,6 +517,7 @@
     minimize.onclick = () => {
         const r = panel.getBoundingClientRect();
         minimized = !minimized;
+        if (minimized) setLevelOpen(false,false,false);
         body.style.display = minimized ? "none" : "";
         minimize.textContent = minimized ? "+" : "−";
         minimize.title = minimized ? "Restaurar" : "Minimizar";
@@ -894,6 +961,7 @@
         const next = difficulty.value;
         if (!Object.prototype.hasOwnProperty.call(levels,next) || next===depth) return;
         depth = next;
+        syncLevelDropdown();
         try { localStorage.setItem("chessAssistDepth",depth); } catch {}
         updateBulletUI();
         resetAnalysis();
@@ -1465,6 +1533,7 @@
 
         controller.abort();
         clearInterval(timer);
+        document.removeEventListener("pointerdown",dismissLevelDropdown,true);
 
         window.removeEventListener(
             "resize",resize
