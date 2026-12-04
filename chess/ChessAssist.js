@@ -44,6 +44,12 @@
     } catch {}
 
     let indicator = true;
+    let indicatorColor = "#a855f7";
+    let minimized = false;
+    try {
+        const saved = localStorage.getItem("chessIndicatorColor");
+        if (/^#[0-9a-f]{6}$/i.test(saved || "")) indicatorColor = saved;
+    } catch {}
 
     try {
         indicator = localStorage.getItem(
@@ -84,8 +90,18 @@
                 STOCKFISH
             </span>
 
-            <button data-close style="
+            <button type="button" data-minimize title="Minimizar" aria-label="Minimizar" aria-expanded="true" style="
                 margin-left:auto;
+                background:none;
+                border:0;
+                color:#aaa;
+                cursor:pointer;
+                font-size:18px;
+                padding:0 3px;
+                line-height:1;
+            ">−</button>
+            <button data-close style="
+                margin-left:0;
                 background:none;
                 border:0;
                 color:#aaa;
@@ -94,7 +110,7 @@
             ">×</button>
         </div>
 
-        <div style="padding:10px">
+        <div data-body style="padding:10px">
 
             <div data-hint>
                 Aguardando tabuleiro...
@@ -182,6 +198,19 @@
                 </button>
             </div>
 
+            <div style="
+                display:flex;
+                align-items:center;
+                justify-content:space-between;
+                margin-top:9px;
+                font-size:13px;
+            ">
+                <label for="chess-assist-color">Cor do indicador</label>
+                <input id="chess-assist-color" data-color type="color"
+                    title="Trocar a cor do indicador" aria-label="Cor do indicador"
+                    style="width:36px;height:24px;padding:1px;border:1px solid #444;border-radius:5px;background:#252525;cursor:pointer;color-scheme:dark;">
+            </div>
+
         </div>
     `;
 
@@ -189,6 +218,10 @@
 
     const header = panel.querySelector("[data-header]");
     const close = panel.querySelector("[data-close]");
+    const minimize = panel.querySelector("[data-minimize]");
+    const body = panel.querySelector("[data-body]");
+    const colorPicker = panel.querySelector("[data-color]");
+    colorPicker.value = indicatorColor;
     const hint = panel.querySelector("[data-hint]");
     const review = panel.querySelector("[data-review]");
     const comment = panel.querySelector("[data-comment]");
@@ -233,6 +266,7 @@
     header.onpointerdown = e => {
         if (
             close.contains(e.target) ||
+            minimize.contains(e.target) ||
             e.button !== 0
         ) return;
 
@@ -285,6 +319,17 @@
         movePanel(r.left,r.top);
     }
 
+    minimize.onclick = () => {
+        const r = panel.getBoundingClientRect();
+        minimized = !minimized;
+        body.style.display = minimized ? "none" : "";
+        minimize.textContent = minimized ? "+" : "−";
+        minimize.title = minimized ? "Restaurar" : "Minimizar";
+        minimize.setAttribute("aria-label",minimize.title);
+        minimize.setAttribute("aria-expanded",String(!minimized));
+        movePanel(r.left,r.top);
+    };
+
     window.addEventListener("resize",resize);
 
     function overlay(css) {
@@ -314,14 +359,31 @@
         border:2px solid #c084fc;
     `);
 
+    function applyIndicatorColor() {
+        const defaultColor = indicatorColor.toLowerCase()==="#a855f7";
+        origin.style.backgroundColor = defaultColor ? "#6d28d980" : indicatorColor+"66";
+        origin.style.borderColor = indicatorColor;
+        dest.style.backgroundColor = defaultColor ? "#c084fc80" : indicatorColor+"99";
+        dest.style.borderColor = defaultColor ? "#c084fc" : indicatorColor;
+        button.style.background = indicator ? (defaultColor ? "#9333ea" : indicatorColor) : "#444";
+    }
+
+    colorPicker.oninput = () => {
+        if (!/^#[0-9a-f]{6}$/i.test(colorPicker.value)) return;
+        indicatorColor = colorPicker.value;
+        applyIndicatorColor();
+        try {
+            localStorage.setItem("chessIndicatorColor",indicatorColor);
+        } catch {}
+    };
+
     function hideMarkers() {
         origin.style.display = "none";
         dest.style.display = "none";
     }
 
     function updateSwitch() {
-        button.style.background =
-            indicator ? "#9333ea" : "#444";
+        applyIndicatorColor();
 
         knob.style.transform =
             indicator ? "translateX(16px)" : "none";
