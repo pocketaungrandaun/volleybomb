@@ -4,10 +4,19 @@
   const CDN = 'https://images.chesscomfiles.com/chess-themes/pieces/neo/150/';
   const roles = {p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
   const codes = ['w','b'].flatMap(c=>Object.keys(roles).map(p=>c+p));
-  const defaults = () => ({board:null, pieces:Object.fromEntries(codes.map(c=>[c,CDN+c+'.png']))});
+  // Light board: exact solid square colors sampled from the supplied reference.
+  const LIGHT_BOARD = 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges"><defs><pattern id="squares" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#d9d9d9"/><path d="M1 0h1v1H1zM0 1h1v1H0z" fill="#a9a9a9"/></pattern></defs><rect width="8" height="8" fill="url(#squares)"/></svg>');
+  const defaults = () => ({board:LIGHT_BOARD, pieces:Object.fromEntries(codes.map(c=>[c,CDN+c+'.png']))});
   const getTheme = () => {const saved=GM_getValue(KEY,null);return {...defaults(),...(saved||{}),pieces:{...defaults().pieces,...(saved?.pieces||{})}};};
   const isLichess = location.hostname === 'lichess.org';
-  const FALLBACK_BOARD = 'https://images.chesscomfiles.com/chess-themes/boards/green/200.png';
+  const FALLBACK_BOARD = LIGHT_BOARD;
+  const LIGHT_MIGRATION_KEY = 'myChessTheme_lightPreset_20261204';
+  if (isLichess && !GM_getValue(LIGHT_MIGRATION_KEY,false)) {
+    const previous = getTheme();
+    GM_setValue('myChessTheme_previousBoard',previous.board);
+    GM_setValue(KEY,{...previous,board:LIGHT_BOARD});
+    GM_setValue(LIGHT_MIGRATION_KEY,true);
+  }
   const imgCache = new Map();
   let style, status;
   const setStatus = message => {if(!status){status=document.createElement('div');status.id='my-chess-theme-status';status.style.cssText='position:fixed;bottom:12px;right:12px;z-index:2147483647;background:#151515;color:white;border:1px solid #444;border-radius:7px;padding:8px 12px;font:12px Arial;pointer-events:none;';document.body.append(status);}status.textContent=message;clearTimeout(setStatus.timer);setStatus.timer=setTimeout(()=>{status?.remove();status=null;},6500);};
@@ -71,12 +80,12 @@
     const t=getTheme();
     const rules=[];
     const cssUrl=u=>`url(${JSON.stringify(u)})`;
-    const boardImage=imgCache.get(t.board||FALLBACK_BOARD)||t.board;
-    const boardSelector="html body[data-board] .is2d cg-board::before,html body[data-board] .cg-wrap cg-board::before,html body .is2d cg-board::before,html body cg-board::before";
+    const boardImage=imgCache.get(t.board||FALLBACK_BOARD)||t.board||FALLBACK_BOARD;
+    const boardSelector="html body .cg-wrap cg-board,html body cg-board,html body[data-board] .is2d cg-board::before,html body[data-board] .cg-wrap cg-board::before,html body .is2d cg-board::before,html body cg-board::before";
     if(valid(boardImage)) {
       rules.push(`${boardSelector}{background-image:${cssUrl(boardImage)} !important;background-size:100% 100% !important;background-position:center !important;background-repeat:no-repeat !important;}`);
     } else {
-      rules.push(`${boardSelector}{background-image:conic-gradient(#769656 25%,#eeeed2 0 50%,#769656 0 75%,#eeeed2 0) !important;background-size:25% 25% !important;background-position:0 0 !important;background-repeat:repeat !important;}`);
+      rules.push(`${boardSelector}{background-image:conic-gradient(#a9a9a9 25%,#d9d9d9 0 50%,#a9a9a9 0 75%,#d9d9d9 0) !important;background-size:25% 25% !important;background-position:0 0 !important;background-repeat:repeat !important;}`);
     }
     for(const c of codes) {
       const original=t.pieces?.[c];const u=imgCache.get(original)||original;if(!valid(u))continue;
@@ -173,7 +182,8 @@
   if(!isLichess){GM_registerMenuCommand('Copiar meu tema atual do Chess.com',()=>capture().catch(e=>alert('Não foi possível copiar o tema: '+e.message)));GM_registerMenuCommand('Copiar somente o tabuleiro',()=>capture(true).catch(e=>alert('Não foi possível copiar o tabuleiro: '+e.message)));}
   GM_registerMenuCommand('Importar imagem do tabuleiro',importBoard);
   GM_registerMenuCommand('Importar PNG/WebP das peças',importPieces);
-  GM_registerMenuCommand('Restaurar peças Neo e tabuleiro padrão do Lichess',()=>{GM_setValue(KEY,defaults());apply();});
+  GM_registerMenuCommand('Usar tabuleiro Light (cinza)',()=>{GM_setValue(KEY,{...getTheme(),board:LIGHT_BOARD});apply();setStatus('Tabuleiro Light aplicado');});
+  GM_registerMenuCommand('Restaurar peças Neo e tabuleiro Light',()=>{GM_setValue(KEY,defaults());apply();});
   async function refreshTheme(){
     apply();
     const t=getTheme();
@@ -182,7 +192,7 @@
     apply();
   }
   if(isLichess){
-    setStatus('Chess.com Theme 1.3 · '+(getTheme().board?'tabuleiro salvo':'tabuleiro ainda não importado'));
+    setStatus('Chess.com Theme 1.5 · '+(getTheme().board===LIGHT_BOARD?'Light':getTheme().board?'tabuleiro salvo':'Light'));
     refreshTheme().catch(e=>{console.error('[Chess.com Theme]',e);setStatus('Tema: erro ao carregar imagens');});
     GM_registerMenuCommand('Ativar/desativar indicadores Chess.com',()=>{const next=!markersEnabled();GM_setValue(MARKERS_KEY,next);apply();alert('Indicadores Chess.com: '+(next?'ativados':'desativados'));});
     GM_registerMenuCommand('Reaplicar tema salvo',()=>refreshTheme().then(()=>setStatus('Tema reaplicado')));
