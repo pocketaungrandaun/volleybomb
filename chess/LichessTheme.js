@@ -106,12 +106,42 @@
       'html body .cg-wrap .cg-shapes circle[data-cct-replaced],html body .cg-wrap .cg-shapes line[data-cct-replaced],html body .cg-wrap .cg-shapes-below circle[data-cct-replaced],html body .cg-wrap .cg-shapes-below line[data-cct-replaced]{visibility:hidden !important;}',
       'html body .cg-wrap .cg-shapes [data-cct-shape],html body .cg-wrap .cg-shapes-below [data-cct-shape]{pointer-events:none !important;}'
     ];
+    // The underlying glyph and puzzle status remain authoritative.
+    for(const root of ['.cg-custom-svgs','.cg-custom-below']) {
+      const sel='html body .cg-wrap '+root;
+      const grades={'#22ac38':'#81b64c','#df5353':'#ca3431','#56b4e9':'#e4b540','#e69f00':'#e58a35','#168226':'#26a7a2','#ea45d8':'#5c8bb0','#82c2ef':'#9b9b98'};
+      for(const [oldColor,newColor] of Object.entries(grades)){
+        rules.push(sel+' circle[fill="'+oldColor+'" i]{fill:'+newColor+' !important;filter:none !important;stroke:none !important;}');
+      }
+      rules.push(sel+' g:has(>circle[fill="#22ac38" i])>path,'+sel+' g:has(>circle[fill="#df5353" i])>path{fill:#fff !important;}');
+    }
+    rules.push(
+      'html body .cg-wrap cg-board square.move-dest.oc,html body .cg-wrap cg-board square.premove-dest.oc{border-radius:0!important;outline:none!important;}',
+      'html body .cg-wrap cg-board square.cct-hint{background-color:rgba(129,182,76,.40)!important;box-shadow:inset 0 0 0 3px #81b64c!important;}',
+      'html body .puzzle__feedback.good .icon,html body .puzzle__feedback.fail .icon{flex:0 0 48px!important;width:48px!important;height:48px!important;line-height:48px!important;font:bold 34px/48px Arial,sans-serif!important;border-radius:50%!important;text-align:center;color:#fff!important;}',
+      'html body .puzzle__feedback.good .icon{background:#81b64c!important;}',
+      'html body .puzzle__feedback.fail .icon{background:#ca3431!important;}',
+      'html body .puzzle__feedback.good .instruction strong{color:#54832c!important;}',
+      'html body .puzzle__feedback.fail .instruction strong{color:#ca3431!important;}',
+      'html body .puzzle__moves move.good glyph,html body .puzzle__moves move.win glyph,html body .puzzle__moves move.fail glyph,html body .puzzle__moves move.retry glyph{display:inline-flex!important;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 3px;border-radius:50%;font:bold 13px/1 Arial,sans-serif!important;color:#fff!important;box-sizing:border-box;}',
+      'html body .puzzle__moves move.good glyph,html body .puzzle__moves move.win glyph{background:#81b64c!important;}',
+      'html body .puzzle__moves move.fail glyph{background:#ca3431!important;}',
+      'html body .puzzle__moves move.retry glyph{background:#e4b540!important;}',
+      'html body .puzzle__session .result-win,html body .puzzle__session .result-good{background:#81b64c!important;color:#fff!important;}',
+      'html body .puzzle__session .result-fail{background:#ca3431!important;color:#fff!important;}',
+      'html body .puzzle__feedback.after .continue{background:#81b64c!important;color:white!important;border-radius:7px!important;font-weight:700!important;box-shadow:0 3px 0 #547c2f!important;min-height:45px;}',
+      'html body .puzzle__feedback.after .continue:hover{background:#95c65c!important;}'
+    );
     return rules;
   }
   // Repaint Chessground's existing drawing elements, without generating moves or changing game state.
   function repaintDrawings() {
     const enabled=markersEnabled();
     const ns='http://www.w3.org/2000/svg';
+    const hintButton=document.querySelector('main.puzzle .view_solution.show button.button:not(.button-empty)');
+    const hintSelected=hintButton?document.querySelector('main.puzzle cg-board square.selected'):null;
+    for(const square of document.querySelectorAll('cg-board square.cct-hint'))if(!enabled||square!==hintSelected)square.classList.remove('cct-hint');
+    let actualHint=false;
     for(const root of document.querySelectorAll('.cg-wrap .cg-shapes,.cg-wrap .cg-shapes-below')){
       for(const shape of root.querySelectorAll('[data-cct-shape]')){
         if(!enabled || !shape.previousElementSibling?.hasAttribute('data-cct-replaced'))shape.remove();
@@ -122,7 +152,13 @@
         if(!markerColors[color] || el.closest('defs') || el.getAttribute('fill') && el.tagName.toLowerCase()==='circle' && el.getAttribute('fill')!=='none')continue;
         const circle=el.tagName.toLowerCase()==='circle';
         const attrs=circle?['cx','cy','r','opacity','stroke']:['x1','y1','x2','y2','opacity','stroke','stroke-width'];
-        const signature=attrs.map(k=>el.getAttribute(k)).join('|');
+        let isHint=false;
+        if(circle&&color==='#15781b'&&hintSelected&&root.closest('.cg-wrap')===hintSelected.closest('.cg-wrap')){
+          const r=el.getBoundingClientRect(),q=hintSelected.getBoundingClientRect();
+          isHint=r.width>0&&q.width>0&&Math.abs(r.x+r.width/2-q.x-q.width/2)<q.width*.25&&Math.abs(r.y+r.height/2-q.y-q.height/2)<q.height*.25;
+          if(isHint)actualHint=true;
+        }
+        const signature=attrs.map(k=>el.getAttribute(k)).join('|')+'|'+isHint;
         const old=el.nextElementSibling;
         if(old?.hasAttribute('data-cct-shape') && old.getAttribute('data-cct-signature')===signature)continue;
         if(old?.hasAttribute('data-cct-shape'))old.remove();
@@ -135,7 +171,7 @@
           // Chessground uses one unit per square (or pixel units in older builds).
           const size=r<1?1:Math.max(1,2*r+num('stroke-width'));
           replacement=document.createElementNS(ns,'rect');
-          for(const [k,v] of Object.entries({x:cx-size/2,y:cy-size/2,width:size,height:size,fill:color==='#15781b'?'#e62020':markerColors[color],opacity:.55*originalOpacity}))replacement.setAttribute(k,v);
+          for(const [k,v] of Object.entries({x:cx-size/2,y:cy-size/2,width:size,height:size,fill:isHint?'#81b64c':color==='#15781b'?'#e62020':markerColors[color],opacity:isHint?0:.55*originalOpacity}))replacement.setAttribute(k,v);
         } else {
           const x1=num('x1'),y1=num('y1'),x2=num('x2'),y2=num('y2'),dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
           if(!Number.isFinite(len)||len<.001)continue;
@@ -155,6 +191,7 @@
         el.after(replacement);
       }
     }
+    if(hintSelected)hintSelected.classList.toggle('cct-hint',enabled&&actualHint);
   }
 
   const PUZZLE_LAYOUT_KEY='myChessTheme_puzzleLayout_v1';
@@ -545,7 +582,7 @@ body.cct-puzzle-ui.cct-focus #cct-focus-toggle{background:#3b3834;color:#f1efeb}
     apply();
   }
   if(isLichess){
-    setStatus('Chess.com Theme 2.0 · '+(getTheme().board===LIGHT_BOARD?'Light':getTheme().board?'tabuleiro salvo':'Light'));
+    setStatus('Chess.com Theme 2.1 · '+(getTheme().board===LIGHT_BOARD?'Light':getTheme().board?'tabuleiro salvo':'Light'));
     GM_registerMenuCommand('Alternar layout Chess.com dos problemas',()=>{GM_setValue(PUZZLE_LAYOUT_KEY,GM_getValue(PUZZLE_LAYOUT_KEY,true)===false);setupPuzzleLayout();window.dispatchEvent(new Event('resize'));});
     GM_registerMenuCommand('Ativar/desativar modo foco',()=>toggleFocus());
     document.addEventListener('keydown',e=>{
@@ -560,13 +597,13 @@ body.cct-puzzle-ui.cct-focus #cct-focus-toggle{background:#3b3834;color:#f1efeb}
     }).observe(document.documentElement,{childList:true,subtree:true});
     let drawingFrame=0;
     new MutationObserver(records=>{
-      if(drawingFrame||!records.some(r=>r.target.closest?.('.cg-shapes,.cg-shapes-below')||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.cg-shapes,.cg-shapes-below')||n.querySelector?.('.cg-shapes,.cg-shapes-below')))))return;
+      if(drawingFrame||!records.some(r=>r.target.closest?.('.cg-shapes,.cg-shapes-below,.puzzle__feedback, cg-board square')||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.cg-shapes,.cg-shapes-below')||n.querySelector?.('.cg-shapes,.cg-shapes-below')))))return;
       drawingFrame=requestAnimationFrame(()=>{drawingFrame=0;repaintDrawings();});
-    }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['stroke','opacity','cx','cy','r','x1','y1','x2','y2']});
+    }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['stroke','opacity','cx','cy','r','x1','y1','x2','y2','class']});
     refreshTheme().catch(e=>{console.error('[Chess.com Theme]',e);setStatus('Tema: erro ao carregar imagens');});
     GM_registerMenuCommand('Ativar/desativar indicadores Chess.com',()=>{const next=!markersEnabled();GM_setValue(MARKERS_KEY,next);apply();alert('Indicadores Chess.com: '+(next?'ativados':'desativados'));});
     GM_registerMenuCommand('Reaplicar tema salvo',()=>refreshTheme().then(()=>setStatus('Tema reaplicado')));
-    GM_registerMenuCommand('Diagnóstico do tema',()=>{const b=document.querySelector('cg-board');alert('Versão: 2.0 | Tabuleiros: '+document.querySelectorAll('cg-board').length+' | Light: '+(getTheme().board===LIGHT_BOARD?'sim':'não')+' | CSS: '+(b?getComputedStyle(b).backgroundImage.slice(0,200):'sem tabuleiro')+' | Pseudo: '+(b?getComputedStyle(b,'::before').backgroundImage.slice(0,100):'-'));});
+    GM_registerMenuCommand('Diagnóstico do tema',()=>{const b=document.querySelector('cg-board');alert('Versão: 2.1 | Tabuleiros: '+document.querySelectorAll('cg-board').length+' | Light: '+(getTheme().board===LIGHT_BOARD?'sim':'não')+' | CSS: '+(b?getComputedStyle(b).backgroundImage.slice(0,200):'sem tabuleiro')+' | Pseudo: '+(b?getComputedStyle(b,'::before').backgroundImage.slice(0,100):'-'));});
     GM_registerMenuCommand('Restaurar indicadores Light',()=>{GM_setValue(MARKER_STYLE_KEY,null);apply();});
     if(typeof GM_addValueChangeListener==='function'){GM_addValueChangeListener(KEY,()=>refreshTheme());GM_addValueChangeListener(MARKER_STYLE_KEY,()=>apply());}
   }
