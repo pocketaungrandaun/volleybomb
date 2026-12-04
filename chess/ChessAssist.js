@@ -66,27 +66,27 @@
         position:fixed;
         bottom:20px;
         right:20px;
-        width:252px;
+        width:236px;
         max-width:calc(100vw - 12px);
         box-sizing:border-box;
-        background:#121316;
-        color:#f4f4f5;
-        border:1px solid #34353e;
-        border-radius:14px;
+        background:#080808;
+        color:#f2f2f2;
+        border:1px solid #292929;
+        border-radius:12px;
         z-index:2147483647;
         font:13px system-ui,-apple-system,Segoe UI,sans-serif;
         overflow:hidden;
-        box-shadow:0 12px 35px #0009,0 1px 3px #0008;
+        box-shadow:0 16px 38px #000b,0 1px 0 #ffffff0a inset;
         user-select:none;
     `;
 
     panel.innerHTML = `
         <style>
             #chess-assist-panel button,#chess-assist-panel select {font-family:inherit;}
-            #chess-assist-panel button:focus-visible,#chess-assist-panel select:focus-visible {outline:2px solid #b99af8;outline-offset:2px;}
+            #chess-assist-panel button:focus-visible,#chess-assist-panel select:focus-visible {outline:2px solid #b5b5b5;outline-offset:2px;}
             #chess-assist-panel [data-header] button {width:25px;height:25px;display:grid;place-items:center;padding:0;border-radius:6px;font-size:19px;line-height:1;transition:background .15s,color .15s;}
             #chess-assist-panel [data-header] button:hover {background:#ffffff14;color:#fff;}
-            #chess-assist-panel [data-close]:hover {background:#ef444426!important;color:#fca5a5!important;}
+            #chess-assist-panel [data-close]:hover {background:#ffffff18!important;color:#fff!important;}
             #chess-assist-panel [data-tab] {transition:background .15s,color .15s,border-color .15s;}
             #chess-assist-panel [data-tab]:hover {color:#fff!important;}
             #chess-assist-panel [data-palette] button {transition:transform .12s;}
@@ -98,16 +98,16 @@
             align-items:center;
             gap:8px;
             padding:10px 11px;
-            background:linear-gradient(120deg,#23212b,#191a20);
+            background:linear-gradient(180deg,#171717,#0e0e0e);border-bottom:1px solid #242424;
             cursor:grab;
             touch-action:none;
         ">
-            <div style="width:29px;height:29px;display:grid;place-items:center;border-radius:8px;background:#a855f720;border:1px solid #a855f73d;color:#c7a5ff;flex-shrink:0;">
+            <div style="width:29px;height:29px;display:grid;place-items:center;border-radius:8px;background:#151515;border:1px solid #333;color:#d9d9d9;flex-shrink:0;">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h11M8 17h9l1 3H7l1-3ZM9 17c0-4 5-5 5-8l-4 2-3-2 5-6 2 2c4 1 5 5 3 12"/><path d="M12 7h.1"/></svg>
             </div>
             <div style="min-width:0;display:flex;flex-direction:column;gap:2px;">
-                <span style="font-size:12px;letter-spacing:.5px;font-weight:700;color:#f4f4f5;">STOCKFISH</span>
-                <span data-engine-mode style="font-size:10px;color:#a1a1aa;white-space:nowrap;">Modo padrão</span>
+                <span style="font-size:12px;letter-spacing:.5px;font-weight:700;color:#f2f2f2;">STOCKFISH</span>
+                <span data-engine-mode style="font-size:10px;color:#999999;white-space:nowrap;">Modo padrão</span>
             </div>
 
             <button type="button" data-minimize title="Minimizar" aria-label="Minimizar" aria-expanded="true" style="
@@ -130,8 +130,8 @@
             ">×</button>
         </div>
 
-        <div data-body style="padding:10px;max-height:calc(100vh - 56px);overflow-y:auto;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#444 #151515;">
-            <div role="tablist" aria-label="Seções do painel" style="display:flex;gap:4px;padding:4px;background:#0e0f12;border:1px solid #292a31;border-radius:10px;margin-bottom:12px;">
+        <div data-body style="padding:10px;max-height:calc(100vh - 56px);overflow-y:auto;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#333 #080808;">
+            <div role="tablist" aria-label="Seções do painel" style="display:flex;gap:4px;padding:4px;background:#090909;border:1px solid #222222;border-radius:10px;margin-bottom:12px;">
                 <button type="button" role="tab" data-tab="analysis" id="chess-assist-tab-analysis" aria-controls="chess-assist-section-analysis" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border:1px solid transparent;border-radius:5px;background:none;color:#999;cursor:pointer;font:12px Arial;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 4 6-8"/></svg>
                     Análise
@@ -143,7 +143,7 @@
             </div>
 
             <section data-section="analysis" role="tabpanel" id="chess-assist-section-analysis" aria-labelledby="chess-assist-tab-analysis">
-            <div style="background:#1a1b21;border:1px solid #2c2d35;border-radius:10px;padding:10px;">
+            <div style="background:#101010;border:1px solid #242424;border-radius:10px;padding:10px;">
                 <div style="color:#999;font-size:10px;letter-spacing:.7px;text-transform:uppercase;margin-bottom:8px;">Melhor jogada</div>
                 <div data-hint>
                 Aguardando tabuleiro...
@@ -151,8 +151,8 @@
             </div>
 
             <div data-review style="
-                background:#1a1b21;
-                border:1px solid #2c2d35;
+                background:#101010;
+                border:1px solid #242424;
                 border-radius:10px;
                 margin-top:8px;
                 padding:9px;
@@ -163,31 +163,31 @@
             </div>
 
             <div style="
-                background:#1a1b21;
-                border:1px solid #2c2d35;
+                background:#101010;
+                border:1px solid #242424;
                 border-radius:10px;
                 margin-top:8px;
                 padding:9px;
                 font-size:12px;
                 line-height:1.4;
             ">
-                <div style="color:#a1a1aa;font-size:11px;font-weight:600;margin-bottom:6px">Lance do oponente</div>
+                <div style="color:#999999;font-size:11px;font-weight:600;margin-bottom:6px">Lance do oponente</div>
                 <div data-comment style="color:#ddd;overflow-wrap:anywhere">Aguardando lance...</div>
             </div>
             </section>
 
             <section data-section="settings" role="tabpanel" id="chess-assist-section-settings" aria-labelledby="chess-assist-tab-settings" style="display:none;">
-            <div style="display:flex;align-items:center;gap:9px;padding:11px;margin-bottom:8px;border:1px solid #39303a;border-radius:10px;background:linear-gradient(120deg,#29212d,#1a1b21);">
-                <div style="width:29px;height:29px;border-radius:8px;display:grid;place-items:center;background:#fbbf2420;color:#fbbf24;flex-shrink:0;"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h8l-1 8 11-13h-8l1-7z"/></svg></div>
-                <div style="flex:1;min-width:0;"><div style="font-size:12px;font-weight:650;">Modo Bullet</div><div style="font-size:10px;color:#a1a1aa;margin-top:3px;">Análise rápida</div></div>
+            <div style="display:flex;align-items:center;gap:9px;padding:11px;margin-bottom:8px;border:1px solid #242424;border-radius:10px;background:#101010;">
+                <div style="width:29px;height:29px;border-radius:8px;display:grid;place-items:center;background:#1b1b1b;color:#dedede;flex-shrink:0;"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h8l-1 8 11-13h-8l1-7z"/></svg></div>
+                <div style="flex:1;min-width:0;"><div style="font-size:12px;font-weight:650;">Modo Bullet</div><div style="font-size:10px;color:#999999;margin-top:3px;">Análise rápida</div></div>
                 <button type="button" data-bullet-toggle role="switch" aria-label="Modo Bullet" style="width:36px;height:20px;border:0;border-radius:20px;background:#444;padding:3px;cursor:pointer;transition:background .15s;flex-shrink:0;"><span style="display:block;width:14px;height:14px;border-radius:50%;background:white;transition:transform .15s;"></span></button>
             </div>
             <div style="
                 display:flex;
                 flex-direction:column;
                 gap:8px;
-                background:#1a1b21;
-                border:1px solid #2c2d35;
+                background:#101010;
+                border:1px solid #242424;
                 border-radius:10px;
                 padding:10px;
                 font-size:13px;
@@ -195,9 +195,9 @@
                 <label for="chess-assist-depth" style="color:#bbb;font-size:12px;">Dificuldade</label>
                 <select id="chess-assist-depth" data-depth style="
                     width:100%;
-                    background:#252525;
+                    background:#171717;
                     color:white;
-                    border:1px solid #444;
+                    border:1px solid #303030;
                     border-radius:6px;
                     padding:6px 8px;
                     font:13px Arial;
@@ -217,8 +217,8 @@
                 display:flex;
                 align-items:center;
                 justify-content:space-between;
-                background:#1a1b21;
-                border:1px solid #2c2d35;
+                background:#101010;
+                border:1px solid #242424;
                 border-radius:10px;
                 margin-top:8px;
                 padding:10px;
@@ -246,7 +246,7 @@
                 </button>
             </div>
 
-            <div style="margin-top:10px;padding:9px 8px;background:#1a1b21;border:1px solid #2c2d35;border-radius:10px;">
+            <div style="margin-top:10px;padding:9px 8px;background:#101010;border:1px solid #242424;border-radius:10px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
                     <span style="font-size:11px;color:#bbb;">Cor do indicador</span>
                     <span data-color-code style="font:10px monospace;color:#999;"></span>
@@ -352,9 +352,9 @@
         const r = panel.getBoundingClientRect();
         for (const el of tabs) {
             const selected = el.dataset.tab === name;
-            el.style.background = selected ? "#282332" : "none";
-            el.style.borderColor = selected ? "#443653" : "transparent";
-            el.style.color = selected ? "#d9c3ff" : "#999";
+            el.style.background = selected ? "#202020" : "none";
+            el.style.borderColor = selected ? "#343434" : "transparent";
+            el.style.color = selected ? "#f5f5f5" : "#999";
             el.setAttribute("aria-selected", String(selected));
             el.tabIndex = selected ? 0 : -1;
         }
@@ -481,7 +481,7 @@
         origin.style.borderColor = indicatorColor;
         dest.style.backgroundColor = defaultColor ? "#c084fc80" : indicatorColor+"99";
         dest.style.borderColor = defaultColor ? "#c084fc" : indicatorColor;
-        button.style.background = indicator ? (defaultColor ? "#9333ea" : indicatorColor) : "#444";
+        button.style.background = indicator ? "#707070" : "#292929";
         colorCode.textContent = indicatorColor.toUpperCase();
         colorPicker.value = indicatorColor;
         let matched = false;
@@ -846,11 +846,11 @@
     }
 
     function updateBulletUI() {
-        bulletToggle.style.background = bulletMode ? "#eab308" : "#444";
+        bulletToggle.style.background = bulletMode ? "#707070" : "#292929";
         bulletToggle.firstElementChild.style.transform = bulletMode ? "translateX(16px)" : "none";
         bulletToggle.setAttribute("aria-checked",String(bulletMode));
         engineMode.textContent = bulletMode ? "Bullet · depth "+Math.min(5,Number(depth)) : "Modo padrão · depth "+depth;
-        engineMode.style.color = bulletMode ? "#fbbf24" : "#a1a1aa";
+        engineMode.style.color = bulletMode ? "#d6d6d6" : "#999999";
     }
 
     difficulty.onchange = () => {
@@ -1129,7 +1129,7 @@
             document.createElement("div");
 
         coords.style.cssText =
-            "color:#c084fc;margin-top:4px";
+            "color:#e5e5e5;margin-top:4px";
 
         coords.textContent =
             data.move.slice(0,2)+" → "+
