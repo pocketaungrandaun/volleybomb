@@ -61,34 +61,72 @@
   }
   const MARKERS_KEY = 'myChessComMarkers_v1';
   const markersEnabled = () => GM_getValue(MARKERS_KEY,true) !== false;
+  const markerColors = {'#15781b':'#ffa500','#882020':'#e62020','#003088':'#2680d9','#e68f00':'#f5cc32'};
   function markerRules() {
-    // Appearance only: Chessground still controls all legal moves and drawings.
-    const board = 'html body cg-board';
-    const shapes = ['html body .cg-shapes','html body .cg-shapes-below'];
+    const board = 'html body .cg-wrap cg-board';
     const rules = [
-      `${board} square.last-move {background:rgba(255,255,0,.50) !important;box-shadow:none !important;}`,
-      `${board} square.selected {background:rgba(255,255,0,.50) !important;box-shadow:inset 0 0 0 2px rgba(255,255,0,.35) !important;}`,
-      `${board} square.check {background:radial-gradient(ellipse at center,rgba(255,0,0,.85) 0%,rgba(255,0,0,.55) 36%,rgba(255,0,0,.18) 64%,transparent 79%) !important;}`,
-      `${board} square.move-dest {background:radial-gradient(circle at center,rgba(0,0,0,.22) 0 15%,transparent 16%) !important;box-shadow:none !important;}`,
-      `${board} square.move-dest.oc {background:radial-gradient(circle at center,transparent 0 66%,rgba(0,0,0,.27) 67% 100%) !important;box-shadow:none !important;}`,
+      `${board} square.last-move,${board} square.selected {background:rgba(255,255,0,.5) !important;box-shadow:none !important;}`,
+      `${board} square.check {background:radial-gradient(circle closest-side,rgba(255,0,0,.8),rgba(255,0,0,.45) 55%,transparent 100%) !important;box-shadow:none !important;}`,
+      `${board} square.move-dest,${board} square.premove-dest {background:radial-gradient(circle closest-side,rgba(0,0,0,.20) 0 25%,transparent 26%) !important;box-shadow:none !important;border:0 !important;}`,
+      `${board} square.move-dest.oc,${board} square.premove-dest.oc {background:radial-gradient(circle closest-side,transparent 0 79%,rgba(0,0,0,.20) 80% 100%,transparent 101%) !important;box-shadow:none !important;border:0 !important;}`,
+      `${board} square.move-dest::before,${board} square.move-dest::after,${board} square.premove-dest::before,${board} square.premove-dest::after,${board} square.selected::before,${board} square.selected::after {content:none !important;display:none !important;}`,
       `${board} square.move-dest:hover {background-color:rgba(0,0,0,.08) !important;}`,
-      `${board} square.premove-dest {background:radial-gradient(circle at center,rgba(195,45,45,.30) 0 15%,transparent 16%) !important;}`,
-      `${board} square.premove-dest.oc {background:radial-gradient(circle at center,transparent 0 66%,rgba(195,45,45,.35) 67% 100%) !important;}`,
-      `${board} square.current-premove {background:rgba(220,50,50,.50) !important;}`,
-      // Preserve visibility when a legal destination also marks the last move.
-      `${board} square.last-move.move-dest {background-color:rgba(255,255,0,.50) !important;}`,
-      `${board} square.selected.check {background:radial-gradient(ellipse at center,rgba(255,0,0,.85),transparent 80%),rgba(255,255,0,.32) !important;}`
+      `${board} square.current-premove {background:rgba(230,32,32,.45) !important;}`,
+      `${board} square.last-move.move-dest {background-color:rgba(255,255,0,.5) !important;}`,
+      `${board} square.selected.check {background:radial-gradient(circle closest-side,rgba(255,0,0,.8),transparent 100%) !important;}`,
+      'html body .cg-wrap .cg-shapes {opacity:1 !important;}',
+      'html body .cg-wrap .cg-shapes circle[data-cct-replaced],html body .cg-wrap .cg-shapes line[data-cct-replaced],html body .cg-wrap .cg-shapes-below circle[data-cct-replaced],html body .cg-wrap .cg-shapes-below line[data-cct-replaced]{visibility:hidden !important;}',
+      'html body .cg-wrap .cg-shapes [data-cct-shape],html body .cg-wrap .cg-shapes-below [data-cct-shape]{pointer-events:none !important;}'
     ];
-    const colors = {'#15781B':'#f59b23','#882020':'#e53935','#003088':'#2878d7','#e68f00':'#f5cf38'};
-    for(const [from,to] of Object.entries(colors)) {
-      for(const root of shapes) {
-        rules.push(`${root} line[stroke="${from}" i],${root} path[stroke="${from}" i],${root} polyline[stroke="${from}" i]{stroke:${to} !important;stroke-linecap:butt !important;}`);
-        rules.push(`${root} marker [fill="${from}" i]{fill:${to} !important;}`);
-        const circleColor=from==='#15781B'?'#e53935':to;
-        rules.push(`${root} circle[stroke="${from}" i]{stroke:${circleColor} !important;}`);
+    return rules;
+  }
+  // Repaint Chessground's existing drawing elements, without generating moves or changing game state.
+  function repaintDrawings() {
+    const enabled=markersEnabled();
+    const ns='http://www.w3.org/2000/svg';
+    for(const root of document.querySelectorAll('.cg-wrap .cg-shapes,.cg-wrap .cg-shapes-below')){
+      for(const shape of root.querySelectorAll('[data-cct-shape]')){
+        if(!enabled || !shape.previousElementSibling?.hasAttribute('data-cct-replaced'))shape.remove();
+      }
+      for(const el of root.querySelectorAll('circle[stroke][cx][cy],line[stroke][marker-end]')){
+        const color=(el.getAttribute('stroke')||'').toLowerCase();
+        if(!enabled){el.removeAttribute('data-cct-replaced');continue;}
+        if(!markerColors[color] || el.closest('defs') || el.getAttribute('fill') && el.tagName.toLowerCase()==='circle' && el.getAttribute('fill')!=='none')continue;
+        const circle=el.tagName.toLowerCase()==='circle';
+        const attrs=circle?['cx','cy','r','opacity','stroke']:['x1','y1','x2','y2','opacity','stroke','stroke-width'];
+        const signature=attrs.map(k=>el.getAttribute(k)).join('|');
+        const old=el.nextElementSibling;
+        if(old?.hasAttribute('data-cct-shape') && old.getAttribute('data-cct-signature')===signature)continue;
+        if(old?.hasAttribute('data-cct-shape'))old.remove();
+        const num=k=>Number(el.getAttribute(k));
+        const originalOpacity=el.hasAttribute('opacity')?num('opacity'):1;
+        let replacement;
+        if(circle){
+          const cx=num('cx'),cy=num('cy'),r=num('r');
+          if(!Number.isFinite(cx+cy+r)||r<=0)continue;
+          // Chessground uses one unit per square (or pixel units in older builds).
+          const size=r<1?1:Math.max(1,2*r+num('stroke-width'));
+          replacement=document.createElementNS(ns,'rect');
+          for(const [k,v] of Object.entries({x:cx-size/2,y:cy-size/2,width:size,height:size,fill:color==='#15781b'?'#e62020':markerColors[color],opacity:.55*originalOpacity}))replacement.setAttribute(k,v);
+        } else {
+          const x1=num('x1'),y1=num('y1'),x2=num('x2'),y2=num('y2'),dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
+          if(!Number.isFinite(len)||len<.001)continue;
+          const sw=num('stroke-width'),unit=sw>1?sw*6.4:1;
+          const ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+          const tip=[x2+ux*.15*unit,y2+uy*.15*unit],head=.35*unit,shaft=.12*unit,wide=.26*unit;
+          const base=[tip[0]-ux*head,tip[1]-uy*head];
+          const points=[[x1+nx*shaft,y1+ny*shaft],[base[0]+nx*shaft,base[1]+ny*shaft],[base[0]+nx*wide,base[1]+ny*wide],tip,[base[0]-nx*wide,base[1]-ny*wide],[base[0]-nx*shaft,base[1]-ny*shaft],[x1-nx*shaft,y1-ny*shaft]];
+          replacement=document.createElementNS(ns,'polygon');
+          replacement.setAttribute('points',points.map(p=>p.join(',')).join(' '));
+          replacement.setAttribute('fill',markerColors[color]);
+          replacement.setAttribute('opacity',.80*originalOpacity);
+        }
+        replacement.setAttribute('data-cct-shape','');
+        replacement.setAttribute('data-cct-signature',signature);
+        el.setAttribute('data-cct-replaced','');
+        el.after(replacement);
       }
     }
-    return rules;
   }
   function apply() {
     if(!isLichess) return;
@@ -117,6 +155,7 @@
       if(!style.sheet){style.remove();style=GM_addStyle(rules.join('\n'));if(style)style.id='my-chesscom-theme-css';}
     } else style.textContent=rules.join('\n');
     enforceLightBoard();
+    repaintDrawings();
   }
   // Look through open shadow roots as well as normal DOM.
   function deepElements(root, selector) {
@@ -214,7 +253,7 @@
     apply();
   }
   if(isLichess){
-    setStatus('Chess.com Theme 1.6 · '+(getTheme().board===LIGHT_BOARD?'Light':getTheme().board?'tabuleiro salvo':'Light'));
+    setStatus('Chess.com Theme 1.7 · '+(getTheme().board===LIGHT_BOARD?'Light':getTheme().board?'tabuleiro salvo':'Light'));
     let scheduled=false;
     new MutationObserver(records=>{
       if(scheduled)return;
@@ -222,10 +261,15 @@
       scheduled=true;
       requestAnimationFrame(()=>{scheduled=false;if(!style?.isConnected)apply();else enforceLightBoard();});
     }).observe(document.documentElement,{childList:true,subtree:true});
+    let drawingFrame=0;
+    new MutationObserver(records=>{
+      if(drawingFrame||!records.some(r=>r.target.closest?.('.cg-shapes,.cg-shapes-below')||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.cg-shapes,.cg-shapes-below')||n.querySelector?.('.cg-shapes,.cg-shapes-below')))))return;
+      drawingFrame=requestAnimationFrame(()=>{drawingFrame=0;repaintDrawings();});
+    }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['stroke','opacity','cx','cy','r','x1','y1','x2','y2']});
     refreshTheme().catch(e=>{console.error('[Chess.com Theme]',e);setStatus('Tema: erro ao carregar imagens');});
     GM_registerMenuCommand('Ativar/desativar indicadores Chess.com',()=>{const next=!markersEnabled();GM_setValue(MARKERS_KEY,next);apply();alert('Indicadores Chess.com: '+(next?'ativados':'desativados'));});
     GM_registerMenuCommand('Reaplicar tema salvo',()=>refreshTheme().then(()=>setStatus('Tema reaplicado')));
-    GM_registerMenuCommand('Diagnóstico do tema',()=>{const b=document.querySelector('cg-board');alert('Versão: 1.6 | Tabuleiros: '+document.querySelectorAll('cg-board').length+' | Light: '+(getTheme().board===LIGHT_BOARD?'sim':'não')+' | CSS: '+(b?getComputedStyle(b).backgroundImage.slice(0,200):'sem tabuleiro')+' | Pseudo: '+(b?getComputedStyle(b,'::before').backgroundImage.slice(0,100):'-'));});
+    GM_registerMenuCommand('Diagnóstico do tema',()=>{const b=document.querySelector('cg-board');alert('Versão: 1.7 | Tabuleiros: '+document.querySelectorAll('cg-board').length+' | Light: '+(getTheme().board===LIGHT_BOARD?'sim':'não')+' | CSS: '+(b?getComputedStyle(b).backgroundImage.slice(0,200):'sem tabuleiro')+' | Pseudo: '+(b?getComputedStyle(b,'::before').backgroundImage.slice(0,100):'-'));});
     if(typeof GM_addValueChangeListener==='function')GM_addValueChangeListener(KEY,()=>refreshTheme());
   }
 })();
