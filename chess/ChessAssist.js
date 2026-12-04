@@ -102,8 +102,8 @@
             cursor:grab;
             touch-action:none;
         ">
-            <div style="width:29px;height:29px;display:grid;place-items:center;border-radius:8px;background:#151515;border:1px solid #333;color:#d9d9d9;flex-shrink:0;">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h11M8 17h9l1 3H7l1-3ZM9 17c0-4 5-5 5-8l-4 2-3-2 5-6 2 2c4 1 5 5 3 12"/><path d="M12 7h.1"/></svg>
+            <div style="width:29px;height:29px;display:grid;place-items:center;border-radius:7px;flex-shrink:0;overflow:hidden;">
+                <img src="https://stockfishchess.org/images/logo/icon_128x128.png" alt="Stockfish" title="Logotipo oficial do Stockfish — Klein Maetschke" width="29" height="29" style="display:block;width:100%;height:100%;object-fit:contain;" referrerpolicy="no-referrer">
             </div>
             <div style="min-width:0;display:flex;flex-direction:column;gap:2px;">
                 <span style="font-size:12px;letter-spacing:.5px;font-weight:700;color:#f2f2f2;">STOCKFISH</span>
