@@ -61,18 +61,46 @@
   }
   const MARKERS_KEY = 'myChessComMarkers_v1';
   const markersEnabled = () => GM_getValue(MARKERS_KEY,true) !== false;
-  const markerColors = {'#15781b':'#ffa500','#882020':'#e62020','#003088':'#2680d9','#e68f00':'#f5cc32'};
+  const markerColors = {'#15781b':'#ff9e18','#882020':'#eb3434','#003088':'#3b83d5','#e68f00':'#f5cc32'};
+  const MARKER_STYLE_KEY='myChessTheme_markerStyle_v2';
+  const markerStyle=()=>({last:'rgba(109,149,173,.25)',selected:'rgba(109,149,173,.38)',dot:'rgba(0,0,0,.20)',capture:'rgba(0,0,0,.20)',...(GM_getValue(MARKER_STYLE_KEY,null)||{})});
+  function copyMarkerColors(){
+    const board=findBoard();
+    if(!board){alert('Abra um tabuleiro no Chess.com e tente novamente.');return;}
+    const nodes=deepElements(board,'.highlight,.hint,.capture-hint');
+    if(board.shadowRoot)nodes.push(...deepElements(board.shadowRoot,'.highlight,.hint,.capture-hint'));
+    const visible=[...new Set(nodes)].filter(el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0&&getComputedStyle(el).visibility!=='hidden');
+    function colorOf(el){
+      const st=getComputedStyle(el);
+      for(const p of [null,'::before','::after']){
+        const css=p?getComputedStyle(el,p):st;
+        const m=/^rgba?\(\s*(\d+(?:\.\d+)?)[, ]+\s*(\d+(?:\.\d+)?)[, ]+\s*(\d+(?:\.\d+)?)(?:\s*[,/]\s*([\d.]+))?\s*\)$/.exec(css.backgroundColor);
+        if(!m)continue;
+        const alpha=Number(m[4]??1)*Number(st.opacity||1)*(p?Number(css.opacity||1):1);
+        if(alpha>0)return 'rgba('+m[1]+','+m[2]+','+m[3]+','+Math.min(1,alpha)+')';
+      }
+      return null;
+    }
+    const highlights=visible.filter(e=>e.classList.contains('highlight')).map(colorOf).filter(Boolean);
+    if(!highlights.length){alert('Não encontrei destaques de lance. Faça um lance no Chess.com, desmarque a peça e tente novamente.');return;}
+    const last=highlights.sort((a,b)=>highlights.filter(x=>x===b).length-highlights.filter(x=>x===a).length)[0];
+    const dot=visible.filter(e=>e.classList.contains('hint')&&!e.classList.contains('capture-hint')).map(colorOf).find(Boolean);
+    const cap=visible.filter(e=>e.classList.contains('capture-hint')).map(colorOf).find(Boolean);
+    GM_setValue(MARKER_STYLE_KEY,{...markerStyle(),last,selected:last,...(dot?{dot}:{}),...(cap?{capture:cap}:{})});
+    alert('Cor do último lance importada'+(dot?' e pontos importados':'')+'. Recarregue o Lichess.');
+  }
   function markerRules() {
     const board = 'html body .cg-wrap cg-board';
+    const c=markerStyle();
     const rules = [
-      `${board} square.last-move,${board} square.selected {background:rgba(255,255,0,.5) !important;box-shadow:none !important;}`,
+      `${board} square.last-move {background:${c.last} !important;box-shadow:none !important;}`, `${board} square.selected {background:${c.selected} !important;box-shadow:none !important;}`,
       `${board} square.check {background:radial-gradient(circle closest-side,rgba(255,0,0,.8),rgba(255,0,0,.45) 55%,transparent 100%) !important;box-shadow:none !important;}`,
-      `${board} square.move-dest,${board} square.premove-dest {background:radial-gradient(circle closest-side,rgba(0,0,0,.20) 0 25%,transparent 26%) !important;box-shadow:none !important;border:0 !important;}`,
-      `${board} square.move-dest.oc,${board} square.premove-dest.oc {background:radial-gradient(circle closest-side,transparent 0 79%,rgba(0,0,0,.20) 80% 100%,transparent 101%) !important;box-shadow:none !important;border:0 !important;}`,
+      `${board} square.move-dest,${board} square.premove-dest {background:radial-gradient(circle closest-side,${c.dot} 0 26%,transparent 27%) !important;box-shadow:none !important;border:0 !important;}`,
+      `${board} square.move-dest.oc,${board} square.premove-dest.oc {background:radial-gradient(circle closest-side,transparent 0 78%,${c.capture} 79% 100%,transparent 101%) !important;box-shadow:none !important;border:0 !important;}`,
       `${board} square.move-dest::before,${board} square.move-dest::after,${board} square.premove-dest::before,${board} square.premove-dest::after,${board} square.selected::before,${board} square.selected::after {content:none !important;display:none !important;}`,
       `${board} square.move-dest:hover {background-color:rgba(0,0,0,.08) !important;}`,
       `${board} square.current-premove {background:rgba(230,32,32,.45) !important;}`,
-      `${board} square.last-move.move-dest {background-color:rgba(255,255,0,.5) !important;}`,
+      `${board} square.last-move.move-dest {background-color:${c.last} !important;}`, `${board} square.selected.move-dest {background-color:${c.selected} !important;}`,
       `${board} square.selected.check {background:radial-gradient(circle closest-side,rgba(255,0,0,.8),transparent 100%) !important;}`,
       'html body .cg-wrap .cg-shapes {opacity:1 !important;}',
       'html body .cg-wrap .cg-shapes circle[data-cct-replaced],html body .cg-wrap .cg-shapes line[data-cct-replaced],html body .cg-wrap .cg-shapes-below circle[data-cct-replaced],html body .cg-wrap .cg-shapes-below line[data-cct-replaced]{visibility:hidden !important;}',
@@ -504,6 +532,7 @@ body.cct-puzzle-ui.cct-focus #cct-focus-toggle{background:#3b3834;color:#f1efeb}
     input.onchange=async()=>{const t=getTheme();let n=0;for(const f of input.files){const c=f.name.split('.')[0].toLowerCase();if(codes.includes(c)){t.pieces[c]=await dataUrl(f);n++;}}GM_setValue(KEY,t);apply();alert(`${n}/12 peças importadas. Use nomes como wK.png, bP.webp e wN.png.`);};input.click();
   }
   if(!isLichess){GM_registerMenuCommand('Copiar meu tema atual do Chess.com',()=>capture().catch(e=>alert('Não foi possível copiar o tema: '+e.message)));GM_registerMenuCommand('Copiar somente o tabuleiro',()=>capture(true).catch(e=>alert('Não foi possível copiar o tabuleiro: '+e.message)));}
+  if(!isLichess) GM_registerMenuCommand('Copiar cores dos indicadores do Chess.com',copyMarkerColors);
   GM_registerMenuCommand('Importar imagem do tabuleiro',importBoard);
   GM_registerMenuCommand('Importar PNG/WebP das peças',importPieces);
   GM_registerMenuCommand('Usar tabuleiro Light (cinza)',()=>{GM_setValue(KEY,{...getTheme(),board:LIGHT_BOARD});apply();setStatus('Tabuleiro Light aplicado');});
@@ -516,7 +545,7 @@ body.cct-puzzle-ui.cct-focus #cct-focus-toggle{background:#3b3834;color:#f1efeb}
     apply();
   }
   if(isLichess){
-    setStatus('Chess.com Theme 1.9 · '+(getTheme().board===LIGHT_BOARD?'Light':getTheme().board?'tabuleiro salvo':'Light'));
+    setStatus('Chess.com Theme 2.0 · '+(getTheme().board===LIGHT_BOARD?'Light':getTheme().board?'tabuleiro salvo':'Light'));
     GM_registerMenuCommand('Alternar layout Chess.com dos problemas',()=>{GM_setValue(PUZZLE_LAYOUT_KEY,GM_getValue(PUZZLE_LAYOUT_KEY,true)===false);setupPuzzleLayout();window.dispatchEvent(new Event('resize'));});
     GM_registerMenuCommand('Ativar/desativar modo foco',()=>toggleFocus());
     document.addEventListener('keydown',e=>{
@@ -537,7 +566,8 @@ body.cct-puzzle-ui.cct-focus #cct-focus-toggle{background:#3b3834;color:#f1efeb}
     refreshTheme().catch(e=>{console.error('[Chess.com Theme]',e);setStatus('Tema: erro ao carregar imagens');});
     GM_registerMenuCommand('Ativar/desativar indicadores Chess.com',()=>{const next=!markersEnabled();GM_setValue(MARKERS_KEY,next);apply();alert('Indicadores Chess.com: '+(next?'ativados':'desativados'));});
     GM_registerMenuCommand('Reaplicar tema salvo',()=>refreshTheme().then(()=>setStatus('Tema reaplicado')));
-    GM_registerMenuCommand('Diagnóstico do tema',()=>{const b=document.querySelector('cg-board');alert('Versão: 1.9 | Tabuleiros: '+document.querySelectorAll('cg-board').length+' | Light: '+(getTheme().board===LIGHT_BOARD?'sim':'não')+' | CSS: '+(b?getComputedStyle(b).backgroundImage.slice(0,200):'sem tabuleiro')+' | Pseudo: '+(b?getComputedStyle(b,'::before').backgroundImage.slice(0,100):'-'));});
-    if(typeof GM_addValueChangeListener==='function')GM_addValueChangeListener(KEY,()=>refreshTheme());
+    GM_registerMenuCommand('Diagnóstico do tema',()=>{const b=document.querySelector('cg-board');alert('Versão: 2.0 | Tabuleiros: '+document.querySelectorAll('cg-board').length+' | Light: '+(getTheme().board===LIGHT_BOARD?'sim':'não')+' | CSS: '+(b?getComputedStyle(b).backgroundImage.slice(0,200):'sem tabuleiro')+' | Pseudo: '+(b?getComputedStyle(b,'::before').backgroundImage.slice(0,100):'-'));});
+    GM_registerMenuCommand('Restaurar indicadores Light',()=>{GM_setValue(MARKER_STYLE_KEY,null);apply();});
+    if(typeof GM_addValueChangeListener==='function'){GM_addValueChangeListener(KEY,()=>refreshTheme());GM_addValueChangeListener(MARKER_STYLE_KEY,()=>apply());}
   }
 })();
