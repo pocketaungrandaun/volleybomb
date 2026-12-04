@@ -1693,7 +1693,21 @@
     }
 
     function tick() {
-        if (!active) return;
+        if (!active || !document.body) return;
+
+        // Keep the same panel and markers when the site replaces DOM nodes.
+        let remounted = false;
+        for (const el of [panel, origin, dest]) {
+            if (!el.isConnected || el.parentNode !== document.body) {
+                document.body.append(el);
+                remounted = true;
+            }
+        }
+        if (remounted) {
+            hideMarkers();
+            renderedKey = null;
+            resize();
+        }
 
         const board = getBoard();
         const fen = getFen(board);
