@@ -107,7 +107,10 @@
             </div>
             <div style="min-width:0;display:flex;flex-direction:column;gap:2px;">
                 <span style="font-size:12px;letter-spacing:.5px;font-weight:700;color:#f2f2f2;">STOCKFISH</span>
-                <span data-engine-mode style="font-size:10px;color:#999999;white-space:nowrap;">Modo padrão</span>
+                <span data-engine-mode style="display:inline-flex;align-items:center;gap:5px;align-self:flex-start;padding:2px 6px;border:1px solid #353535;border-radius:5px;background:#101010;color:#bdbdbd;white-space:nowrap;font-size:9px;letter-spacing:.6px;line-height:1.2;font-weight:600;">
+                    <span data-engine-dot style="width:5px;height:5px;flex-shrink:0;border-radius:50%;background:#999;"></span>
+                    <span data-engine-text>ENGINE READY</span>
+                </span>
             </div>
 
             <button type="button" data-minimize title="Minimizar" aria-label="Minimizar" aria-expanded="true" style="
@@ -274,6 +277,8 @@
     const body = panel.querySelector("[data-body]");
     const bulletToggle = panel.querySelector("[data-bullet-toggle]");
     const engineMode = panel.querySelector("[data-engine-mode]");
+    const engineDot = panel.querySelector("[data-engine-dot]");
+    const engineText = panel.querySelector("[data-engine-text]");
     const tabs = [...panel.querySelectorAll("[data-tab]")];
     const sections = [...panel.querySelectorAll("[data-section]")];
     const palette = panel.querySelector("[data-palette]");
@@ -282,22 +287,22 @@
     const colorPreviewDest = panel.querySelector("[data-color-preview-dest]");
     const colorReset = panel.querySelector("[data-color-reset]");
     const swatches = [
-        ["#a855f7","Roxo"],["#3b82f6","Azul"],["#22d3ee","Ciano"],
-        ["#22c55e","Verde"],["#facc15","Amarelo"],["#ef4444","Vermelho"],
+        ["#b026ff","Roxo Neon"],["#2f7cff","Azul Vivo"],["#00d9ff","Ciano Elétrico"],
+        ["#20e35b","Verde Neon"],["#ffd400","Amarelo Vivo"],["#ff3b3b","Vermelho Vivo"],
         ["#ffffff","Branco"]
     ].map(([hex,name]) => {
         const el = document.createElement("button");
         el.type = "button";
         el.title = name;
         el.setAttribute("aria-label",name);
-        el.style.cssText = "width:17px;height:17px;padding:0;border:1px solid #ffffff24;border-radius:50%;cursor:pointer;display:grid;place-items:center;font:bold 11px Arial;line-height:1;box-sizing:border-box;outline-offset:2px;background:"+hex+";color:"+(hex==="#ffffff"||hex==="#facc15"||hex==="#22d3ee"?"#161616":"#fff")+";";
+        el.style.cssText = "width:18px;height:18px;padding:0;border:1px solid #ffffff40;border-radius:50%;cursor:pointer;display:grid;place-items:center;font:bold 11px Arial;line-height:1;box-sizing:border-box;outline-offset:2px;background:"+hex+";color:"+(["#ffffff","#ffd400","#00d9ff","#20e35b"].includes(hex)?"#111":"#fff")+";box-shadow:0 0 8px "+hex+"55;";
         el.onclick = () => setIndicatorColor(hex);
         palette.append(el);
         return {el,hex};
     });
     const custom = document.createElement("label");
     custom.title = "Cor personalizada";
-    custom.style.cssText = "position:relative;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:conic-gradient(#ef4444,#facc15,#22c55e,#22d3ee,#3b82f6,#a855f7,#ef4444);cursor:pointer;outline-offset:2px;";
+    custom.style.cssText = "position:relative;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:conic-gradient(#ff3b3b,#ffd400,#20e35b,#00d9ff,#2f7cff,#b026ff,#ff3b3b);cursor:pointer;outline-offset:2px;";
     const customIcon = document.createElement("span");
     customIcon.textContent = "+";
     customIcon.style.cssText = "font:bold 13px Arial;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;";
@@ -849,8 +854,11 @@
         bulletToggle.style.background = bulletMode ? "#707070" : "#292929";
         bulletToggle.firstElementChild.style.transform = bulletMode ? "translateX(16px)" : "none";
         bulletToggle.setAttribute("aria-checked",String(bulletMode));
-        engineMode.textContent = bulletMode ? "Bullet · depth "+Math.min(5,Number(depth)) : "Modo padrão · depth "+depth;
-        engineMode.style.color = bulletMode ? "#d6d6d6" : "#999999";
+        engineText.textContent = bulletMode ? "BULLET ACTIVE" : "ENGINE READY";
+        engineMode.style.color = bulletMode ? "#f5f5f5" : "#bdbdbd";
+        engineMode.style.borderColor = bulletMode ? "#484848" : "#303030";
+        engineDot.style.background = bulletMode ? "#f5f5f5" : "#888";
+        engineDot.style.boxShadow = bulletMode ? "0 0 5px #ffffff80" : "none";
     }
 
     difficulty.onchange = () => {
@@ -1189,7 +1197,8 @@
         busy = true;
         inFlight = fen;
         const version = analysisVersion;
-        const requestedDepth = bulletMode ? String(Math.min(5,Number(depth))) : depth;
+        const requestedDepth = bulletMode ? String(Math.min(3,Number(depth))) : depth;
+        let rateLimitDelay = 0;
 
         try {
             const response = await fetch(
@@ -1200,6 +1209,12 @@
             );
 
             if (!response.ok) {
+                if (response.status === 429) {
+                    const value = response.headers.get("Retry-After");
+                    const seconds = value ? Number(value) : NaN;
+                    const wait = Number.isFinite(seconds) ? seconds*1000 : Date.parse(value || "")-Date.now();
+                    rateLimitDelay = Math.max(5000,Number.isFinite(wait)?wait:0);
+                }
                 throw Error(
                     "HTTP "+response.status
                 );
@@ -1226,12 +1241,12 @@
                 );
             }
 
-            retryAt = Date.now()+500;
+            retryAt = Date.now()+(bulletMode ? 120 : 500);
 
         } catch {
             if (!active || version!==analysisVersion) return;
 
-            retryAt = Date.now()+2000;
+            retryAt = Date.now()+Math.max(rateLimitDelay,bulletMode ? 500 : 2000);
 
             inFlight = null;
 
@@ -1245,7 +1260,7 @@
 
         } finally {
             if (active && version!==analysisVersion) {
-                retryAt = Math.max(retryAt,Date.now()+500);
+                retryAt = Math.max(retryAt,Date.now()+Math.max(rateLimitDelay,bulletMode ? 120 : 500));
             }
             busy = false;
             inFlight = null;
