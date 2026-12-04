@@ -197,7 +197,7 @@
                 padding:10px;
                 font-size:13px;
             ">
-                <label for="chess-assist-depth" style="color:#bbb;font-size:12px;">Dificuldade</label>
+                <label for="chess-assist-depth" style="color:#bbb;font-size:12px;">Nível</label>
                 <select id="chess-assist-depth" data-depth style="
                     width:100%;
                     background:#171717;
