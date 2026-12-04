@@ -38,6 +38,8 @@
     };
     let depth = "12";
     let analysisVersion = 0;
+    let bulletMode = false;
+    try { bulletMode = localStorage.getItem("chessAssistBullet") === "true"; } catch {}
     try {
         const saved = localStorage.getItem("chessAssistDepth");
         if (Object.prototype.hasOwnProperty.call(levels,saved)) depth = saved;
@@ -58,39 +60,55 @@
     } catch {}
 
     const panel = document.createElement("div");
+    panel.id = "chess-assist-panel";
 
     panel.style.cssText = `
         position:fixed;
         bottom:20px;
         right:20px;
-        width:236px;
+        width:252px;
         max-width:calc(100vw - 12px);
         box-sizing:border-box;
-        background:#151515;
-        color:white;
-        border:1px solid #383838;
-        border-radius:10px;
+        background:#121316;
+        color:#f4f4f5;
+        border:1px solid #34353e;
+        border-radius:14px;
         z-index:2147483647;
-        font:14px Arial;
+        font:13px system-ui,-apple-system,Segoe UI,sans-serif;
         overflow:hidden;
-        box-shadow:0 5px 20px #0005;
+        box-shadow:0 12px 35px #0009,0 1px 3px #0008;
         user-select:none;
     `;
 
     panel.innerHTML = `
+        <style>
+            #chess-assist-panel button,#chess-assist-panel select {font-family:inherit;}
+            #chess-assist-panel button:focus-visible,#chess-assist-panel select:focus-visible {outline:2px solid #b99af8;outline-offset:2px;}
+            #chess-assist-panel [data-header] button {width:25px;height:25px;display:grid;place-items:center;padding:0;border-radius:6px;font-size:19px;line-height:1;transition:background .15s,color .15s;}
+            #chess-assist-panel [data-header] button:hover {background:#ffffff14;color:#fff;}
+            #chess-assist-panel [data-close]:hover {background:#ef444426!important;color:#fca5a5!important;}
+            #chess-assist-panel [data-tab] {transition:background .15s,color .15s,border-color .15s;}
+            #chess-assist-panel [data-tab]:hover {color:#fff!important;}
+            #chess-assist-panel [data-palette] button {transition:transform .12s;}
+            #chess-assist-panel [data-palette] button:hover {transform:scale(1.15);}
+            #chess-assist-panel [data-bullet-toggle]:hover {filter:brightness(1.15);}
+        </style>
         <div data-header style="
             display:flex;
             align-items:center;
             gap:8px;
-            padding:8px 12px;
-            background:#202020;
+            padding:10px 11px;
+            background:linear-gradient(120deg,#23212b,#191a20);
             cursor:grab;
             touch-action:none;
         ">
-            <span style="color:#888">⠿</span>
-            <span style="font-size:11px;color:#aaa">
-                STOCKFISH
-            </span>
+            <div style="width:29px;height:29px;display:grid;place-items:center;border-radius:8px;background:#a855f720;border:1px solid #a855f73d;color:#c7a5ff;flex-shrink:0;">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h11M8 17h9l1 3H7l1-3ZM9 17c0-4 5-5 5-8l-4 2-3-2 5-6 2 2c4 1 5 5 3 12"/><path d="M12 7h.1"/></svg>
+            </div>
+            <div style="min-width:0;display:flex;flex-direction:column;gap:2px;">
+                <span style="font-size:12px;letter-spacing:.5px;font-weight:700;color:#f4f4f5;">STOCKFISH</span>
+                <span data-engine-mode style="font-size:10px;color:#a1a1aa;white-space:nowrap;">Modo padrão</span>
+            </div>
 
             <button type="button" data-minimize title="Minimizar" aria-label="Minimizar" aria-expanded="true" style="
                 margin-left:auto;
@@ -113,7 +131,7 @@
         </div>
 
         <div data-body style="padding:10px;max-height:calc(100vh - 56px);overflow-y:auto;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#444 #151515;">
-            <div role="tablist" aria-label="Seções do painel" style="display:flex;gap:4px;padding:3px;background:#101010;border:1px solid #2c2c2c;border-radius:8px;margin-bottom:11px;">
+            <div role="tablist" aria-label="Seções do painel" style="display:flex;gap:4px;padding:4px;background:#0e0f12;border:1px solid #292a31;border-radius:10px;margin-bottom:12px;">
                 <button type="button" role="tab" data-tab="analysis" id="chess-assist-tab-analysis" aria-controls="chess-assist-section-analysis" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border:1px solid transparent;border-radius:5px;background:none;color:#999;cursor:pointer;font:12px Arial;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 4 6-8"/></svg>
                     Análise
@@ -125,7 +143,7 @@
             </div>
 
             <section data-section="analysis" role="tabpanel" id="chess-assist-section-analysis" aria-labelledby="chess-assist-tab-analysis">
-            <div style="background:#1d1d1d;border:1px solid #303030;border-radius:8px;padding:10px;">
+            <div style="background:#1a1b21;border:1px solid #2c2d35;border-radius:10px;padding:10px;">
                 <div style="color:#999;font-size:10px;letter-spacing:.7px;text-transform:uppercase;margin-bottom:8px;">Melhor jogada</div>
                 <div data-hint>
                 Aguardando tabuleiro...
@@ -133,9 +151,9 @@
             </div>
 
             <div data-review style="
-                background:#1d1d1d;
-                border:1px solid #303030;
-                border-radius:8px;
+                background:#1a1b21;
+                border:1px solid #2c2d35;
+                border-radius:10px;
                 margin-top:8px;
                 padding:9px;
                 color:#aaa;
@@ -145,27 +163,32 @@
             </div>
 
             <div style="
-                background:#1d1d1d;
-                border:1px solid #303030;
-                border-radius:8px;
+                background:#1a1b21;
+                border:1px solid #2c2d35;
+                border-radius:10px;
                 margin-top:8px;
                 padding:9px;
                 font-size:12px;
                 line-height:1.4;
             ">
-                <div style="color:#aaa;margin-bottom:4px">Lance do oponente</div>
+                <div style="color:#a1a1aa;font-size:11px;font-weight:600;margin-bottom:6px">Lance do oponente</div>
                 <div data-comment style="color:#ddd;overflow-wrap:anywhere">Aguardando lance...</div>
             </div>
             </section>
 
             <section data-section="settings" role="tabpanel" id="chess-assist-section-settings" aria-labelledby="chess-assist-tab-settings" style="display:none;">
+            <div style="display:flex;align-items:center;gap:9px;padding:11px;margin-bottom:8px;border:1px solid #39303a;border-radius:10px;background:linear-gradient(120deg,#29212d,#1a1b21);">
+                <div style="width:29px;height:29px;border-radius:8px;display:grid;place-items:center;background:#fbbf2420;color:#fbbf24;flex-shrink:0;"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h8l-1 8 11-13h-8l1-7z"/></svg></div>
+                <div style="flex:1;min-width:0;"><div style="font-size:12px;font-weight:650;">Modo Bullet</div><div style="font-size:10px;color:#a1a1aa;margin-top:3px;">Análise rápida</div></div>
+                <button type="button" data-bullet-toggle role="switch" aria-label="Modo Bullet" style="width:36px;height:20px;border:0;border-radius:20px;background:#444;padding:3px;cursor:pointer;transition:background .15s;flex-shrink:0;"><span style="display:block;width:14px;height:14px;border-radius:50%;background:white;transition:transform .15s;"></span></button>
+            </div>
             <div style="
                 display:flex;
                 flex-direction:column;
                 gap:8px;
-                background:#1d1d1d;
-                border:1px solid #303030;
-                border-radius:8px;
+                background:#1a1b21;
+                border:1px solid #2c2d35;
+                border-radius:10px;
                 padding:10px;
                 font-size:13px;
             ">
@@ -194,9 +217,9 @@
                 display:flex;
                 align-items:center;
                 justify-content:space-between;
-                background:#1d1d1d;
-                border:1px solid #303030;
-                border-radius:8px;
+                background:#1a1b21;
+                border:1px solid #2c2d35;
+                border-radius:10px;
                 margin-top:8px;
                 padding:10px;
                 font-size:13px;
@@ -223,7 +246,7 @@
                 </button>
             </div>
 
-            <div style="margin-top:10px;padding:9px 8px;background:#1d1d1d;border:1px solid #303030;border-radius:8px;">
+            <div style="margin-top:10px;padding:9px 8px;background:#1a1b21;border:1px solid #2c2d35;border-radius:10px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
                     <span style="font-size:11px;color:#bbb;">Cor do indicador</span>
                     <span data-color-code style="font:10px monospace;color:#999;"></span>
@@ -249,6 +272,8 @@
     const close = panel.querySelector("[data-close]");
     const minimize = panel.querySelector("[data-minimize]");
     const body = panel.querySelector("[data-body]");
+    const bulletToggle = panel.querySelector("[data-bullet-toggle]");
+    const engineMode = panel.querySelector("[data-engine-mode]");
     const tabs = [...panel.querySelectorAll("[data-tab]")];
     const sections = [...panel.querySelectorAll("[data-section]")];
     const palette = panel.querySelector("[data-palette]");
@@ -327,9 +352,9 @@
         const r = panel.getBoundingClientRect();
         for (const el of tabs) {
             const selected = el.dataset.tab === name;
-            el.style.background = selected ? "#292929" : "none";
-            el.style.borderColor = selected ? "#3c3c3c" : "transparent";
-            el.style.color = selected ? "#fff" : "#999";
+            el.style.background = selected ? "#282332" : "none";
+            el.style.borderColor = selected ? "#443653" : "transparent";
+            el.style.color = selected ? "#d9c3ff" : "#999";
             el.setAttribute("aria-selected", String(selected));
             el.tabIndex = selected ? 0 : -1;
         }
@@ -793,12 +818,8 @@
     const queue = [];
     const controller = new AbortController();
 
-    difficulty.onchange = () => {
-        const next = difficulty.value;
-        if (!Object.prototype.hasOwnProperty.call(levels,next) || next===depth) return;
-        depth = next;
+    function resetAnalysis() {
         analysisVersion++;
-        try { localStorage.setItem("chessAssistDepth",depth); } catch {}
 
         cache.clear();
         commentKey = null;
@@ -822,7 +843,31 @@
         }
         resize();
         process();
+    }
+
+    function updateBulletUI() {
+        bulletToggle.style.background = bulletMode ? "#eab308" : "#444";
+        bulletToggle.firstElementChild.style.transform = bulletMode ? "translateX(16px)" : "none";
+        bulletToggle.setAttribute("aria-checked",String(bulletMode));
+        engineMode.textContent = bulletMode ? "Bullet · depth "+Math.min(5,Number(depth)) : "Modo padrão · depth "+depth;
+        engineMode.style.color = bulletMode ? "#fbbf24" : "#a1a1aa";
+    }
+
+    difficulty.onchange = () => {
+        const next = difficulty.value;
+        if (!Object.prototype.hasOwnProperty.call(levels,next) || next===depth) return;
+        depth = next;
+        try { localStorage.setItem("chessAssistDepth",depth); } catch {}
+        updateBulletUI();
+        resetAnalysis();
     };
+    bulletToggle.onclick = () => {
+        bulletMode = !bulletMode;
+        try { localStorage.setItem("chessAssistBullet",String(bulletMode)); } catch {}
+        updateBulletUI();
+        resetAnalysis();
+    };
+    updateBulletUI();
 
     function add(fen) {
         if (
@@ -1144,7 +1189,7 @@
         busy = true;
         inFlight = fen;
         const version = analysisVersion;
-        const requestedDepth = depth;
+        const requestedDepth = bulletMode ? String(Math.min(5,Number(depth))) : depth;
 
         try {
             const response = await fetch(
