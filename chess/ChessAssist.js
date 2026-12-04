@@ -39,6 +39,8 @@
     let depth = "12";
     let analysisVersion = 0;
     let bulletMode = false;
+    let ownOnly = false;
+    try { ownOnly = localStorage.getItem("chessAssistOwnOnly") === "true"; } catch {}
     try { bulletMode = localStorage.getItem("chessAssistBullet") === "true"; } catch {}
     try {
         const saved = localStorage.getItem("chessAssistDepth");
@@ -216,6 +218,11 @@
                 </select>
             </div>
 
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#101010;border:1px solid #242424;border-radius:10px;margin-top:8px;padding:10px;">
+                <div style="font-size:12px;">Só meus lances</div>
+                <button type="button" data-own-only role="switch" aria-label="Só meus lances" style="width:36px;height:20px;border:0;border-radius:20px;background:#292929;padding:3px;cursor:pointer;transition:background .15s;flex-shrink:0;"><span style="display:block;width:14px;height:14px;border-radius:50%;background:white;transition:transform .15s;"></span></button>
+            </div>
+
             <div style="
                 display:flex;
                 align-items:center;
@@ -276,6 +283,7 @@
     const minimize = panel.querySelector("[data-minimize]");
     const body = panel.querySelector("[data-body]");
     const bulletToggle = panel.querySelector("[data-bullet-toggle]");
+    const ownToggle = panel.querySelector("[data-own-only]");
     const engineMode = panel.querySelector("[data-engine-mode]");
     const engineDot = panel.querySelector("[data-engine-dot]");
     const engineText = panel.querySelector("[data-engine-text]");
@@ -821,9 +829,30 @@
 
     const cache = new Map();
     const queue = [];
-    const controller = new AbortController();
+    let controller = new AbortController();
+
+    function eligible(fen) {
+        return Boolean(fen && (!ownOnly || (!finished && ownSide && fen===current && parse(fen).turn===ownSide)));
+    }
+
+    function cancelPending() {
+        if (!busy || !inFlight) return;
+        analysisVersion++;
+        controller.abort();
+        controller = new AbortController();
+        inFlight = null;
+    }
+
+    function updateOwnUI() {
+        ownToggle.style.background = ownOnly ? "#707070" : "#292929";
+        ownToggle.firstElementChild.style.transform = ownOnly ? "translateX(16px)" : "none";
+        ownToggle.setAttribute("aria-checked",String(ownOnly));
+        review.style.display = ownOnly ? "none" : "";
+        comment.parentElement.style.display = ownOnly ? "none" : "";
+    }
 
     function resetAnalysis() {
+        cancelPending();
         analysisVersion++;
 
         cache.clear();
@@ -876,10 +905,20 @@
         resetAnalysis();
     };
     updateBulletUI();
+    ownToggle.onclick = () => {
+        ownOnly = !ownOnly;
+        try { localStorage.setItem("chessAssistOwnOnly",String(ownOnly)); } catch {}
+        clearComment();
+        review.textContent = "Último lance: aguardando";
+        updateOwnUI();
+        resetAnalysis();
+        tick();
+    };
+    updateOwnUI();
 
     function add(fen) {
         if (
-            !fen ||
+            !eligible(fen) ||
             cache.has(fen) ||
             queue.includes(fen) ||
             fen===inFlight
@@ -1081,6 +1120,11 @@
             return;
         }
 
+        if (ownOnly && !eligible(current)) {
+            hint.textContent = "Aguardando sua vez...";
+            return;
+        }
+
         if (!data) {
             hint.textContent = "Calculando...";
             return;
@@ -1192,7 +1236,7 @@
 
         const fen = queue.shift();
 
-        if (cache.has(fen)) return;
+        if (!eligible(fen) || cache.has(fen)) return;
 
         busy = true;
         inFlight = fen;
@@ -1223,7 +1267,7 @@
             const data = await response.json();
 
             if (!data.success) throw Error("API");
-            if (!active || version!==analysisVersion) return;
+            if (!active || version!==analysisVersion || !eligible(fen)) return;
 
             const m =
                 data.bestmove?.split(/\s+/)[1];
@@ -1255,7 +1299,7 @@
                     (opponentMove && (fen===opponentMove.before || fen===opponentMove.after)))
             ) {
                 add(fen);
-                hint.textContent = "Reconectando...";
+                if (eligible(fen)) hint.textContent = "Reconectando...";
             }
 
         } finally {
@@ -1275,6 +1319,7 @@
         const fen = getFen(board);
 
         if (!board || !fen) {
+            if (ownOnly) cancelPending();
             hideMarkers();
 
             current = null;
@@ -1315,7 +1360,10 @@
         lastPly = ply;
 
         const side = playerSide(board);
-        if (ownSide!==null && ownSide!==side) clearComment();
+        if (ownSide!==null && ownSide!==side) {
+            clearComment();
+            if (ownOnly) { cancelPending(); queue.length = 0; renderedKey = null; }
+        }
         ownSide = side;
 
         if (fen!==current) {
@@ -1326,6 +1374,10 @@
                     : null;
 
             current = fen;
+            if (ownOnly) {
+                if (inFlight && inFlight!==current) cancelPending();
+                queue.length = 0;
+            }
             renderedKey = null;
 
             hideMarkers();
@@ -1333,7 +1385,7 @@
             if (previous) {
                 add(previous);
                 const move = actualMove(previous,current);
-                if (move && parse(previous).turn!==ownSide) {
+                if (!ownOnly && move && parse(previous).turn!==ownSide) {
                     opponentMove = {before:previous,after:current,move};
                     commentKey = null;
                 }
@@ -1355,6 +1407,15 @@
             }
         }
 
+        if (ownOnly) {
+            if (!eligible(current)) {
+                queue.length = 0;
+                cancelPending();
+            } else {
+                add(current);
+            }
+        }
+
         const renderKey =
             current+"|"+
             Boolean(data)+"|"+
@@ -1365,12 +1426,13 @@
             renderedKey = renderKey;
 
             drawHint(board,data);
-            drawReview();
+            if (!ownOnly) drawReview();
         }
 
         if (
             !finished &&
             indicator &&
+            eligible(current) &&
             data?.move
         ) {
             mark(
@@ -1388,7 +1450,7 @@
             hideMarkers();
         }
 
-        if (opponentMove) {
+        if (!ownOnly && opponentMove) {
             add(opponentMove.before);
             add(opponentMove.after);
             drawOpponentComment();
