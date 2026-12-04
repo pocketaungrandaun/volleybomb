@@ -160,7 +160,7 @@
                 </button>
                 <button type="button" role="tab" data-tab="openings" id="chess-assist-tab-openings" aria-controls="chess-assist-section-openings" style="flex:1.15;display:flex;align-items:center;justify-content:center;gap:4px;padding:7px 3px;border:1px solid transparent;border-radius:5px;background:none;color:#999;cursor:pointer;font:11px Arial;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v13a3 3 0 0 0-3-3H3zM21 5h-7a2 2 0 0 0-2 2v13a3 3 0 0 1 3-3h6z"/></svg>
-                    Aberturas
+                    <span data-library-tab-label>Aberturas</span>
                 </button>
                 <button type="button" role="tab" data-tab="settings" id="chess-assist-tab-settings" aria-controls="chess-assist-section-settings" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border:1px solid transparent;border-radius:5px;background:none;color:#999;cursor:pointer;font:12px Arial;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#202020"/><circle cx="16" cy="12" r="2" fill="#202020"/><circle cx="10" cy="18" r="2" fill="#202020"/></svg>
@@ -206,7 +206,7 @@
             <section data-section="openings" role="tabpanel" id="chess-assist-section-openings" aria-labelledby="chess-assist-tab-openings" style="display:none;">
                 <div style="background:#101010;border:1px solid #242424;border-radius:10px;padding:10px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
-                        <span style="font-size:11px;color:#aaa;letter-spacing:.4px;">CATÁLOGO ECO</span>
+                        <span data-library-label style="font-size:11px;color:#aaa;letter-spacing:.4px;">ABERTURAS · BRANCAS</span>
                         <span data-opening-count style="font:10px system-ui,sans-serif;color:#888;">—</span>
                     </div>
                     <div data-opening-selected style="display:none;margin-bottom:9px;padding:8px;background:#181818;border:1px solid #333;border-radius:7px;">
@@ -215,8 +215,10 @@
                             <button type="button" data-opening-clear data-opening-action title="Desativar abertura" aria-label="Desativar abertura">×</button>
                         </div>
                         <div data-opening-pgn style="font-size:11px;line-height:1.5;color:#aaa;margin-top:6px;overflow-wrap:anywhere;max-height:80px;overflow:auto;"></div>
+                        <div data-opening-variants style="font-size:10px;color:#999;margin-top:6px;"></div>
                         <div data-opening-status style="font-size:11px;color:#ddd;margin-top:7px;line-height:1.4;"></div>
                     </div>
+                    <div data-library-help style="font-size:11px;color:#999;line-height:1.4;margin-bottom:8px;">Escolha uma família. As variantes se adaptam à posição.</div>
                     <input type="search" data-opening-search placeholder="Nome ou código ECO..." aria-label="Pesquisar aberturas" autocomplete="off" spellcheck="false">
                     <div data-opening-results style="max-height:235px;overflow-y:auto;margin-top:6px;scrollbar-width:thin;scrollbar-color:#333 #101010;"></div>
                     <button type="button" data-opening-more data-opening-action style="display:none;width:100%;margin-top:6px;">Mostrar mais</button>
@@ -335,6 +337,10 @@
     const engineMode = panel.querySelector("[data-engine-mode]");
     const engineDot = panel.querySelector("[data-engine-dot]");
     const engineText = panel.querySelector("[data-engine-text]");
+    const libraryTabLabel = panel.querySelector("[data-library-tab-label]");
+    const libraryLabel = panel.querySelector("[data-library-label]");
+    const libraryHelp = panel.querySelector("[data-library-help]");
+    const openingVariants = panel.querySelector("[data-opening-variants]");
     const openingSearch = panel.querySelector("[data-opening-search]");
     const openingResults = panel.querySelector("[data-opening-results]");
     const openingCount = panel.querySelector("[data-opening-count]");
@@ -944,11 +950,15 @@
     let openingCatalog = null;
     let openingLoading = false;
     let openingChoice = null;
-    let openingPositions = [];
+    let openingPositions = new Map();
+    let librarySide = null;
+    let libraryGroups = {w:[],b:[]};
+    let libraryFirstMove = null;
+    let librarySelectionKey = "";
     let openingLimit = 30;
     let openingStatusKey = "";
-    let savedOpening = null;
-    try { savedOpening = JSON.parse(localStorage.getItem("chessAssistOpening") || "null"); } catch {}
+    let savedOpening = {w:null,b:null};
+    try { const saved=JSON.parse(localStorage.getItem("chessAssistRepertoire")||"null"); if(saved&&typeof saved==="object") savedOpening={w:saved.w||null,b:saved.b||null}; } catch {}
     const openingId = entry => entry.slice(0,2).concat(entry[3]).join("|");
     const normalizeOpening = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
     const openingAliases = [
@@ -966,28 +976,70 @@
         const name = normalizeOpening(entry[1]);
         return normalizeOpening(entry[0]+" "+entry[1]+" "+entry[2])+" "+openingAliases.filter(([en])=>name.includes(en)).map(([,pt])=>pt).join(" ");
     }
+    function familyName(name) {
+        let base=name.split(":")[0].replace(/, with .*$/i,"").replace(/ (Accepted|Declined)$/i,"");
+        if(base==="Vienna Gambit") base="Vienna Game";
+        if(base==="Polish Opening, with d5") base="Polish Opening";
+        return base;
+    }
+    function makeLibraries(entries) {
+        const families=new Map(), replies=new Map(), whiteMoves=new Map();
+        function addTo(map,key,entry) {
+            if(!map.has(key)) map.set(key,[]);
+            map.get(key).push(entry);
+        }
+        for(const {entry} of entries) {
+            const moves=entry[3].split(" ");
+            addTo(families,familyName(entry[1]),entry);
+            addTo(whiteMoves,moves[0],entry);
+            if(moves[1]) addTo(replies,moves[0]+" "+moves[1],entry);
+        }
+        const groups={w:[],b:[]};
+        function make(name,lines,side,id) {
+            const eligibleLines=lines.filter(e=>e[3].split(" ").length>=(side==="w"?1:2));
+            if(!eligibleLines.length) return;
+            const root=eligibleLines.reduce((a,b)=>a[3].split(" ").length<=b[3].split(" ").length?a:b);
+            const first=new Set(eligibleLines.map(e=>e[3].split(" ")[0]));
+            const search=normalizeOpening(name+" "+eligibleLines.map(e=>searchKey(e)).join(" "));
+            groups[side].push({id,name,root,lines:eligibleLines,first,search,side});
+        }
+        const blackNames=/defense|countergambit|^(eng(l|le)und gambit|benko gambit|duras gambit|elephant gambit|latvian gambit|slav indian|queen's indian accelerated)$/i;
+        for(const [name,lines] of families) {
+            if(!blackNames.test(name)) make(name,lines,"w","family:"+name);
+            else make(name,lines,"b","family:"+name);
+        }
+        for(const [first,lines] of whiteMoves) make("Primeiro lance "+first.slice(0,2)+" → "+first.slice(2),lines,"w","first:"+first);
+        for(const [reply,lines] of replies) {
+            const [w,b]=reply.split(" ");
+            make("Contra "+w.slice(2)+" · responder "+b.slice(0,2)+" → "+b.slice(2),lines,"b","reply:"+reply);
+        }
+        for(const side of ["w","b"]) groups[side].sort((a,b)=>Number(a.id.startsWith("family:"))===Number(b.id.startsWith("family:"))?b.lines.length-a.lines.length:Number(b.id.startsWith("family:"))-Number(a.id.startsWith("family:")));
+        return groups;
+    }
     function renderOpeningList() {
-        if (!openingCatalog) return;
-        const terms = normalizeOpening(openingSearch.value).trim().split(/\s+/).filter(Boolean);
-        const matches = openingCatalog.filter(o=>terms.every(t=>o.search.includes(t)));
-        openingCount.textContent = matches.length.toLocaleString("pt-BR");
+        if(!openingCatalog) return;
+        const terms=normalizeOpening(openingSearch.value).trim().split(/\s+/).filter(Boolean);
+        const groups=librarySide?libraryGroups[librarySide]:[];
+        const matches=groups.filter(o=>(librarySide!=="b"||!libraryFirstMove||o.first.has(libraryFirstMove))&&terms.every(t=>o.search.includes(t)));
+        openingCount.textContent=matches.length.toLocaleString("pt-BR")+" famílias";
         openingResults.replaceChildren();
-        for (const {entry} of matches.slice(0,openingLimit)) {
-            const el = document.createElement("button");
-            el.type = "button";
+        for(const group of matches.slice(0,openingLimit)) {
+            const el=document.createElement("button");
+            el.type="button";
             el.setAttribute("data-opening-entry","");
-            el.setAttribute("aria-pressed",String(openingChoice!==null&&openingId(entry)===openingId(openingChoice)));
-            const eco = document.createElement("span");
-            eco.textContent = entry[0];
+            el.setAttribute("aria-pressed",String(openingChoice?.id===group.id));
+            const eco=document.createElement("span");
+            eco.textContent=group.root[0];
             eco.style.cssText="font:10px monospace;color:#999;background:#292929;border-radius:4px;padding:3px 4px;flex-shrink:0;";
-            const name = document.createElement("span");
-            name.textContent=entry[1];
+            const name=document.createElement("span");
             name.style.cssText="line-height:1.4;overflow-wrap:anywhere;min-width:0;";
-            el.append(eco,name);
-            el.onclick=()=>chooseOpening(entry);
+            const title=document.createElement("span");title.textContent=group.name;
+            const count=document.createElement("span");count.textContent=group.lines.length+" linhas";count.style.cssText="display:block;color:#888;font-size:10px;margin-top:2px;";
+            name.append(title,count);el.append(eco,name);
+            el.onclick=()=>chooseOpening(group);
             openingResults.append(el);
         }
-        if (!matches.length) openingResults.textContent="Nenhuma abertura encontrada.";
+        if(!matches.length) openingResults.textContent=librarySide?"Nenhuma família disponível para esta busca.":"Aguardando identificação da sua cor...";
         openingMore.style.display=matches.length>openingLimit?"block":"none";
     }
 
@@ -1023,25 +1075,60 @@
         states.push({key:openingKey(b.join(""),turn,rights,moves.length),move:null,ep:null});
         return states;
     }
-    function chooseOpening(entry, persist=true) {
-        const positions=entry?replayOpening(entry):[];
-        openingChoice=entry;
+    function chooseOpening(group,persist=true,refresh=true) {
+        if(group&&group.side!==librarySide) return;
+        const positions=new Map();
+        if(group) for(const entry of group.lines) {
+            for(const state of replayOpening(entry)) {
+                if(!positions.has(state.key)) positions.set(state.key,[]);
+                positions.get(state.key).push({move:state.move,ep:state.ep,entry});
+            }
+        }
+        openingChoice=group;
         openingPositions=positions;
         openingStatusKey="";
-        savedOpening=entry?openingId(entry):null;
-        if (persist) try {localStorage.setItem("chessAssistOpening",JSON.stringify(savedOpening));} catch {}
-        openingSelected.style.display=entry?"block":"none";
-        openingTitle.textContent=entry?entry[0]+" · "+entry[1]:"";
-        openingPgn.textContent=entry?entry[2]:"";
-        openingStatus.textContent=entry?"Aguardando tabuleiro...":"";
+        if(persist&&librarySide) {
+            savedOpening[librarySide]=group?.id||null;
+            try {localStorage.setItem("chessAssistRepertoire",JSON.stringify(savedOpening));} catch {}
+        }
+        openingSelected.style.display=group?"block":"none";
+        openingTitle.textContent=group?group.name:"";
+        openingPgn.textContent=group?group.root[2]:"";
+        openingVariants.textContent=group?group.lines.length+" linhas no catálogo":"";
+        openingStatus.textContent=group?"Aguardando posição...":"";
         renderedKey=null;
         hideMarkers();
         renderOpeningList();
-        if(active) tick();
-        resize();
+        if(refresh&&active) tick();
+        if(refresh) resize();
+    }
+    function updateLibrary(side,fen) {
+        const next=side==="w"||side==="b"?side:null;
+        let first=libraryFirstMove;
+        if(!fen||next!==librarySide) first=null;
+        if(fen) {
+            const p=parse(fen);
+            if(p.ply===0) first=null;
+            if(p.ply===1) first=actualMove("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",fen);
+        }
+        const key=String(next)+"|"+String(first);
+        if(librarySelectionKey===key) return;
+        const changed=next!==librarySide;
+        librarySide=next;libraryFirstMove=first;librarySelectionKey=key;
+        libraryTabLabel.textContent=next==="b"?"Defesas":"Aberturas";
+        libraryLabel.textContent=next==="b"?"DEFESAS · PRETAS":next==="w"?"ABERTURAS · BRANCAS":"BIBLIOTECA ECO";
+        libraryHelp.textContent=next==="b"?"Escolha uma defesa. As opções acompanham a primeira jogada das brancas.":next==="w"?"Escolha uma abertura. As variantes seguem os lances do adversário.":"Aguardando identificação da sua cor...";
+        openingSearch.placeholder=next==="b"?"Pesquisar defesa ou ECO...":"Pesquisar abertura ou ECO...";
+        openingSearch.disabled=!next;
+        openingLimit=30;
+        if(changed) {
+            openingSearch.value="";
+            const saved=next&&libraryGroups[next].find(g=>g.id===savedOpening[next]);
+            chooseOpening(saved||null,false,false);
+        } else renderOpeningList();
     }
     async function loadOpenings() {
-        if (openingCatalog||openingLoading||!active) return;
+        if(openingCatalog||openingLoading||!active) return;
         openingLoading=true;
         openingResults.textContent="Carregando catálogo...";
         openingRetry.style.display="none";
@@ -1050,42 +1137,55 @@
             if(!res.ok) throw Error("HTTP "+res.status);
             const data=await res.json();
             if(!active) return;
-            if(!Array.isArray(data.entries)||data.entries.length<1) throw Error("Invalid catalog");
+            if(!Array.isArray(data.entries)||!data.entries.length) throw Error("Invalid catalog");
             openingCatalog=data.entries.filter(e=>Array.isArray(e)&&e.length===4&&/^[A-E]\d\d$/.test(e[0])&&typeof e[1]==="string"&&typeof e[2]==="string"&&typeof e[3]==="string"&&/^[a-h][1-8][a-h][1-8][qrbn]?(?: [a-h][1-8][a-h][1-8][qrbn]?)*$/.test(e[3])).map(entry=>({entry,search:searchKey(entry)}));
-            const saved=openingCatalog.find(o=>openingId(o.entry)===savedOpening);
-            if(saved) chooseOpening(saved.entry,false);
+            libraryGroups=makeLibraries(openingCatalog);
+            const saved=librarySide&&libraryGroups[librarySide].find(g=>g.id===savedOpening[librarySide]);
+            if(saved) chooseOpening(saved,false);
             else renderOpeningList();
         } catch(e) {
             if(!active) return;
-            openingResults.textContent="Não foi possível carregar o catálogo.";
+            openingCatalog=null;openingResults.textContent="Não foi possível carregar o catálogo.";
             openingRetry.style.display="block";
-        } finally {
-            openingLoading=false;
-        }
+        } finally {openingLoading=false;}
     }
     openingSearch.oninput=()=>{openingLimit=30;renderOpeningList();};
     openingMore.onclick=()=>{openingLimit+=30;renderOpeningList();};
     openingRetry.onclick=loadOpenings;
     openingClear.onclick=()=>chooseOpening(null);
     function bookFor(fen) {
-        if(!openingChoice) return null;
+        if(!openingChoice||openingChoice.side!==librarySide) return null;
         const p=fen?parse(fen):null;
         const fields=fen?fen.split(/\s+/):[];
-        const state=p?openingPositions[p.ply]:null;
-        const rights=(fields[2]||"-").replace(/-/g,"");
-        const canonicalRights="KQkq".split("").filter(c=>rights.includes(c)).join("");
-        const matches=Boolean(state&&state.key===openingKey(p.cells,p.turn,canonicalRights,p.ply)&&(!state.ep||fields[3]===state.ep));
+        const rights="KQkq".split("").filter(c=>(fields[2]||"").includes(c)).join("");
+        const states=p?(openingPositions.get(openingKey(p.cells,p.turn,rights,p.ply))||[]).filter(o=>!o.ep||o.ep===fields[3]):[];
+        const options=new Map();
+        for(const o of states) if(o.move) {
+            if(!options.has(o.move)) options.set(o.move,[]);
+            options.get(o.move).push(o);
+        }
         let message,move=null;
         if(!fen) message="Aguardando tabuleiro...";
         else if(finished) message="Partida encerrada.";
-        else if(!matches) message=p.ply>=openingPositions.length?"Linha concluída · Stockfish ativo.":"Fora da linha · Stockfish ativo.";
-        else if(!state.move) message="Abertura concluída · Stockfish ativo.";
+        else if(!states.length) message="Fora das variantes · Stockfish ativo.";
+        else if(!options.size) message="Linha concluída · Stockfish ativo.";
+        else if(p.turn!==librarySide) message="Aguardando resposta do adversário...";
         else {
-            move=state.move;
-            message="Lance "+(p.ply+1)+"/"+(openingPositions.length-1)+" · "+move.slice(0,2)+" → "+move.slice(2,4);
-            if(ownOnly&&!eligible(fen)) {message="Aguardando sua vez...";move=null;}
+            const best=cache.get(fen)?.move;
+            const chosen=options.has(best)?best:[...options.keys()].sort((a,b)=>options.get(b).length-options.get(a).length||a.localeCompare(b))[0];
+            move=chosen;
+            message="Lance "+(p.ply+1)+" · "+move.slice(0,2)+" → "+move.slice(2,4);
         }
-        if(message!==openingStatusKey){openingStatusKey=message;openingStatus.textContent=message;}
+        const candidates=move?options.get(move):states;
+        const sample=candidates?.reduce((a,b)=>!a||b.entry[3].split(" ").length<a.entry[3].split(" ").length?b:a,null);
+        const variant=sample?sample.entry[1]:"";
+        const variantText=states.length?states.length+" linhas compatíveis · "+options.size+" continuações":openingChoice.lines.length+" linhas no catálogo";
+        const statusKey=message+"|"+variant+"|"+variantText;
+        if(statusKey!==openingStatusKey) {
+            openingStatusKey=statusKey;openingStatus.textContent=message;
+            openingVariants.textContent=variantText;
+            openingPgn.textContent=sample?variant+" · "+sample.entry[2]:openingChoice.root[2];
+        }
         return move;
     }
 
@@ -1488,7 +1588,7 @@
         `;
 
         info.textContent =
-            data.book ? "Abertura · "+openingChoice[0] : "Avaliação: "+(data.evaluation??"—");
+            data.book ? (librarySide==="b"?"Defesa · ":"Abertura · ")+openingChoice.root[0] : "Avaliação: "+(data.evaluation??"—");
 
         if (data.book || data.mate==null || !Number.isInteger(Number(data.mate)) || Number(data.mate)===0) hint.append(info);
 
@@ -1596,7 +1696,7 @@
         const fen = getFen(board);
 
         if (!board || !fen) {
-            bookFor(null);
+            updateLibrary(null,null);
             if (ownOnly) cancelPending();
             hideMarkers();
 
@@ -1632,7 +1732,7 @@
                 !gameEnded(board)
             );
 
-        if (newGame) resetGame();
+        if (newGame) {resetGame();libraryFirstMove=null;librarySelectionKey="";}
 
         lastPath = location.pathname;
         lastGame = board.game;
@@ -1644,6 +1744,7 @@
             if (ownOnly) { cancelPending(); queue.length = 0; renderedKey = null; }
         }
         ownSide = side;
+        updateLibrary(side,fen);
 
         if (fen!==current) {
             previous =
@@ -1762,5 +1863,5 @@
     close.onclick = window.chessAssistStop;
 
     tick();
-    if(savedOpening) loadOpenings();
+    if(savedOpening.w||savedOpening.b) loadOpenings();
 })();
