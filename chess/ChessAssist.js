@@ -63,7 +63,9 @@
         position:fixed;
         bottom:20px;
         right:20px;
-        width:202px;
+        width:236px;
+        max-width:calc(100vw - 12px);
+        box-sizing:border-box;
         background:#151515;
         color:white;
         border:1px solid #383838;
@@ -110,16 +112,32 @@
             ">×</button>
         </div>
 
-        <div data-body style="padding:10px">
+        <div data-body style="padding:10px;max-height:calc(100vh - 56px);overflow-y:auto;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#444 #151515;">
+            <div role="tablist" aria-label="Seções do painel" style="display:flex;gap:4px;padding:3px;background:#101010;border:1px solid #2c2c2c;border-radius:8px;margin-bottom:11px;">
+                <button type="button" role="tab" data-tab="analysis" id="chess-assist-tab-analysis" aria-controls="chess-assist-section-analysis" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border:1px solid transparent;border-radius:5px;background:none;color:#999;cursor:pointer;font:12px Arial;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 4 6-8"/></svg>
+                    Análise
+                </button>
+                <button type="button" role="tab" data-tab="settings" id="chess-assist-tab-settings" aria-controls="chess-assist-section-settings" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border:1px solid transparent;border-radius:5px;background:none;color:#999;cursor:pointer;font:12px Arial;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#202020"/><circle cx="16" cy="12" r="2" fill="#202020"/><circle cx="10" cy="18" r="2" fill="#202020"/></svg>
+                    Ajustes
+                </button>
+            </div>
 
-            <div data-hint>
+            <section data-section="analysis" role="tabpanel" id="chess-assist-section-analysis" aria-labelledby="chess-assist-tab-analysis">
+            <div style="background:#1d1d1d;border:1px solid #303030;border-radius:8px;padding:10px;">
+                <div style="color:#999;font-size:10px;letter-spacing:.7px;text-transform:uppercase;margin-bottom:8px;">Melhor jogada</div>
+                <div data-hint>
                 Aguardando tabuleiro...
+                </div>
             </div>
 
             <div data-review style="
-                border-top:1px solid #333;
-                margin-top:10px;
-                padding-top:8px;
+                background:#1d1d1d;
+                border:1px solid #303030;
+                border-radius:8px;
+                margin-top:8px;
+                padding:9px;
                 color:#aaa;
                 font-size:12px;
             ">
@@ -127,26 +145,31 @@
             </div>
 
             <div style="
-                border-top:1px solid #333;
-                margin-top:10px;
-                padding-top:8px;
+                background:#1d1d1d;
+                border:1px solid #303030;
+                border-radius:8px;
+                margin-top:8px;
+                padding:9px;
                 font-size:12px;
                 line-height:1.4;
             ">
                 <div style="color:#aaa;margin-bottom:4px">Lance do oponente</div>
                 <div data-comment style="color:#ddd;overflow-wrap:anywhere">Aguardando lance...</div>
             </div>
+            </section>
 
+            <section data-section="settings" role="tabpanel" id="chess-assist-section-settings" aria-labelledby="chess-assist-tab-settings" style="display:none;">
             <div style="
                 display:flex;
                 flex-direction:column;
-                gap:6px;
-                border-top:1px solid #333;
-                margin-top:10px;
-                padding-top:10px;
+                gap:8px;
+                background:#1d1d1d;
+                border:1px solid #303030;
+                border-radius:8px;
+                padding:10px;
                 font-size:13px;
             ">
-                <label for="chess-assist-depth">Dificuldade</label>
+                <label for="chess-assist-depth" style="color:#bbb;font-size:12px;">Dificuldade</label>
                 <select id="chess-assist-depth" data-depth style="
                     width:100%;
                     background:#252525;
@@ -171,9 +194,11 @@
                 display:flex;
                 align-items:center;
                 justify-content:space-between;
-                border-top:1px solid #333;
-                margin-top:10px;
-                padding-top:10px;
+                background:#1d1d1d;
+                border:1px solid #303030;
+                border-radius:8px;
+                margin-top:8px;
+                padding:10px;
                 font-size:13px;
             ">
                 <span>Indicator</span>
@@ -213,6 +238,7 @@
                     <button type="button" data-color-reset title="Restaurar cor original" aria-label="Restaurar cor original" style="border:0;background:none;padding:0 2px;color:#aaa;cursor:pointer;font:11px Arial;">Restaurar</button>
                 </div>
             </div>
+            </section>
 
         </div>
     `;
@@ -223,6 +249,8 @@
     const close = panel.querySelector("[data-close]");
     const minimize = panel.querySelector("[data-minimize]");
     const body = panel.querySelector("[data-body]");
+    const tabs = [...panel.querySelectorAll("[data-tab]")];
+    const sections = [...panel.querySelectorAll("[data-section]")];
     const palette = panel.querySelector("[data-palette]");
     const colorCode = panel.querySelector("[data-color-code]");
     const colorPreview = panel.querySelector("[data-color-preview]");
@@ -293,6 +321,36 @@
             movePanel(p.x,p.y);
         }
     } catch {}
+
+    function selectTab(name, reposition = true) {
+        if (!tabs.some(el => el.dataset.tab === name)) name = "analysis";
+        const r = panel.getBoundingClientRect();
+        for (const el of tabs) {
+            const selected = el.dataset.tab === name;
+            el.style.background = selected ? "#292929" : "none";
+            el.style.borderColor = selected ? "#3c3c3c" : "transparent";
+            el.style.color = selected ? "#fff" : "#999";
+            el.setAttribute("aria-selected", String(selected));
+            el.tabIndex = selected ? 0 : -1;
+        }
+        for (const el of sections) {
+            el.style.display = el.dataset.section === name ? "" : "none";
+        }
+        if (reposition) movePanel(r.left,r.top);
+    }
+    for (const el of tabs) {
+        el.onclick = () => selectTab(el.dataset.tab);
+        el.onkeydown = e => {
+            if (!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
+            e.preventDefault();
+            const i = tabs.indexOf(el);
+            const next = e.key==="Home" ? 0 : e.key==="End" ? tabs.length-1 :
+                (i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length;
+            selectTab(tabs[next].dataset.tab);
+            tabs[next].focus();
+        };
+    }
+    selectTab("analysis",false);
 
     let drag = null;
 
