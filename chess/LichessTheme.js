@@ -10,6 +10,7 @@
   const getTheme = () => {const saved=GM_getValue(KEY,null);return {...defaults(),...(saved||{}),pieces:{...defaults().pieces,...(saved?.pieces||{})}};};
   const isLichess = location.hostname === 'lichess.org';
   const FALLBACK_BOARD = LIGHT_BOARD;
+  const LIGHT_GRADIENT = 'conic-gradient(#a9a9a9 0deg 90deg,#d9d9d9 90deg 180deg,#a9a9a9 180deg 270deg,#d9d9d9 270deg 360deg)';
   const LIGHT_MIGRATION_KEY = 'myChessTheme_lightPreset_20261204';
   if (isLichess && !GM_getValue(LIGHT_MIGRATION_KEY,false)) {
     const previous = getTheme();
@@ -19,6 +20,20 @@
   }
   const imgCache = new Map();
   let style, status;
+  const originalBoardBackgrounds = new WeakMap();
+  function enforceLightBoard() {
+    const light = getTheme().board === LIGHT_BOARD || !getTheme().board;
+    for (const board of document.querySelectorAll('cg-board')) {
+      if (light) {
+        if (!originalBoardBackgrounds.has(board)) originalBoardBackgrounds.set(board, ['background-image','background-size','background-position','background-repeat','background-color'].map(p=>[p,board.style.getPropertyValue(p),board.style.getPropertyPriority(p)]));
+        const props = {'background-image':LIGHT_GRADIENT,'background-size':'25% 25%','background-position':'0 0','background-repeat':'repeat','background-color':'#d9d9d9'};
+        for (const [p,v] of Object.entries(props)) if(board.style.getPropertyValue(p)!==v || board.style.getPropertyPriority(p)!=='important') board.style.setProperty(p,v,'important');
+      } else if (originalBoardBackgrounds.has(board)) {
+        for (const [p,v,priority] of originalBoardBackgrounds.get(board)) { if(v)board.style.setProperty(p,v,priority);else board.style.removeProperty(p); }
+        originalBoardBackgrounds.delete(board);
+      }
+    }
+  }
   const setStatus = message => {if(!status){status=document.createElement('div');status.id='my-chess-theme-status';status.style.cssText='position:fixed;bottom:12px;right:12px;z-index:2147483647;background:#151515;color:white;border:1px solid #444;border-radius:7px;padding:8px 12px;font:12px Arial;pointer-events:none;';document.body.append(status);}status.textContent=message;clearTimeout(setStatus.timer);setStatus.timer=setTimeout(()=>{status?.remove();status=null;},6500);};
   const urlFromCss = s => /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/i.exec(s||'')?.slice(1).find(x=>x!=null)?.trim() || null;
   const absolute = u => {try {return new URL(u,location.href).href;} catch{return null;}};
@@ -82,10 +97,12 @@
     const cssUrl=u=>`url(${JSON.stringify(u)})`;
     const boardImage=imgCache.get(t.board||FALLBACK_BOARD)||t.board||FALLBACK_BOARD;
     const boardSelector="html body .cg-wrap cg-board,html body cg-board,html body[data-board] .is2d cg-board::before,html body[data-board] .cg-wrap cg-board::before,html body .is2d cg-board::before,html body cg-board::before";
-    if(valid(boardImage)) {
-      rules.push(`${boardSelector}{background-image:${cssUrl(boardImage)} !important;background-size:100% 100% !important;background-position:center !important;background-repeat:no-repeat !important;}`);
+    const light = t.board===LIGHT_BOARD || !valid(boardImage);
+    if(light) {
+      rules.push(`${boardSelector}{background:${LIGHT_GRADIENT} 0 0 / 25% 25% repeat #d9d9d9 !important;}`);
+      rules.push('html body .cg-wrap cg-board::before,html body cg-board::before{background:none !important;opacity:0 !important;}');
     } else {
-      rules.push(`${boardSelector}{background-image:conic-gradient(#a9a9a9 25%,#d9d9d9 0 50%,#a9a9a9 0 75%,#d9d9d9 0) !important;background-size:25% 25% !important;background-position:0 0 !important;background-repeat:repeat !important;}`);
+      rules.push(`${boardSelector}{background-image:${cssUrl(boardImage)} !important;background-size:100% 100% !important;background-position:center !important;background-repeat:no-repeat !important;}`);
     }
     for(const c of codes) {
       const original=t.pieces?.[c];const u=imgCache.get(original)||original;if(!valid(u))continue;
@@ -93,8 +110,13 @@
       rules.push(`html body .cg-wrap piece.${role}.${side},html body cg-board piece.${role}.${side},html body .cg-wrap .piece.${role}.${side},html body #promotion-choice piece.${role}.${side}{background-image:${cssUrl(u)} !important;background-size:contain !important;background-repeat:no-repeat !important;background-position:center !important;}`);
     }
     if(markersEnabled()) rules.push(...markerRules());
-    if(!style||!style.isConnected){style=GM_addStyle(rules.join('\n'));if(style)style.id='my-chesscom-theme-css';}
-    else style.textContent=rules.join('\n');
+    if(!style||!style.isConnected){
+      document.getElementById('my-chesscom-theme-css')?.remove();
+      style=document.createElement('style');style.id='my-chesscom-theme-css';
+      style.textContent=rules.join('\n');(document.head||document.documentElement).appendChild(style);
+      if(!style.sheet){style.remove();style=GM_addStyle(rules.join('\n'));if(style)style.id='my-chesscom-theme-css';}
+    } else style.textContent=rules.join('\n');
+    enforceLightBoard();
   }
   // Look through open shadow roots as well as normal DOM.
   function deepElements(root, selector) {
@@ -192,11 +214,18 @@
     apply();
   }
   if(isLichess){
-    setStatus('Chess.com Theme 1.5 · '+(getTheme().board===LIGHT_BOARD?'Light':getTheme().board?'tabuleiro salvo':'Light'));
+    setStatus('Chess.com Theme 1.6 · '+(getTheme().board===LIGHT_BOARD?'Light':getTheme().board?'tabuleiro salvo':'Light'));
+    let scheduled=false;
+    new MutationObserver(records=>{
+      if(scheduled)return;
+      if(!records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('cg-board')||n.querySelector?.('cg-board')))||[...r.removedNodes].includes(style)))return;
+      scheduled=true;
+      requestAnimationFrame(()=>{scheduled=false;if(!style?.isConnected)apply();else enforceLightBoard();});
+    }).observe(document.documentElement,{childList:true,subtree:true});
     refreshTheme().catch(e=>{console.error('[Chess.com Theme]',e);setStatus('Tema: erro ao carregar imagens');});
     GM_registerMenuCommand('Ativar/desativar indicadores Chess.com',()=>{const next=!markersEnabled();GM_setValue(MARKERS_KEY,next);apply();alert('Indicadores Chess.com: '+(next?'ativados':'desativados'));});
     GM_registerMenuCommand('Reaplicar tema salvo',()=>refreshTheme().then(()=>setStatus('Tema reaplicado')));
-    GM_registerMenuCommand('Diagnóstico do tema',()=>alert('Script ativo. Tabuleiros: '+document.querySelectorAll('cg-board').length+' | Peças: '+document.querySelectorAll('cg-board piece').length+' | Imagens incorporadas: '+imgCache.size+' | Tabuleiro personalizado: '+(getTheme().board?'salvo':'não importado')));
+    GM_registerMenuCommand('Diagnóstico do tema',()=>{const b=document.querySelector('cg-board');alert('Versão: 1.6 | Tabuleiros: '+document.querySelectorAll('cg-board').length+' | Light: '+(getTheme().board===LIGHT_BOARD?'sim':'não')+' | CSS: '+(b?getComputedStyle(b).backgroundImage.slice(0,200):'sem tabuleiro')+' | Pseudo: '+(b?getComputedStyle(b,'::before').backgroundImage.slice(0,100):'-'));});
     if(typeof GM_addValueChangeListener==='function')GM_addValueChangeListener(KEY,()=>refreshTheme());
   }
 })();
