@@ -63,7 +63,7 @@
   const markersEnabled = () => GM_getValue(MARKERS_KEY,true) !== false;
   const markerColors = {'#15781b':'#ff9e18','#882020':'#eb3434','#003088':'#3b83d5','#e68f00':'#f5cc32'};
   const MARKER_STYLE_KEY='myChessTheme_markerStyle_v2';
-  const markerStyle=()=>({last:'rgba(109,149,173,.25)',selected:'rgba(109,149,173,.38)',dot:'rgba(0,0,0,.20)',capture:'rgba(0,0,0,.20)',...(GM_getValue(MARKER_STYLE_KEY,null)||{})});
+  const markerStyle=()=>({last:'rgba(109,149,173,.25)',selected:'rgba(95,145,177,.58)',dot:'rgba(0,0,0,.23)',capture:'rgba(0,0,0,.28)',...(GM_getValue(MARKER_STYLE_KEY,null)||{})});
   function copyMarkerColors(){
     const board=findBoard();
     if(!board){alert('Abra um tabuleiro no Chess.com e tente novamente.');return;}
@@ -92,15 +92,17 @@
   function markerRules() {
     const board = 'html body .cg-wrap cg-board';
     const c=markerStyle();
+    const clickColor='rgba(95,145,177,.58)';
+    const captureColor='rgba(0,0,0,.30)';
     const rules = [
-      `${board} square.last-move {background:${c.last} !important;box-shadow:none !important;}`, `${board} square.selected {background:${c.selected} !important;box-shadow:none !important;}`,
+      `${board} square.last-move {background:${c.last} !important;box-shadow:none !important;}`, `${board} square.selected {background:${clickColor} !important;box-shadow:inset 0 0 0 2px rgba(90,140,170,.4) !important;border-radius:0!important;}`,
       `${board} square.check {background:radial-gradient(circle closest-side,rgba(255,0,0,.8),rgba(255,0,0,.45) 55%,transparent 100%) !important;box-shadow:none !important;}`,
-      `${board} square.move-dest,${board} square.premove-dest {background:radial-gradient(circle closest-side,${c.dot} 0 26%,transparent 27%) !important;box-shadow:none !important;border:0 !important;}`,
-      `${board} square.move-dest.oc,${board} square.premove-dest.oc {background:radial-gradient(circle closest-side,transparent 0 78%,${c.capture} 79% 100%,transparent 101%) !important;box-shadow:none !important;border:0 !important;}`,
+      `${board} square.move-dest,${board} square.premove-dest {background-image:radial-gradient(circle closest-side,${c.dot} 0 25%,transparent 26%) !important;background-color:transparent!important;box-shadow:none !important;border:0 !important;border-radius:0!important;}`,
+      `${board} square.move-dest.oc,${board} square.premove-dest.oc {background-image:radial-gradient(circle closest-side,transparent 0 76%,${captureColor} 77% 99%,transparent 100%) !important;background-color:transparent!important;box-shadow:none !important;border:0 !important;border-radius:0!important;}`,
       `${board} square.move-dest::before,${board} square.move-dest::after,${board} square.premove-dest::before,${board} square.premove-dest::after,${board} square.selected::before,${board} square.selected::after {content:none !important;display:none !important;}`,
       `${board} square.move-dest:hover {background-color:rgba(0,0,0,.08) !important;}`,
       `${board} square.current-premove {background:rgba(230,32,32,.45) !important;}`,
-      `${board} square.last-move.move-dest {background-color:${c.last} !important;}`, `${board} square.selected.move-dest {background-color:${c.selected} !important;}`,
+      `${board} square.last-move.move-dest {background-color:${c.last} !important;}`, `${board} square.selected.move-dest {background-color:${clickColor} !important;}`,
       `${board} square.selected.check {background:radial-gradient(circle closest-side,rgba(255,0,0,.8),transparent 100%) !important;}`,
       'html body .cg-wrap .cg-shapes {opacity:1 !important;}',
       'html body .cg-wrap .cg-shapes circle[data-cct-replaced],html body .cg-wrap .cg-shapes line[data-cct-replaced],html body .cg-wrap .cg-shapes-below circle[data-cct-replaced],html body .cg-wrap .cg-shapes-below line[data-cct-replaced]{visibility:hidden !important;}',
@@ -117,7 +119,7 @@
     }
     rules.push(
       'html body .cg-wrap cg-board square.move-dest.oc,html body .cg-wrap cg-board square.premove-dest.oc{border-radius:0!important;outline:none!important;}',
-      'html body .cg-wrap cg-board square.cct-hint{background-color:rgba(129,182,76,.40)!important;box-shadow:inset 0 0 0 3px #81b64c!important;}',
+      'html body .cg-wrap .cg-shapes rect[data-cct-hint],html body .cg-wrap .cg-shapes-below rect[data-cct-hint]{fill:#81b64c!important;stroke:#81b64c!important;}',
       'html body .puzzle__feedback.good .icon,html body .puzzle__feedback.fail .icon{flex:0 0 48px!important;width:48px!important;height:48px!important;line-height:48px!important;font:bold 34px/48px Arial,sans-serif!important;border-radius:50%!important;text-align:center;color:#fff!important;}',
       'html body .puzzle__feedback.good .icon{background:#81b64c!important;}',
       'html body .puzzle__feedback.fail .icon{background:#ca3431!important;}',
@@ -138,11 +140,16 @@
   function repaintDrawings() {
     const enabled=markersEnabled();
     const ns='http://www.w3.org/2000/svg';
-    const hintButton=document.querySelector('main.puzzle .view_solution.show button.button:not(.button-empty)');
-    const hintSelected=hintButton?document.querySelector('main.puzzle cg-board square.selected'):null;
-    for(const square of document.querySelectorAll('cg-board square.cct-hint'))if(!enabled||square!==hintSelected)square.classList.remove('cct-hint');
-    let actualHint=false;
+    const hintActive=Array.from(document.querySelectorAll('main.puzzle .puzzle__feedback .view_solution')).some(group=>{
+      const buttons=group.querySelectorAll('button');
+      return buttons.length>=2 && buttons[0].classList.contains('button') && !buttons[0].classList.contains('button-empty');
+    });
     for(const root of document.querySelectorAll('.cg-wrap .cg-shapes,.cg-wrap .cg-shapes-below')){
+      // Native hint is the last green circle in the puzzle drawing layer.
+      // Unlike manual drawings it is appended by Lichess after its user shapes.
+      const inPuzzle=!!root.closest('main.puzzle');
+      const greens=Array.from(root.querySelectorAll('circle[stroke][cx][cy]')).filter(el=>(el.getAttribute('stroke')||'').toLowerCase()==='#15781b'&&!el.closest('defs'));
+      const hintCircle=hintActive&&inPuzzle?greens[greens.length-1]:null;
       for(const shape of root.querySelectorAll('[data-cct-shape]')){
         if(!enabled || !shape.previousElementSibling?.hasAttribute('data-cct-replaced'))shape.remove();
       }
@@ -152,12 +159,7 @@
         if(!markerColors[color] || el.closest('defs') || el.getAttribute('fill') && el.tagName.toLowerCase()==='circle' && el.getAttribute('fill')!=='none')continue;
         const circle=el.tagName.toLowerCase()==='circle';
         const attrs=circle?['cx','cy','r','opacity','stroke']:['x1','y1','x2','y2','opacity','stroke','stroke-width'];
-        let isHint=false;
-        if(circle&&color==='#15781b'&&hintSelected&&root.closest('.cg-wrap')===hintSelected.closest('.cg-wrap')){
-          const r=el.getBoundingClientRect(),q=hintSelected.getBoundingClientRect();
-          isHint=r.width>0&&q.width>0&&Math.abs(r.x+r.width/2-q.x-q.width/2)<q.width*.25&&Math.abs(r.y+r.height/2-q.y-q.height/2)<q.height*.25;
-          if(isHint)actualHint=true;
-        }
+        const isHint=circle && el===hintCircle;
         const signature=attrs.map(k=>el.getAttribute(k)).join('|')+'|'+isHint;
         const old=el.nextElementSibling;
         if(old?.hasAttribute('data-cct-shape') && old.getAttribute('data-cct-signature')===signature)continue;
@@ -171,7 +173,13 @@
           // Chessground uses one unit per square (or pixel units in older builds).
           const size=r<1?1:Math.max(1,2*r+num('stroke-width'));
           replacement=document.createElementNS(ns,'rect');
-          for(const [k,v] of Object.entries({x:cx-size/2,y:cy-size/2,width:size,height:size,fill:isHint?'#81b64c':color==='#15781b'?'#e62020':markerColors[color],opacity:isHint?0:.55*originalOpacity}))replacement.setAttribute(k,v);
+          const inset=isHint?size*.035:0;
+          for(const [k,v] of Object.entries({x:cx-size/2+inset,y:cy-size/2+inset,width:size-2*inset,height:size-2*inset,fill:isHint?'#81b64c':color==='#15781b'?'#e62020':markerColors[color],opacity:isHint?.55:.55*originalOpacity}))replacement.setAttribute(k,v);
+          if(isHint){
+            replacement.setAttribute('data-cct-hint','');
+            replacement.setAttribute('stroke','#81b64c');
+            replacement.setAttribute('stroke-width',size*.065);
+          }
         } else {
           const x1=num('x1'),y1=num('y1'),x2=num('x2'),y2=num('y2'),dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
           if(!Number.isFinite(len)||len<.001)continue;
@@ -191,7 +199,6 @@
         el.after(replacement);
       }
     }
-    if(hintSelected)hintSelected.classList.toggle('cct-hint',enabled&&actualHint);
   }
 
   const PUZZLE_LAYOUT_KEY='myChessTheme_puzzleLayout_v1';
@@ -582,7 +589,7 @@ body.cct-puzzle-ui.cct-focus #cct-focus-toggle{background:#3b3834;color:#f1efeb}
     apply();
   }
   if(isLichess){
-    setStatus('Chess.com Theme 2.1 · '+(getTheme().board===LIGHT_BOARD?'Light':getTheme().board?'tabuleiro salvo':'Light'));
+    setStatus('Chess.com Theme 2.2 · '+(getTheme().board===LIGHT_BOARD?'Light':getTheme().board?'tabuleiro salvo':'Light'));
     GM_registerMenuCommand('Alternar layout Chess.com dos problemas',()=>{GM_setValue(PUZZLE_LAYOUT_KEY,GM_getValue(PUZZLE_LAYOUT_KEY,true)===false);setupPuzzleLayout();window.dispatchEvent(new Event('resize'));});
     GM_registerMenuCommand('Ativar/desativar modo foco',()=>toggleFocus());
     document.addEventListener('keydown',e=>{
@@ -603,7 +610,7 @@ body.cct-puzzle-ui.cct-focus #cct-focus-toggle{background:#3b3834;color:#f1efeb}
     refreshTheme().catch(e=>{console.error('[Chess.com Theme]',e);setStatus('Tema: erro ao carregar imagens');});
     GM_registerMenuCommand('Ativar/desativar indicadores Chess.com',()=>{const next=!markersEnabled();GM_setValue(MARKERS_KEY,next);apply();alert('Indicadores Chess.com: '+(next?'ativados':'desativados'));});
     GM_registerMenuCommand('Reaplicar tema salvo',()=>refreshTheme().then(()=>setStatus('Tema reaplicado')));
-    GM_registerMenuCommand('Diagnóstico do tema',()=>{const b=document.querySelector('cg-board');alert('Versão: 2.1 | Tabuleiros: '+document.querySelectorAll('cg-board').length+' | Light: '+(getTheme().board===LIGHT_BOARD?'sim':'não')+' | CSS: '+(b?getComputedStyle(b).backgroundImage.slice(0,200):'sem tabuleiro')+' | Pseudo: '+(b?getComputedStyle(b,'::before').backgroundImage.slice(0,100):'-'));});
+    GM_registerMenuCommand('Diagnóstico do tema',()=>{const b=document.querySelector('cg-board');alert('Versão: 2.2 | Tabuleiros: '+document.querySelectorAll('cg-board').length+' | Light: '+(getTheme().board===LIGHT_BOARD?'sim':'não')+' | CSS: '+(b?getComputedStyle(b).backgroundImage.slice(0,200):'sem tabuleiro')+' | Pseudo: '+(b?getComputedStyle(b,'::before').backgroundImage.slice(0,100):'-'));});
     GM_registerMenuCommand('Restaurar indicadores Light',()=>{GM_setValue(MARKER_STYLE_KEY,null);apply();});
     if(typeof GM_addValueChangeListener==='function'){GM_addValueChangeListener(KEY,()=>refreshTheme());GM_addValueChangeListener(MARKER_STYLE_KEY,()=>apply());}
   }
