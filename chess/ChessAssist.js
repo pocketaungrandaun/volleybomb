@@ -198,17 +198,20 @@
                 </button>
             </div>
 
-            <div style="
-                display:flex;
-                align-items:center;
-                justify-content:space-between;
-                margin-top:9px;
-                font-size:13px;
-            ">
-                <label for="chess-assist-color">Cor do indicador</label>
-                <input id="chess-assist-color" data-color type="color"
-                    title="Trocar a cor do indicador" aria-label="Cor do indicador"
-                    style="width:36px;height:24px;padding:1px;border:1px solid #444;border-radius:5px;background:#252525;cursor:pointer;color-scheme:dark;">
+            <div style="margin-top:10px;padding:9px 8px;background:#1d1d1d;border:1px solid #303030;border-radius:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                    <span style="font-size:11px;color:#bbb;">Cor do indicador</span>
+                    <span data-color-code style="font:10px monospace;color:#999;"></span>
+                </div>
+                <div data-palette style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:center;justify-items:center;gap:3px;"></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
+                    <div style="display:flex;align-items:center;gap:5px;">
+                        <span data-color-preview style="display:block;width:19px;height:19px;border:1px solid;border-radius:4px;box-sizing:border-box;"></span>
+                        <span data-color-preview-dest style="display:block;width:19px;height:19px;border:1px solid;border-radius:4px;box-sizing:border-box;"></span>
+                        <span style="font-size:10px;color:#888;">Prévia</span>
+                    </div>
+                    <button type="button" data-color-reset title="Restaurar cor original" aria-label="Restaurar cor original" style="border:0;background:none;padding:0 2px;color:#aaa;cursor:pointer;font:11px Arial;">Restaurar</button>
+                </div>
             </div>
 
         </div>
@@ -220,8 +223,38 @@
     const close = panel.querySelector("[data-close]");
     const minimize = panel.querySelector("[data-minimize]");
     const body = panel.querySelector("[data-body]");
-    const colorPicker = panel.querySelector("[data-color]");
+    const palette = panel.querySelector("[data-palette]");
+    const colorCode = panel.querySelector("[data-color-code]");
+    const colorPreview = panel.querySelector("[data-color-preview]");
+    const colorPreviewDest = panel.querySelector("[data-color-preview-dest]");
+    const colorReset = panel.querySelector("[data-color-reset]");
+    const swatches = [
+        ["#a855f7","Roxo"],["#3b82f6","Azul"],["#22d3ee","Ciano"],
+        ["#22c55e","Verde"],["#facc15","Amarelo"],["#ef4444","Vermelho"],
+        ["#ffffff","Branco"]
+    ].map(([hex,name]) => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.title = name;
+        el.setAttribute("aria-label",name);
+        el.style.cssText = "width:17px;height:17px;padding:0;border:1px solid #ffffff24;border-radius:50%;cursor:pointer;display:grid;place-items:center;font:bold 11px Arial;line-height:1;box-sizing:border-box;outline-offset:2px;background:"+hex+";color:"+(hex==="#ffffff"||hex==="#facc15"||hex==="#22d3ee"?"#161616":"#fff")+";";
+        el.onclick = () => setIndicatorColor(hex);
+        palette.append(el);
+        return {el,hex};
+    });
+    const custom = document.createElement("label");
+    custom.title = "Cor personalizada";
+    custom.style.cssText = "position:relative;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:conic-gradient(#ef4444,#facc15,#22c55e,#22d3ee,#3b82f6,#a855f7,#ef4444);cursor:pointer;outline-offset:2px;";
+    const customIcon = document.createElement("span");
+    customIcon.textContent = "+";
+    customIcon.style.cssText = "font:bold 13px Arial;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;";
+    const colorPicker = document.createElement("input");
+    colorPicker.type = "color";
+    colorPicker.setAttribute("aria-label","Cor personalizada");
+    colorPicker.style.cssText = "position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0;";
     colorPicker.value = indicatorColor;
+    custom.append(customIcon,colorPicker);
+    palette.append(custom);
     const hint = panel.querySelector("[data-hint]");
     const review = panel.querySelector("[data-review]");
     const comment = panel.querySelector("[data-comment]");
@@ -366,16 +399,34 @@
         dest.style.backgroundColor = defaultColor ? "#c084fc80" : indicatorColor+"99";
         dest.style.borderColor = defaultColor ? "#c084fc" : indicatorColor;
         button.style.background = indicator ? (defaultColor ? "#9333ea" : indicatorColor) : "#444";
+        colorCode.textContent = indicatorColor.toUpperCase();
+        colorPicker.value = indicatorColor;
+        let matched = false;
+        for (const {el,hex} of swatches) {
+            const selected = hex === indicatorColor.toLowerCase();
+            matched ||= selected;
+            el.textContent = selected ? "✓" : "";
+            el.style.outline = selected ? "1px solid #ddd" : "none";
+            el.setAttribute("aria-pressed",String(selected));
+        }
+        custom.style.outline = matched ? "none" : "1px solid #ddd";
+        colorPreview.style.backgroundColor = origin.style.backgroundColor;
+        colorPreview.style.borderColor = origin.style.borderColor;
+        colorPreviewDest.style.backgroundColor = dest.style.backgroundColor;
+        colorPreviewDest.style.borderColor = dest.style.borderColor;
     }
 
-    colorPicker.oninput = () => {
-        if (!/^#[0-9a-f]{6}$/i.test(colorPicker.value)) return;
-        indicatorColor = colorPicker.value;
+    function setIndicatorColor(hex) {
+        if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+        indicatorColor = hex.toLowerCase();
         applyIndicatorColor();
         try {
             localStorage.setItem("chessIndicatorColor",indicatorColor);
         } catch {}
-    };
+    }
+
+    colorPicker.oninput = () => setIndicatorColor(colorPicker.value);
+    colorReset.onclick = () => setIndicatorColor("#a855f7");
 
     function hideMarkers() {
         origin.style.display = "none";
