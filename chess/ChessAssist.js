@@ -68,7 +68,7 @@
         position:fixed;
         bottom:20px;
         right:20px;
-        width:236px;
+        width:258px;
         max-width:calc(100vw - 12px);
         box-sizing:border-box;
         background:#080808;
@@ -104,6 +104,13 @@
             #chess-assist-panel [data-level-option][aria-selected="true"] {background:#242424;border-color:#383838;color:#fff;}
             #chess-assist-panel [data-level-option] svg {visibility:hidden;}
             #chess-assist-panel [data-level-option][aria-selected="true"] svg {visibility:visible;}
+            #chess-assist-panel [data-opening-search] {width:100%;box-sizing:border-box;background:#151515;border:1px solid #333;border-radius:7px;color:#eee;padding:9px 8px;font:12px system-ui,sans-serif;outline:none;user-select:text;}
+            #chess-assist-panel [data-opening-search]:focus {border-color:#777;}
+            #chess-assist-panel [data-opening-entry] {width:100%;display:flex;align-items:flex-start;gap:7px;text-align:left;border:1px solid transparent;border-radius:6px;background:none;padding:8px 6px;color:#ddd;cursor:pointer;box-sizing:border-box;font:11px system-ui,sans-serif;}
+            #chess-assist-panel [data-opening-entry]:hover {background:#202020;color:#fff;}
+            #chess-assist-panel [data-opening-entry][aria-pressed="true"] {background:#242424;border-color:#414141;color:#fff;}
+            #chess-assist-panel [data-opening-action] {border:1px solid #303030;background:#171717;color:#ddd;padding:6px 8px;border-radius:6px;cursor:pointer;font:11px system-ui,sans-serif;}
+            #chess-assist-panel [data-opening-action]:hover {background:#252525;color:#fff;}
         </style>
         <div data-header style="
             display:flex;
@@ -151,6 +158,10 @@
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 4 6-8"/></svg>
                     Análise
                 </button>
+                <button type="button" role="tab" data-tab="openings" id="chess-assist-tab-openings" aria-controls="chess-assist-section-openings" style="flex:1.15;display:flex;align-items:center;justify-content:center;gap:4px;padding:7px 3px;border:1px solid transparent;border-radius:5px;background:none;color:#999;cursor:pointer;font:11px Arial;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v13a3 3 0 0 0-3-3H3zM21 5h-7a2 2 0 0 0-2 2v13a3 3 0 0 1 3-3h6z"/></svg>
+                    Aberturas
+                </button>
                 <button type="button" role="tab" data-tab="settings" id="chess-assist-tab-settings" aria-controls="chess-assist-section-settings" style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border:1px solid transparent;border-radius:5px;background:none;color:#999;cursor:pointer;font:12px Arial;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#202020"/><circle cx="16" cy="12" r="2" fill="#202020"/><circle cx="10" cy="18" r="2" fill="#202020"/></svg>
                     Ajustes
@@ -189,6 +200,28 @@
                 <div style="color:#999999;font-size:11px;font-weight:600;margin-bottom:6px">Lance do oponente</div>
                 <div data-comment style="color:#ddd;overflow-wrap:anywhere">Aguardando lance...</div>
             </div>
+            </section>
+
+            <section data-section="openings" role="tabpanel" id="chess-assist-section-openings" aria-labelledby="chess-assist-tab-openings" style="display:none;">
+                <div style="background:#101010;border:1px solid #242424;border-radius:10px;padding:10px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
+                        <span style="font-size:11px;color:#aaa;letter-spacing:.4px;">CATÁLOGO ECO</span>
+                        <span data-opening-count style="font:10px system-ui,sans-serif;color:#888;">—</span>
+                    </div>
+                    <div data-opening-selected style="display:none;margin-bottom:9px;padding:8px;background:#181818;border:1px solid #333;border-radius:7px;">
+                        <div style="display:flex;align-items:flex-start;gap:6px;">
+                            <div data-opening-title style="flex:1;min-width:0;font-size:12px;color:#eee;font-weight:600;overflow-wrap:anywhere;"></div>
+                            <button type="button" data-opening-clear data-opening-action title="Desativar abertura" aria-label="Desativar abertura">×</button>
+                        </div>
+                        <div data-opening-pgn style="font-size:11px;line-height:1.5;color:#aaa;margin-top:6px;overflow-wrap:anywhere;max-height:80px;overflow:auto;"></div>
+                        <div data-opening-status style="font-size:11px;color:#ddd;margin-top:7px;line-height:1.4;"></div>
+                    </div>
+                    <input type="search" data-opening-search placeholder="Nome ou código ECO..." aria-label="Pesquisar aberturas" autocomplete="off" spellcheck="false">
+                    <div data-opening-results style="max-height:235px;overflow-y:auto;margin-top:6px;scrollbar-width:thin;scrollbar-color:#333 #101010;"></div>
+                    <button type="button" data-opening-more data-opening-action style="display:none;width:100%;margin-top:6px;">Mostrar mais</button>
+                    <button type="button" data-opening-retry data-opening-action style="display:none;width:100%;margin-top:6px;">Tentar novamente</button>
+                    <div style="font-size:10px;color:#777;margin-top:8px;">Base Lichess · CC0 · nomes ECO originais</div>
+                </div>
             </section>
 
             <section data-section="settings" role="tabpanel" id="chess-assist-section-settings" aria-labelledby="chess-assist-tab-settings" style="display:none;">
@@ -301,6 +334,16 @@
     const engineMode = panel.querySelector("[data-engine-mode]");
     const engineDot = panel.querySelector("[data-engine-dot]");
     const engineText = panel.querySelector("[data-engine-text]");
+    const openingSearch = panel.querySelector("[data-opening-search]");
+    const openingResults = panel.querySelector("[data-opening-results]");
+    const openingCount = panel.querySelector("[data-opening-count]");
+    const openingSelected = panel.querySelector("[data-opening-selected]");
+    const openingTitle = panel.querySelector("[data-opening-title]");
+    const openingPgn = panel.querySelector("[data-opening-pgn]");
+    const openingStatus = panel.querySelector("[data-opening-status]");
+    const openingMore = panel.querySelector("[data-opening-more]");
+    const openingRetry = panel.querySelector("[data-opening-retry]");
+    const openingClear = panel.querySelector("[data-opening-clear]");
     const tabs = [...panel.querySelectorAll("[data-tab]")];
     const sections = [...panel.querySelectorAll("[data-section]")];
     const palette = panel.querySelector("[data-palette]");
@@ -440,6 +483,7 @@
         for (const el of sections) {
             el.style.display = el.dataset.section === name ? "" : "none";
         }
+        if (name==="openings") loadOpenings();
         if (reposition) movePanel(r.left,r.top);
     }
     for (const el of tabs) {
@@ -894,6 +938,155 @@
     let ownSide = null;
     let commentKey = null;
 
+    const openingController = new AbortController();
+    let openingCatalog = null;
+    let openingLoading = false;
+    let openingChoice = null;
+    let openingPositions = [];
+    let openingLimit = 30;
+    let openingStatusKey = "";
+    let savedOpening = null;
+    try { savedOpening = JSON.parse(localStorage.getItem("chessAssistOpening") || "null"); } catch {}
+    const openingId = entry => entry.slice(0,2).concat(entry[3]).join("|");
+    const normalizeOpening = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    const openingAliases = [
+        ["sicilian","siciliana"],["french","francesa"],["caro-kann","caro kann"],
+        ["ruy lopez","espanhola"],["italian","italiana"],["queen's gambit","gambito da dama"],
+        ["king's gambit","gambito do rei"],["king's indian","india do rei"],["queen's indian","india da dama"],
+        ["english opening","inglesa"],["scandinavian","escandinava"],["london","londres"],
+        ["vienna","viena"],["scotch","escocesa"],["dutch","holandesa"],["pirc","pirc"],
+        ["alekhine","alekhine"],["petrov","petroff"],["four knights","quatro cavalos"],
+        ["two knights","dois cavalos"],["bird","bird"],["reti","reti"],["grunfeld","grunfeld"],
+        ["benoni","benoni"],["slav","eslava"],["catalan","catala"],["opening","abertura"],
+        ["defense","defesa"],["gambit","gambito"],["variation","variante"]
+    ];
+    function searchKey(entry) {
+        const name = normalizeOpening(entry[1]);
+        return normalizeOpening(entry[0]+" "+entry[1]+" "+entry[2])+" "+openingAliases.filter(([en])=>name.includes(en)).map(([,pt])=>pt).join(" ");
+    }
+    function renderOpeningList() {
+        if (!openingCatalog) return;
+        const terms = normalizeOpening(openingSearch.value).trim().split(/\s+/).filter(Boolean);
+        const matches = openingCatalog.filter(o=>terms.every(t=>o.search.includes(t)));
+        openingCount.textContent = matches.length.toLocaleString("pt-BR");
+        openingResults.replaceChildren();
+        for (const {entry} of matches.slice(0,openingLimit)) {
+            const el = document.createElement("button");
+            el.type = "button";
+            el.setAttribute("data-opening-entry","");
+            el.setAttribute("aria-pressed",String(openingChoice!==null&&openingId(entry)===openingId(openingChoice)));
+            const eco = document.createElement("span");
+            eco.textContent = entry[0];
+            eco.style.cssText="font:10px monospace;color:#999;background:#292929;border-radius:4px;padding:3px 4px;flex-shrink:0;";
+            const name = document.createElement("span");
+            name.textContent=entry[1];
+            name.style.cssText="line-height:1.4;overflow-wrap:anywhere;min-width:0;";
+            el.append(eco,name);
+            el.onclick=()=>chooseOpening(entry);
+            openingResults.append(el);
+        }
+        if (!matches.length) openingResults.textContent="Nenhuma abertura encontrada.";
+        openingMore.style.display=matches.length>openingLimit?"block":"none";
+    }
+
+    function openingKey(cells,turn,rights,ply) {
+        return cells+"|"+turn+"|"+(rights||"-")+"|"+ply;
+    }
+    function replayOpening(entry) {
+        const b=[..."rnbqkbnrpppppppp"+".".repeat(32)+"PPPPPPPPRNBQKBNR"];
+        let turn="w",rights="KQkq",ep="-";
+        const states=[];
+        const moves=entry[3].split(" ");
+        const rookRights={0:"q",7:"k",56:"Q",63:"K"};
+        for(let ply=0;ply<moves.length;ply++) {
+            const m=moves[ply],f=index(m.slice(0,2)),t=index(m.slice(2,4));
+            if(f<0||t<0||color(b[f])!==turn) throw Error("Invalid opening line");
+            const p=b[f],kind=p.toLowerCase(),target=b[t];
+            const enPassant=kind==="p"&&f%8!==t%8&&target===".";
+            states.push({key:openingKey(b.join(""),turn,rights,ply),move:m,ep:enPassant?ep:null});
+            if(p==="K") rights=rights.replace(/[KQ]/g,"");
+            if(p==="k") rights=rights.replace(/[kq]/g,"");
+            if(kind==="r"&&rookRights[f]) rights=rights.replace(rookRights[f],"");
+            if(target.toLowerCase()==="r"&&rookRights[t]) rights=rights.replace(rookRights[t],"");
+            b[f]=".";
+            b[t]=m[4]?(turn==="w"?m[4].toUpperCase():m[4]):p;
+            if(enPassant) b[t+(turn==="w"?8:-8)]=".";
+            if(kind==="k"&&Math.abs(t-f)===2) {
+                const rf=t>f?f+3:f-4,rt=t>f?f+1:f-1;
+                b[rt]=b[rf];b[rf]=".";
+            }
+            ep=kind==="p"&&Math.abs(t-f)===16?squares[(f+t)/2]:"-";
+            turn=turn==="w"?"b":"w";
+        }
+        states.push({key:openingKey(b.join(""),turn,rights,moves.length),move:null,ep:null});
+        return states;
+    }
+    function chooseOpening(entry, persist=true) {
+        const positions=entry?replayOpening(entry):[];
+        openingChoice=entry;
+        openingPositions=positions;
+        openingStatusKey="";
+        savedOpening=entry?openingId(entry):null;
+        if (persist) try {localStorage.setItem("chessAssistOpening",JSON.stringify(savedOpening));} catch {}
+        openingSelected.style.display=entry?"block":"none";
+        openingTitle.textContent=entry?entry[0]+" · "+entry[1]:"";
+        openingPgn.textContent=entry?entry[2]:"";
+        openingStatus.textContent=entry?"Aguardando tabuleiro...":"";
+        renderedKey=null;
+        hideMarkers();
+        renderOpeningList();
+        if(active) tick();
+        resize();
+    }
+    async function loadOpenings() {
+        if (openingCatalog||openingLoading||!active) return;
+        openingLoading=true;
+        openingResults.textContent="Carregando catálogo...";
+        openingRetry.style.display="none";
+        try {
+            const res=await fetch("https://raw.githubusercontent.com/vythzo/things/main/chess/openings.json",{signal:openingController.signal});
+            if(!res.ok) throw Error("HTTP "+res.status);
+            const data=await res.json();
+            if(!active) return;
+            if(!Array.isArray(data.entries)||data.entries.length<1) throw Error("Invalid catalog");
+            openingCatalog=data.entries.filter(e=>Array.isArray(e)&&e.length===4&&/^[A-E]\d\d$/.test(e[0])&&typeof e[1]==="string"&&typeof e[2]==="string"&&typeof e[3]==="string"&&/^[a-h][1-8][a-h][1-8][qrbn]?(?: [a-h][1-8][a-h][1-8][qrbn]?)*$/.test(e[3])).map(entry=>({entry,search:searchKey(entry)}));
+            const saved=openingCatalog.find(o=>openingId(o.entry)===savedOpening);
+            if(saved) chooseOpening(saved.entry,false);
+            else renderOpeningList();
+        } catch(e) {
+            if(!active) return;
+            openingResults.textContent="Não foi possível carregar o catálogo.";
+            openingRetry.style.display="block";
+        } finally {
+            openingLoading=false;
+        }
+    }
+    openingSearch.oninput=()=>{openingLimit=30;renderOpeningList();};
+    openingMore.onclick=()=>{openingLimit+=30;renderOpeningList();};
+    openingRetry.onclick=loadOpenings;
+    openingClear.onclick=()=>chooseOpening(null);
+    function bookFor(fen) {
+        if(!openingChoice) return null;
+        const p=fen?parse(fen):null;
+        const fields=fen?fen.split(/\s+/):[];
+        const state=p?openingPositions[p.ply]:null;
+        const rights=(fields[2]||"-").replace(/-/g,"");
+        const canonicalRights="KQkq".split("").filter(c=>rights.includes(c)).join("");
+        const matches=Boolean(state&&state.key===openingKey(p.cells,p.turn,canonicalRights,p.ply)&&(!state.ep||fields[3]===state.ep));
+        let message,move=null;
+        if(!fen) message="Aguardando tabuleiro...";
+        else if(finished) message="Partida encerrada.";
+        else if(!matches) message=p.ply>=openingPositions.length?"Linha concluída · Stockfish ativo.":"Fora da linha · Stockfish ativo.";
+        else if(!state.move) message="Abertura concluída · Stockfish ativo.";
+        else {
+            move=state.move;
+            message="Lance "+(p.ply+1)+"/"+(openingPositions.length-1)+" · "+move.slice(0,2)+" → "+move.slice(2,4);
+            if(ownOnly&&!eligible(fen)) {message="Aguardando sua vez...";move=null;}
+        }
+        if(message!==openingStatusKey){openingStatusKey=message;openingStatus.textContent=message;}
+        return move;
+    }
+
     const cache = new Map();
     const queue = [];
     let controller = new AbortController();
@@ -1276,7 +1469,7 @@
         `;
 
         info.textContent =
-            data.mate!=null
+            data.book ? "Abertura · "+openingChoice[0] : data.mate!=null
                 ? "Mate em "+data.mate
                 : "Avaliação: "+
                     (data.evaluation??"—");
@@ -1387,6 +1580,7 @@
         const fen = getFen(board);
 
         if (!board || !fen) {
+            bookFor(null);
             if (ownOnly) cancelPending();
             hideMarkers();
 
@@ -1484,8 +1678,10 @@
             }
         }
 
+        const bookMove = bookFor(current);
+        const displayData = bookMove ? {move:bookMove,book:true} : data;
         const renderKey =
-            current+"|"+
+            (bookMove||"")+"|"+current+"|"+
             Boolean(data)+"|"+
             Boolean(previous&&cache.has(previous))+
             "|"+finished;
@@ -1493,7 +1689,7 @@
         if (renderKey!==renderedKey) {
             renderedKey = renderKey;
 
-            drawHint(board,data);
+            drawHint(board,displayData);
             if (!ownOnly) drawReview();
         }
 
@@ -1501,17 +1697,17 @@
             !finished &&
             indicator &&
             eligible(current) &&
-            data?.move
+            displayData?.move
         ) {
             mark(
                 board,
-                data.move.slice(0,2),
+                displayData.move.slice(0,2),
                 origin
             );
 
             mark(
                 board,
-                data.move.slice(2,4),
+                displayData.move.slice(2,4),
                 dest
             );
         } else {
@@ -1532,6 +1728,7 @@
         active = false;
 
         controller.abort();
+        openingController.abort();
         clearInterval(timer);
         document.removeEventListener("pointerdown",dismissLevelDropdown,true);
 
@@ -1547,4 +1744,5 @@
     close.onclick = window.chessAssistStop;
 
     tick();
+    if(savedOpening) loadOpenings();
 })();
