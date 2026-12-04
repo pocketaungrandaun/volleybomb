@@ -130,6 +130,7 @@
   }
 
   const PUZZLE_LAYOUT_KEY='myChessTheme_puzzleLayout_v1';
+  const FOCUS_KEY='myChessTheme_puzzleFocus_v1';
   const PUZZLE_LAYOUT_CSS = `
 @media(min-width:1000px) and (min-height:480px){
 body.cct-puzzle-ui {
@@ -292,14 +293,69 @@ body.cct-puzzle-ui #cct-puzzle-nav{
 #cct-puzzle-nav .cct-nav-item.cct-active{background:#1f1d1b;color:#f4f2ee!important}
 #cct-puzzle-nav .cct-nav-bottom{margin-top:auto}
 }
-#cct-puzzle-nav{display:none}
+#cct-puzzle-nav,#cct-focus-toggle{display:none}
+@media(min-width:1000px) and (min-height:480px){
+body.cct-puzzle-ui #cct-focus-toggle{
+  display:flex!important;align-items:center;justify-content:center;
+  position:fixed;top:25px;right:35px;z-index:40;
+  width:32px;height:32px;padding:5px;box-sizing:border-box;
+  background:#211f1c;color:#aaa7a2;border:0;border-radius:5px;cursor:pointer;
+}
+body.cct-puzzle-ui #cct-focus-toggle:hover{background:#403d38;color:#fff}
+body.cct-puzzle-ui #cct-focus-toggle svg{width:22px;height:22px}
+body.cct-puzzle-ui.cct-focus{
+  --cct-nav:0px;
+  --cct-board:min(calc(100vh - 88px),calc((100vw - 90px)*.63));
+  background:#262421!important;
+}
+body.cct-puzzle-ui.cct-focus #cct-puzzle-nav{display:none!important}
+body.cct-puzzle-ui.cct-focus #main-wrap{
+  margin-left:0!important;
+  padding:12px 40px 20px!important;
+}
+body.cct-puzzle-ui.cct-focus main.puzzle:not(.puzzle--nvui){max-width:1180px!important}
+body.cct-puzzle-ui.cct-focus .puzzle__side{display:none!important}
+body.cct-puzzle-ui.cct-focus .puzzle__moves{display:none!important}
+body.cct-puzzle-ui.cct-focus .puzzle__session{visibility:hidden!important}
+body.cct-puzzle-ui.cct-focus .puzzle__tools{background:#262421!important}
+body.cct-puzzle-ui.cct-focus #cct-focus-toggle{background:#3b3834;color:#f1efeb}
+}
 `;
+  function syncFocusButton(){
+    const b=document.getElementById('cct-focus-toggle');
+    if(!b)return;
+    const on=document.body.classList.contains('cct-focus');
+    b.title=on?'Sair do modo foco (Esc)':'Modo foco';
+    b.setAttribute('aria-label',b.title);
+    b.setAttribute('aria-pressed',String(on));
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(on?'M3 9h6V3 M15 3v6h6 M21 15h-6v6 M9 21v-6H3':'M9 3H3v6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6')+'"/></svg>';
+  }
+  function toggleFocus(next){
+    if(!document.body.classList.contains('cct-puzzle-ui'))return;
+    const on=typeof next==='boolean'?next:!document.body.classList.contains('cct-focus');
+    GM_setValue(FOCUS_KEY,on);
+    document.body.classList.toggle('cct-focus',on);
+    syncFocusButton();
+    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+  }
+  function setupFocusButton(enabled){
+    const existing=document.getElementById('cct-focus-toggle');
+    if(!enabled){existing?.remove();document.body.classList.remove('cct-focus');return;}
+    document.body.classList.toggle('cct-focus',GM_getValue(FOCUS_KEY,false)===true);
+    if(!existing){
+      const b=document.createElement('button');b.id='cct-focus-toggle';b.type='button';
+      b.onclick=()=>toggleFocus();
+      document.body.append(b);
+    }
+    syncFocusButton();
+  }
   function setupPuzzleLayout(){
     const root=document.body;
     if(!root)return;
     const puzzle=document.querySelector('main.puzzle:not(.puzzle--nvui) .puzzle__board');
     const enabled=!!puzzle && GM_getValue(PUZZLE_LAYOUT_KEY,true)!==false;
     root.classList.toggle('cct-puzzle-ui',enabled);
+    setupFocusButton(enabled);
     const existing=document.getElementById('cct-puzzle-nav');
     if(!enabled){existing?.remove();root.classList.remove('cct-settings','cct-history');return;}
     if(existing)return;
@@ -460,8 +516,12 @@ body.cct-puzzle-ui #cct-puzzle-nav{
     apply();
   }
   if(isLichess){
-    setStatus('Chess.com Theme 1.8 · '+(getTheme().board===LIGHT_BOARD?'Light':getTheme().board?'tabuleiro salvo':'Light'));
+    setStatus('Chess.com Theme 1.9 · '+(getTheme().board===LIGHT_BOARD?'Light':getTheme().board?'tabuleiro salvo':'Light'));
     GM_registerMenuCommand('Alternar layout Chess.com dos problemas',()=>{GM_setValue(PUZZLE_LAYOUT_KEY,GM_getValue(PUZZLE_LAYOUT_KEY,true)===false);setupPuzzleLayout();window.dispatchEvent(new Event('resize'));});
+    GM_registerMenuCommand('Ativar/desativar modo foco',()=>toggleFocus());
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!e.defaultPrevented&&document.body.classList.contains('cct-focus')&&!document.querySelector('dialog[open],.promotion-choice,#promotion-choice'))toggleFocus(false);
+    });
     let scheduled=false;
     new MutationObserver(records=>{
       if(scheduled)return;
@@ -477,7 +537,7 @@ body.cct-puzzle-ui #cct-puzzle-nav{
     refreshTheme().catch(e=>{console.error('[Chess.com Theme]',e);setStatus('Tema: erro ao carregar imagens');});
     GM_registerMenuCommand('Ativar/desativar indicadores Chess.com',()=>{const next=!markersEnabled();GM_setValue(MARKERS_KEY,next);apply();alert('Indicadores Chess.com: '+(next?'ativados':'desativados'));});
     GM_registerMenuCommand('Reaplicar tema salvo',()=>refreshTheme().then(()=>setStatus('Tema reaplicado')));
-    GM_registerMenuCommand('Diagnóstico do tema',()=>{const b=document.querySelector('cg-board');alert('Versão: 1.8 | Tabuleiros: '+document.querySelectorAll('cg-board').length+' | Light: '+(getTheme().board===LIGHT_BOARD?'sim':'não')+' | CSS: '+(b?getComputedStyle(b).backgroundImage.slice(0,200):'sem tabuleiro')+' | Pseudo: '+(b?getComputedStyle(b,'::before').backgroundImage.slice(0,100):'-'));});
+    GM_registerMenuCommand('Diagnóstico do tema',()=>{const b=document.querySelector('cg-board');alert('Versão: 1.9 | Tabuleiros: '+document.querySelectorAll('cg-board').length+' | Light: '+(getTheme().board===LIGHT_BOARD?'sim':'não')+' | CSS: '+(b?getComputedStyle(b).backgroundImage.slice(0,200):'sem tabuleiro')+' | Pseudo: '+(b?getComputedStyle(b,'::before').backgroundImage.slice(0,100):'-'));});
     if(typeof GM_addValueChangeListener==='function')GM_addValueChangeListener(KEY,()=>refreshTheme());
   }
 })();
