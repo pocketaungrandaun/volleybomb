@@ -174,6 +174,7 @@
                 <div data-hint>
                 Aguardando tabuleiro...
                 </div>
+                <div data-mate-status role="status" aria-live="polite" style="display:none;margin-top:8px;padding:7px 8px;background:#191919;border:1px solid #383838;border-radius:6px;color:#eee;font-size:12px;font-weight:600;line-height:1.4;"></div>
             </div>
 
             <div data-review style="
@@ -379,6 +380,7 @@
     custom.append(customIcon,colorPicker);
     palette.append(custom);
     const hint = panel.querySelector("[data-hint]");
+    const mateStatus = panel.querySelector("[data-mate-status]");
     const review = panel.querySelector("[data-review]");
     const comment = panel.querySelector("[data-comment]");
     const button = panel.querySelector("[data-switch]");
@@ -1366,6 +1368,23 @@
         review.append(row);
     }
 
+    function drawMateStatus(data) {
+        let source = data;
+        let prior = false;
+        if (ownOnly && current && !eligible(current) && previous &&
+            parse(previous).turn===ownSide && parse(current).ply===parse(previous).ply+1) {
+            source = cache.get(previous);
+            prior = true;
+        }
+        const mate = source?.mate == null ? NaN : Number(source.mate);
+        const visible = !finished && Boolean(current) && Number.isInteger(mate) && mate!==0;
+        const message = visible ? (prior ? "Previsão anterior: " : "")+"Mate em "+mate : "";
+        if (mateStatus.textContent!==message) mateStatus.textContent=message;
+        mateStatus.style.display = visible ? "block" : "none";
+        mateStatus.style.fontWeight = prior ? "400" : "600";
+        mateStatus.title = prior ? "Última previsão na sua vez; ainda não recalculada após o seu lance." : "Previsão de mate do motor para a posição atual.";
+    }
+
     function drawHint(board,data) {
         if (finished) {
             hint.innerHTML = `
@@ -1469,12 +1488,9 @@
         `;
 
         info.textContent =
-            data.book ? "Abertura · "+openingChoice[0] : data.mate!=null
-                ? "Mate em "+data.mate
-                : "Avaliação: "+
-                    (data.evaluation??"—");
+            data.book ? "Abertura · "+openingChoice[0] : "Avaliação: "+(data.evaluation??"—");
 
-        hint.append(info);
+        if (data.book || data.mate==null || !Number.isInteger(Number(data.mate)) || Number(data.mate)===0) hint.append(info);
 
         if (data.move[4]) {
             const promo =
@@ -1595,6 +1611,7 @@
 
             hint.textContent =
                 "Aguardando tabuleiro...";
+            drawMateStatus(null);
 
             return;
         }
@@ -1678,6 +1695,7 @@
             }
         }
 
+        drawMateStatus(data);
         const bookMove = bookFor(current);
         const displayData = bookMove ? {move:bookMove,book:true} : data;
         const renderKey =
